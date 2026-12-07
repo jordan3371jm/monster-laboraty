@@ -7,9 +7,9 @@ import { audio } from './audio/audio'
 // Order matters: Bridge -> language -> saves -> only then the 3D engine is loaded.
 async function boot() {
   await platform.init()
-  const hostLang = platform.language // read once
   const save = await saveManager.load()
-  await setLang(save.settings.lang || hostLang)
+  // English is the main language: the game starts in English until the player picks another one in the settings
+  await setLang(save.settings.lang || 'en')
   void audio.init(save.settings.music, save.settings.sfx, platform.isAudioEnabled)
   const { Game } = await import('./game')
   const game = new Game(save)
