@@ -174,7 +174,37 @@ export class Game {
       if (this.pendingLogin && this.save.tut >= 4) this.enqueue(() => this.openLogin(this.pendingLogin!))
       this.collectNotes()
     }
+    this.startBackgroundTicker()
     return new Promise((res) => { this.onFirstFrame = res; requestAnimationFrame((ts) => this.loop(ts)) })
+  }
+
+  /** The browser stops drawing a hidden page: a worker timer (not throttled like the page's own) keeps the game running meanwhile. */
+  private startBackgroundTicker() {
+    const tick = () => { if (document.hidden) this.backgroundStep() }
+    try {
+      const url = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))
+      const w = new Worker(url)
+      w.onmessage = tick
+      w.onerror = () => { w.terminate(); setInterval(tick, 250) }
+    } catch {
+      setInterval(tick, 250)
+    }
+  }
+  private backgroundStep() {
+    if (this.platformPaused && platform.isAdOpen) return
+    const real = Date.now()
+    let gap = (real - this.lastReal) / 1000
+    this.lastReal = real
+    if (gap <= 0) return
+    // a long gap (computer asleep) is handled like time away; the flight itself only goes on for a few seconds of it
+    if (gap > 60) { this.catchUp(gap); gap = 0 }
+    if (this.save.nest && this.save.nest.remaining > 0) this.save.nest.remaining = Math.max(0, this.save.nest.remaining - gap)
+    this.secT += gap
+    if (this.secT >= 1) { this.secT = 0; this.tickSecond(false) }
+    if (this.mode === 'flight') {
+      this.island.grow(gap)
+      if (!this.userPaused) for (let t = Math.min(gap, 2); t > 1e-4 && this.mode === 'flight'; t -= 1 / 60) this.flight.update(Math.min(1 / 60, t))
+    } else this.island.grow(gap)
   }
 
   // ------------------------------------------------------------------ loop
