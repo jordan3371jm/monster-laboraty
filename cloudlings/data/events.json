@@ -1,0 +1,350 @@
+[
+ {
+  "id": "blossom",
+  "sky": "meadows",
+  "tint": "#ffc8e6",
+  "deco": "flower",
+  "species": [
+   {
+    "id": "petalpuff",
+    "name": "Petalpuff",
+    "el": [
+     "rain",
+     "sun"
+    ],
+    "rarity": "uncommon",
+    "color": "#ffd1e8",
+    "event": "blossom",
+    "deco": "flower"
+   },
+   {
+    "id": "bloomwhirl",
+    "name": "Bloomwhirl",
+    "el": [
+     "wind",
+     "sun"
+    ],
+    "rarity": "rare",
+    "color": "#ffb3d9",
+    "event": "blossom",
+    "deco": "flower"
+   },
+   {
+    "id": "sakuraine",
+    "name": "Sakuraine",
+    "el": [
+     "rain",
+     "wind"
+    ],
+    "rarity": "epic",
+    "color": "#ff9ccc",
+    "event": "blossom",
+    "deco": "flower"
+   }
+  ]
+ },
+ {
+  "id": "lantern",
+  "sky": "aurora",
+  "tint": "#3b2f7a",
+  "deco": "lantern",
+  "species": [
+   {
+    "id": "glowdrop",
+    "name": "Glowdrop",
+    "el": [
+     "rain",
+     "star"
+    ],
+    "rarity": "uncommon",
+    "color": "#ffe7a3",
+    "event": "lantern",
+    "deco": "lantern"
+   },
+   {
+    "id": "lanternfly",
+    "name": "Lanternfly",
+    "el": [
+     "heat",
+     "star"
+    ],
+    "rarity": "rare",
+    "color": "#ffc76b",
+    "event": "lantern",
+    "deco": "lantern"
+   },
+   {
+    "id": "moonlit",
+    "name": "Moonlit",
+    "el": [
+     "fog",
+     "star"
+    ],
+    "rarity": "epic",
+    "color": "#d9d4ff",
+    "event": "lantern",
+    "deco": "lantern"
+   }
+  ]
+ },
+ {
+  "id": "frost",
+  "sky": "peaks",
+  "tint": "#cfe9ff",
+  "deco": "hat",
+  "species": [
+   {
+    "id": "mittenpuff",
+    "name": "Mittenpuff",
+    "el": [
+     "snow"
+    ],
+    "rarity": "uncommon",
+    "color": "#e8f6ff",
+    "event": "frost",
+    "deco": "hat"
+   },
+   {
+    "id": "sleetling",
+    "name": "Sleetling",
+    "el": [
+     "snow",
+     "wind"
+    ],
+    "rarity": "rare",
+    "color": "#c2e6ff",
+    "event": "frost",
+    "deco": "hat"
+   },
+   {
+    "id": "icecrown",
+    "name": "Icecrown",
+    "el": [
+     "snow",
+     "thunder"
+    ],
+    "rarity": "epic",
+    "color": "#a8d8ff",
+    "event": "frost",
+    "deco": "hat"
+   }
+  ]
+ },
+ {
+  "id": "harvest",
+  "sky": "desert",
+  "tint": "#ffd08a",
+  "deco": "pumpkin",
+  "species": [
+   {
+    "id": "pumpkinpuff",
+    "name": "Pumpkinpuff",
+    "el": [
+     "sun",
+     "heat"
+    ],
+    "rarity": "uncommon",
+    "color": "#ffc285",
+    "event": "harvest",
+    "deco": "pumpkin"
+   },
+   {
+    "id": "haywhirl",
+    "name": "Haywhirl",
+    "el": [
+     "wind",
+     "heat"
+    ],
+    "rarity": "rare",
+    "color": "#f5d78a",
+    "event": "harvest",
+    "deco": "pumpkin"
+   },
+   {
+    "id": "goldenhay",
+    "name": "Goldenhay",
+    "el": [
+     "sun",
+     "rain"
+    ],
+    "rarity": "epic",
+    "color": "#ffd95e",
+    "event": "harvest",
+    "deco": "pumpkin"
+   }
+  ]
+ },
+ {
+  "id": "tide",
+  "sky": "lagoon",
+  "tint": "#7fd6e0",
+  "deco": "shell",
+  "species": [
+   {
+    "id": "shellsplash",
+    "name": "Shellsplash",
+    "el": [
+     "rain"
+    ],
+    "rarity": "uncommon",
+    "color": "#bfeff2",
+    "event": "tide",
+    "deco": "shell"
+   },
+   {
+    "id": "tidewisp",
+    "name": "Tidewisp",
+    "el": [
+     "rain",
+     "fog"
+    ],
+    "rarity": "rare",
+    "color": "#9fdfe8",
+    "event": "tide",
+    "deco": "shell"
+   },
+   {
+    "id": "pearlstorm",
+    "name": "Pearlstorm",
+    "el": [
+     "rain",
+     "thunder"
+    ],
+    "rarity": "epic",
+    "color": "#e3e6ff",
+    "event": "tide",
+    "deco": "shell"
+   }
+  ]
+ },
+ {
+  "id": "kite",
+  "sky": "archipelago",
+  "tint": "#a8e0ff",
+  "deco": "bow",
+  "species": [
+   {
+    "id": "ribbonpuff",
+    "name": "Ribbonpuff",
+    "el": [
+     "wind"
+    ],
+    "rarity": "uncommon",
+    "color": "#d6f5e8",
+    "event": "kite",
+    "deco": "bow"
+   },
+   {
+    "id": "kitetail",
+    "name": "Kitetail",
+    "el": [
+     "wind",
+     "sun"
+    ],
+    "rarity": "rare",
+    "color": "#ffd9a8",
+    "event": "kite",
+    "deco": "bow"
+   },
+   {
+    "id": "prismkite",
+    "name": "Prismkite",
+    "el": [
+     "wind",
+     "star"
+    ],
+    "rarity": "epic",
+    "color": "#e0d1ff",
+    "event": "kite",
+    "deco": "bow"
+   }
+  ]
+ },
+ {
+  "id": "ember",
+  "sky": "desert",
+  "tint": "#ff9f7a",
+  "deco": "scarf",
+  "species": [
+   {
+    "id": "cinderpuff",
+    "name": "Cinderpuff",
+    "el": [
+     "heat"
+    ],
+    "rarity": "uncommon",
+    "color": "#ffb59a",
+    "event": "ember",
+    "deco": "scarf"
+   },
+   {
+    "id": "sparkscarf",
+    "name": "Sparkscarf",
+    "el": [
+     "heat",
+     "thunder"
+    ],
+    "rarity": "rare",
+    "color": "#ff9a8a",
+    "event": "ember",
+    "deco": "scarf"
+   },
+   {
+    "id": "phoenixcloud",
+    "name": "Phoenixcloud",
+    "el": [
+     "heat",
+     "sun"
+    ],
+    "rarity": "epic",
+    "color": "#ffb347",
+    "event": "ember",
+    "deco": "scarf"
+   }
+  ]
+ },
+ {
+  "id": "mossy",
+  "sky": "lagoon",
+  "tint": "#a8d9a0",
+  "deco": "leaf",
+  "species": [
+   {
+    "id": "leafpuff",
+    "name": "Leafpuff",
+    "el": [
+     "fog",
+     "rain"
+    ],
+    "rarity": "uncommon",
+    "color": "#cfe8c4",
+    "event": "mossy",
+    "deco": "leaf"
+   },
+   {
+    "id": "mossdrift",
+    "name": "Mossdrift",
+    "el": [
+     "fog",
+     "sun"
+    ],
+    "rarity": "rare",
+    "color": "#b5dba3",
+    "event": "mossy",
+    "deco": "leaf"
+   },
+   {
+    "id": "elderleaf",
+    "name": "Elderleaf",
+    "el": [
+     "fog",
+     "wind"
+    ],
+    "rarity": "epic",
+    "color": "#9fcf8f",
+    "event": "mossy",
+    "deco": "leaf"
+   }
+  ]
+ }
+]

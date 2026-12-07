@@ -1,0 +1,211 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placementFallback": "back_to_island",
+      "placements": [
+        {
+          "id": "back_to_island"
+        },
+        {
+          "id": "album_open"
+        }
+      ]
+    },
+    "rewarded": {
+      "placementFallback": "double_drops",
+      "placements": [
+        {
+          "id": "double_drops"
+        },
+        {
+          "id": "revive"
+        },
+        {
+          "id": "nest_boost"
+        },
+        {
+          "id": "double_gift"
+        },
+        {
+          "id": "double_login"
+        },
+        {
+          "id": "greet_extra"
+        }
+      ]
+    },
+    "advancedBanners": {
+      "disable": false,
+      "placementFallback": "island",
+      "island": {
+        "action": "show",
+        "default": [],
+        "desktop:landscape:w>1100": [
+          {
+            "width": "14%",
+            "height": "44%",
+            "top": "20%",
+            "right": "1%"
+          }
+        ],
+        "tablet:landscape:w>1100": [
+          {
+            "width": "14%",
+            "height": "44%",
+            "top": "20%",
+            "right": "1%"
+          }
+        ]
+      },
+      "level_paused": {
+        "action": "show",
+        "default": [],
+        "desktop:landscape:w>1100": [
+          {
+            "width": "14%",
+            "height": "44%",
+            "top": "20%",
+            "right": "1%"
+          }
+        ],
+        "tablet:landscape:w>1100": [
+          {
+            "width": "14%",
+            "height": "44%",
+            "top": "20%",
+            "right": "1%"
+          }
+        ]
+      },
+      "level_started": {
+        "action": "hide"
+      },
+      "level_resumed": {
+        "action": "hide"
+      }
+    }
+  },
+  "leaderboards": [
+    {
+      "id": "best_flight",
+      "isMain": true
+    },
+    {
+      "id": "rush_score"
+    },
+    {
+      "id": "flock_score"
+    },
+    {
+      "id": "endless_distance"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first_flight",
+      "name": "First flight"
+    },
+    {
+      "id": "species_5",
+      "name": "Five friends"
+    },
+    {
+      "id": "first_fusion",
+      "name": "First fusion"
+    },
+    {
+      "id": "first_mutation",
+      "name": "Something special"
+    },
+    {
+      "id": "three_stars",
+      "name": "Three stars"
+    },
+    {
+      "id": "combo_50",
+      "name": "Combo 50"
+    },
+    {
+      "id": "visitors_5",
+      "name": "Good host"
+    },
+    {
+      "id": "harvest_50",
+      "name": "Green fingers"
+    },
+    {
+      "id": "flights_10",
+      "name": "Sky regular"
+    },
+    {
+      "id": "level_3",
+      "name": "Island level 3"
+    },
+    {
+      "id": "species_15",
+      "name": "Collector"
+    },
+    {
+      "id": "decor_3",
+      "name": "Home sweet home"
+    },
+    {
+      "id": "challenge_gold",
+      "name": "Gold medal"
+    },
+    {
+      "id": "level_6",
+      "name": "Island level 6"
+    },
+    {
+      "id": "flights_50",
+      "name": "Sky veteran"
+    },
+    {
+      "id": "combo_150",
+      "name": "Combo 150"
+    },
+    {
+      "id": "species_30",
+      "name": "Cloudpedia complete"
+    }
+  ],
+  "saas": {
+    "publicToken": "cmwo22i7f0ng6ir0humyh6cx2",
+    "leaderboards": {
+      "platforms": [
+        "playgama",
+        "qa_tool"
+      ]
+    }
+  },
+  "social": {
+    "shares": [
+      {
+        "id": "cloudling",
+        "text": "I found a new Cloudling in Cloudlings: Sky Shepherd!"
+      },
+      {
+        "id": "record",
+        "text": "New record in Cloudlings: Sky Shepherd! Can you beat it?"
+      }
+    ]
+  },
+  "payments": [
+    {
+      "id": "glider_sunset"
+    },
+    {
+      "id": "glider_starry"
+    },
+    {
+      "id": "glider_mint"
+    },
+    {
+      "id": "island_snow"
+    },
+    {
+      "id": "island_blossom"
+    }
+  ]
+}

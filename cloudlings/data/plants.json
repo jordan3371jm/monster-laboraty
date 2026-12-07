@@ -1,0 +1,50 @@
+{
+ "rain": {
+  "id": "bluebell",
+  "seconds": 30,
+  "drops": 2,
+  "xp": 1
+ },
+ "sun": {
+  "id": "sunflower",
+  "seconds": 300,
+  "drops": 10,
+  "xp": 2
+ },
+ "snow": {
+  "id": "crystal",
+  "seconds": 900,
+  "drops": 24,
+  "xp": 3
+ },
+ "wind": {
+  "id": "pine",
+  "seconds": 1800,
+  "drops": 40,
+  "xp": 5
+ },
+ "thunder": {
+  "id": "lamptree",
+  "seconds": 3600,
+  "drops": 70,
+  "xp": 7
+ },
+ "fog": {
+  "id": "mushroom",
+  "seconds": 7200,
+  "drops": 120,
+  "xp": 10
+ },
+ "heat": {
+  "id": "cactus",
+  "seconds": 2700,
+  "drops": 55,
+  "xp": 6
+ },
+ "star": {
+  "id": "glowflower",
+  "seconds": 5400,
+  "drops": 95,
+  "xp": 8
+ }
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "lantern",
+  "cost": 180,
+  "level": 1,
+  "x": -2.3,
+  "z": 4.7
+ },
+ {
+  "id": "mailbox",
+  "cost": 270,
+  "level": 1,
+  "x": 2.3,
+  "z": 4.7
+ },
+ {
+  "id": "bench",
+  "cost": 450,
+  "level": 2,
+  "x": -5.4,
+  "z": 2.8
+ },
+ {
+  "id": "kite",
+  "cost": 680,
+  "level": 3,
+  "x": -6.2,
+  "z": 0.8
+ },
+ {
+  "id": "fountain",
+  "cost": 1050,
+  "level": 4,
+  "x": 5.9,
+  "z": 0.3
+ },
+ {
+  "id": "windmill",
+  "cost": 1500,
+  "level": 5,
+  "x": -3.3,
+  "z": -5.5
+ },
+ {
+  "id": "swing",
+  "cost": 2100,
+  "level": 6,
+  "x": 3.4,
+  "z": -5.7
+ },
+ {
+  "id": "arch",
+  "cost": 3000,
+  "level": 8,
+  "x": 4.7,
+  "z": 4.3
+ },
+ {
+  "id": "lighthouse",
+  "cost": 6000,
+  "level": 16,
+  "x": -6.3,
+  "z": -2.4
+ },
+ {
+  "id": "gazebo",
+  "cost": 9000,
+  "level": 18,
+  "x": 6.2,
+  "z": -2.7
+ },
+ {
+  "id": "treehouse",
+  "cost": 13000,
+  "level": 20,
+  "x": -0.2,
+  "z": -6.6
+ },
+ {
+  "id": "observatory",
+  "cost": 18000,
+  "level": 22,
+  "x": -5.6,
+  "z": 5.0
+ }
+]

@@ -1,0 +1,4 @@
+{
+  "sfx": ["catch", "drop", "ring", "hit", "dash", "land", "place", "harvest", "fusion", "hatch", "levelup", "click", "open", "close", "combo", "wow", "gift", "visitor", "error"],
+  "music": ["music_island", "music_flight"]
+}

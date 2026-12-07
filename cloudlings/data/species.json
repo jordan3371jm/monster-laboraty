@@ -1,0 +1,637 @@
+{
+ "elements": [
+  "rain",
+  "sun",
+  "snow",
+  "wind",
+  "thunder",
+  "fog",
+  "heat",
+  "star"
+ ],
+ "rarityMult": {
+  "common": 1,
+  "uncommon": 1.4,
+  "rare": 1.8,
+  "epic": 2.3,
+  "legendary": 3
+ },
+ "fusionSeconds": {
+  "uncommon": 600,
+  "rare": 1800,
+  "epic": 7200,
+  "legendary": 21600
+ },
+ "mutations": [
+  "golden",
+  "crystal",
+  "night",
+  "giant"
+ ],
+ "mutationChance": 0.03,
+ "species": [
+  {
+   "id": "drizzle",
+   "name": "Drizzle",
+   "el": [
+    "rain"
+   ],
+   "rarity": "common",
+   "color": "#9fd0f5"
+  },
+  {
+   "id": "sunny",
+   "name": "Sunny",
+   "el": [
+    "sun"
+   ],
+   "rarity": "common",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "flurry",
+   "name": "Flurry",
+   "el": [
+    "snow"
+   ],
+   "rarity": "common",
+   "color": "#eef6ff"
+  },
+  {
+   "id": "breezy",
+   "name": "Breezy",
+   "el": [
+    "wind"
+   ],
+   "rarity": "common",
+   "color": "#b9ecd9"
+  },
+  {
+   "id": "thunderpuff",
+   "name": "Thunderpuff",
+   "el": [
+    "thunder"
+   ],
+   "rarity": "common",
+   "color": "#8c8fc2"
+  },
+  {
+   "id": "misty",
+   "name": "Misty",
+   "el": [
+    "fog"
+   ],
+   "rarity": "common",
+   "color": "#cfd3e6"
+  },
+  {
+   "id": "sizzle",
+   "name": "Sizzle",
+   "el": [
+    "heat"
+   ],
+   "rarity": "common",
+   "color": "#ffb38a"
+  },
+  {
+   "id": "twinkle",
+   "name": "Twinkle",
+   "el": [
+    "star"
+   ],
+   "rarity": "common",
+   "color": "#d9d0ff"
+  },
+  {
+   "id": "prism",
+   "name": "Prism",
+   "el": [
+    "rain",
+    "sun"
+   ],
+   "rarity": "uncommon",
+   "color": "#ffb3d1"
+  },
+  {
+   "id": "sleet",
+   "name": "Sleet",
+   "el": [
+    "rain",
+    "snow"
+   ],
+   "rarity": "uncommon",
+   "color": "#bfe3f2"
+  },
+  {
+   "id": "squall",
+   "name": "Squall",
+   "el": [
+    "rain",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#86c9cf"
+  },
+  {
+   "id": "rumble",
+   "name": "Rumble",
+   "el": [
+    "rain",
+    "thunder"
+   ],
+   "rarity": "uncommon",
+   "color": "#6f86c9"
+  },
+  {
+   "id": "dewdrop",
+   "name": "Dewdrop",
+   "el": [
+    "rain",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#b5d6e8"
+  },
+  {
+   "id": "glint",
+   "name": "Glint",
+   "el": [
+    "sun",
+    "snow"
+   ],
+   "rarity": "uncommon",
+   "color": "#fff2b8"
+  },
+  {
+   "id": "zephyr",
+   "name": "Zephyr",
+   "el": [
+    "sun",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#ffe0a3"
+  },
+  {
+   "id": "haze",
+   "name": "Haze",
+   "el": [
+    "sun",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#f5d9b8"
+  },
+  {
+   "id": "blizz",
+   "name": "Blizz",
+   "el": [
+    "snow",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#d6f0ff"
+  },
+  {
+   "id": "frostfog",
+   "name": "Frostfog",
+   "el": [
+    "snow",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#dfe6f5"
+  },
+  {
+   "id": "drift",
+   "name": "Drift",
+   "el": [
+    "wind",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#c5e3dc"
+  },
+  {
+   "id": "scorch",
+   "name": "Scorch",
+   "el": [
+    "heat",
+    "sun"
+   ],
+   "rarity": "uncommon",
+   "color": "#ff9f6b"
+  },
+  {
+   "id": "steamy",
+   "name": "Steamy",
+   "el": [
+    "heat",
+    "rain"
+   ],
+   "rarity": "uncommon",
+   "color": "#dbe7f2"
+  },
+  {
+   "id": "dune",
+   "name": "Dune",
+   "el": [
+    "heat",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#f2d29b"
+  },
+  {
+   "id": "mirage",
+   "name": "Mirage",
+   "el": [
+    "heat",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#f7c9d9"
+  },
+  {
+   "id": "thaw",
+   "name": "Thaw",
+   "el": [
+    "heat",
+    "snow"
+   ],
+   "rarity": "uncommon",
+   "color": "#ffe0d0"
+  },
+  {
+   "id": "moonrain",
+   "name": "Moonrain",
+   "el": [
+    "star",
+    "rain"
+   ],
+   "rarity": "uncommon",
+   "color": "#a9c4ff"
+  },
+  {
+   "id": "comet",
+   "name": "Comet",
+   "el": [
+    "star",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#b8f0ff"
+  },
+  {
+   "id": "nebula",
+   "name": "Nebula",
+   "el": [
+    "star",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#c9a8f5"
+  },
+  {
+   "id": "frostar",
+   "name": "Frostar",
+   "el": [
+    "star",
+    "snow"
+   ],
+   "rarity": "uncommon",
+   "color": "#e6eeff"
+  },
+  {
+   "id": "flare",
+   "name": "Flare",
+   "el": [
+    "sun",
+    "thunder"
+   ],
+   "rarity": "rare",
+   "color": "#ffb066"
+  },
+  {
+   "id": "hailstone",
+   "name": "Hailstone",
+   "el": [
+    "snow",
+    "thunder"
+   ],
+   "rarity": "rare",
+   "color": "#b3c2ea"
+  },
+  {
+   "id": "cyclone",
+   "name": "Cyclone",
+   "el": [
+    "wind",
+    "thunder"
+   ],
+   "rarity": "rare",
+   "color": "#7fb0b5"
+  },
+  {
+   "id": "sparkorb",
+   "name": "Sparkorb",
+   "el": [
+    "thunder",
+    "fog"
+   ],
+   "rarity": "rare",
+   "color": "#c9a8f0"
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "el": [
+    "heat",
+    "thunder"
+   ],
+   "rarity": "rare",
+   "color": "#ff7a59"
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "el": [
+    "star",
+    "sun"
+   ],
+   "rarity": "rare",
+   "color": "#ffe066"
+  },
+  {
+   "id": "pulsar",
+   "name": "Pulsar",
+   "el": [
+    "star",
+    "thunder"
+   ],
+   "rarity": "rare",
+   "color": "#9a8cff"
+  },
+  {
+   "id": "solstice",
+   "name": "Solstice",
+   "el": [
+    "heat",
+    "star"
+   ],
+   "rarity": "rare",
+   "color": "#ffc2a8"
+  },
+  {
+   "id": "downpour",
+   "name": "Downpour",
+   "el": [
+    "rain",
+    "rain"
+   ],
+   "rarity": "epic",
+   "color": "#5fa8ea"
+  },
+  {
+   "id": "blaze",
+   "name": "Blaze",
+   "el": [
+    "sun",
+    "sun"
+   ],
+   "rarity": "epic",
+   "color": "#ff9d4d"
+  },
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "el": [
+    "snow",
+    "snow"
+   ],
+   "rarity": "epic",
+   "color": "#a8e6f7"
+  },
+  {
+   "id": "gale",
+   "name": "Gale",
+   "el": [
+    "wind",
+    "wind"
+   ],
+   "rarity": "epic",
+   "color": "#6fd6b0"
+  },
+  {
+   "id": "tempest",
+   "name": "Tempest",
+   "el": [
+    "thunder",
+    "thunder"
+   ],
+   "rarity": "epic",
+   "color": "#6a5fc0"
+  },
+  {
+   "id": "veil",
+   "name": "Veil",
+   "el": [
+    "fog",
+    "fog"
+   ],
+   "rarity": "epic",
+   "color": "#a9aed0"
+  },
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "el": [
+    "heat",
+    "heat"
+   ],
+   "rarity": "epic",
+   "color": "#ff6a3d"
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxy",
+   "el": [
+    "star",
+    "star"
+   ],
+   "rarity": "epic",
+   "color": "#7d6bd6"
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora",
+   "el": [
+    "snow",
+    "sun"
+   ],
+   "rarity": "legendary",
+   "color": "#7df0c8"
+  },
+  {
+   "id": "stardust",
+   "name": "Stardust",
+   "el": [
+    "fog",
+    "thunder"
+   ],
+   "rarity": "legendary",
+   "color": "#b79cff"
+  },
+  {
+   "id": "halo",
+   "name": "Halo",
+   "el": [
+    "sun",
+    "rain"
+   ],
+   "rarity": "legendary",
+   "color": "#fff6d6"
+  },
+  {
+   "id": "celestia",
+   "name": "Celestia",
+   "el": [
+    "star",
+    "heat"
+   ],
+   "rarity": "legendary",
+   "color": "#ffd1f0"
+  }
+ ],
+ "biomes": [
+  {
+   "id": "meadows",
+   "level": 1,
+   "elements": [
+    "rain",
+    "sun"
+   ],
+   "sky": "#8fd3ff",
+   "sea": "#ffffff",
+   "goal": 1,
+   "hazards": {
+    "storm": 3,
+    "hail": 1,
+    "bird": 4,
+    "gust": 2
+   },
+   "feature": "butterflies",
+   "props": "flowers",
+   "special": "butterflySwarm"
+  },
+  {
+   "id": "peaks",
+   "level": 3,
+   "elements": [
+    "snow",
+    "wind"
+   ],
+   "sky": "#a6e6f0",
+   "sea": "#eefbff",
+   "goal": 1.05,
+   "hazards": {
+    "storm": 2,
+    "hail": 4,
+    "bird": 1,
+    "gust": 4,
+    "pillar": 5
+   },
+   "props": "pines",
+   "special": "avalanche"
+  },
+  {
+   "id": "lagoon",
+   "level": 6,
+   "elements": [
+    "thunder",
+    "fog"
+   ],
+   "sky": "#8f8fd0",
+   "sea": "#c9c6ea",
+   "goal": 1.1,
+   "hazards": {
+    "storm": 4,
+    "hail": 1,
+    "bird": 1,
+    "gust": 2,
+    "bolt": 3
+   },
+   "props": "mushrooms",
+   "special": "thunderRun",
+   "fog": 0.8
+  },
+  {
+   "id": "desert",
+   "level": 8,
+   "elements": [
+    "heat",
+    "sun"
+   ],
+   "sky": "#ffd9a0",
+   "sea": "#f6dfb4",
+   "goal": 1.1,
+   "hazards": {
+    "storm": 4,
+    "bird": 3,
+    "gust": 2,
+    "updraft": 3,
+    "mirage": 3
+   },
+   "props": "cacti",
+   "special": "sandstorm"
+  },
+  {
+   "id": "aurora",
+   "level": 10,
+   "elements": [
+    "star",
+    "snow"
+   ],
+   "sky": "#3b3f8f",
+   "sea": "#5a5f9e",
+   "goal": 1.15,
+   "night": true,
+   "hazards": {
+    "storm": 2,
+    "hail": 2,
+    "meteor": 6
+   },
+   "feature": "constellation",
+   "props": "lanterns",
+   "special": "meteorShower"
+  },
+  {
+   "id": "archipelago",
+   "level": 12,
+   "elements": [
+    "rain",
+    "sun",
+    "heat",
+    "star"
+   ],
+   "sky": "#ffc8e6",
+   "sea": "#fff0f7",
+   "goal": 1.0,
+   "rare": 2,
+   "hazards": {
+    "storm": 2,
+    "hail": 1,
+    "bird": 2,
+    "gust": 1,
+    "pillar": 1,
+    "bolt": 2,
+    "updraft": 1,
+    "meteor": 2
+   },
+   "feature": "colorgate",
+   "props": "palms",
+   "special": "rainbowRush",
+   "stars": 0.85
+  }
+ ]
+}

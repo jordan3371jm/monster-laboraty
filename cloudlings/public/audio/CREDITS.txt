@@ -1,0 +1,13 @@
+All audio in this folder is CC0 (public domain), downloaded from OpenGameArt.org,
+then trimmed, loudness-normalized and re-encoded (ogg + mp3).
+
+music_island   "Feel Good Island" by Brandon75689      https://opengameart.org/content/feel-good-island
+music_flight   "Happy Adventure (Loop)" by TinyWorlds  https://opengameart.org/content/happy-adventure-loop
+click open close place combo visitor ring land hit wow gift error
+               "Interface Sounds" by Kenney            https://opengameart.org/content/interface-sounds
+catch          "3 Pop Sounds" by wubitog               https://opengameart.org/content/3-pop-sounds
+drop           "80 CC0 RPG SFX" by rubberduck          https://opengameart.org/content/80-cc0-rpg-sfx
+dash           "Swishes Sound Pack" by artisticdude    https://opengameart.org/content/swishes-sound-pack
+harvest        "12 Coin Sound Effects" by StarNinjas   https://opengameart.org/content/12-coin-sound-effects
+fusion levelup "Cure Magic" by Someoneman              https://opengameart.org/content/cure-magic
+hatch          "Balloon Sounds" by AntumDeluge         https://opengameart.org/content/balloon-sounds

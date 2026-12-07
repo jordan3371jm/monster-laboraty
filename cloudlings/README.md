@@ -1,0 +1,148 @@
+# Cloudlings: Sky Shepherd
+
+Gioco web 3D (Three.js 0.187.0 + Vite + TypeScript) per Playgama e CrazyGames. La versione 2 aggiunge le meccaniche di ritorno, l'audio e il bilanciamento basato sui playtest: vedi `docs/RICERCA_E_PLAYTEST.md`.
+
+## Comandi
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+La build è in `dist/`; `cloudlings-build.zip` è la stessa cartella pronta per il caricamento. Aggiungi `?debug` all'indirizzo per avere `window.__game` nella console.
+
+Playtest senza browser:
+
+```bash
+npx tsx tools/sim/flight-sim.ts 40
+```
+
+```bash
+npx tsx tools/sim/days-sim.ts 14 3 2 casual
+```
+
+## Dove mettere mano
+
+- `data/species.json`, `data/plants.json`, `data/decor.json`: specie, biomi, piante, decorazioni.
+- `src/meta/weather.ts`: meteo condiviso ogni 2 ore (pesi e effetti).
+- `src/meta/visitors.ts`: visitatori (frequenza, specie attirate).
+- `src/meta/progress.ts`: mongolfiera, sfida del giorno, mercato, trofei.
+- `src/meta/daily.ts`: missioni e regalo a 7 giorni.
+- `src/platform/bridge.ts`: unico file che parla con il Playgama Bridge.
+- `data/i18n/*.json`: 8 lingue. Gli script `tools/i18n_add*.py` controllano che ogni lingua abbia ogni testo.
+
+## Audio
+
+19 effetti e 2 musiche CC0 da OpenGameArt (Kenney, TinyWorlds, Brandon75689 e altri), normalizzati e convertiti in ogg + mp3. Crediti e link in `public/audio/CREDITS.txt`.
+
+## Classifica
+
+Il codice invia il record di volo alla classifica `best_flight` del Bridge. Su Playgama serve attivare le classifiche SaaS nel pannello sviluppatore e aggiungere il token in `public/playgama-bridge-config.json` (blocco `saas`). Dove la classifica non c'è, il gioco la nasconde.
+
+## Versione 2.1: sei cieli
+
+| Cielo | Livello | Particolarità | Evento speciale |
+|---|---|---|---|
+| Prati Soffici | 1 | farfalle, uccelli dispettosi | sciame di farfalle |
+| Picchi Gelati | 3 | guglie di ghiaccio da sorvolare | valanga |
+| Laguna Tempesta | 6 | corsie di fulmini (avviso, poi colpo) | corsa dei fulmini |
+| Deserto d'Oro | 8 | correnti calde, gocce-miraggio | tempesta di sabbia |
+| Notte Aurora | 10 | notte con aurora, stelle cadenti, costellazioni | pioggia di meteore |
+| Arcipelago Arcobaleno | 12 | tutti gli ostacoli, porte arcobaleno (gocce x2) | scia arcobaleno |
+
+I cieli si configurano in `data/species.json` (blocco `biomes`: ostacoli pesati, evento, scenario, nebbia, notte). Le forme 3D nuove sono in `src/flight/biomeKit.ts`. Due elementi nuovi (Calura, Stelle) e 48 specie in tutto.
+
+Playtest di un cielo:
+
+```bash
+npx tsx tools/sim/flight-sim.ts 30 8 desert
+```
+
+## Materiale per i portali (`marketing/`)
+
+- `cloudlings_trailer.mp4`: 40 s, 1280x720, montaggio dei 6 cieli e dell'isola.
+- `cloudlings_gameplay.mp4`: 70 s, una sessione continua (isola, visitatore, raccolto, volo nei Picchi, risultati).
+- `cover_*.png`: copertine fatte con Krea (Flux 2 Klein) partendo da schermate del gioco, titolo aggiunto sopra.
+
+I video sono registrati dal gioco vero, fotogramma per fotogramma; l'audio è ricostruito con la musica e gli effetti del gioco, a tempo con gli eventi.
+
+## Versione 2.2: modalità di gioco
+
+Si scelgono nel menu "Scegli un cielo", sopra l'elenco dei cieli; ogni modalità si gioca in tutti i cieli sbloccati e tiene il suo record per cielo.
+
+| Modalità | Sblocco | Regole | Stelle |
+|---|---|---|---|
+| Classico | subito | volo fino all'isola, fiato, anelli | punteggio |
+| Corsa | livello 2 | 60 s, niente fiato; anello +2 s, colpo −3 s | punteggio |
+| Gregge smarrito | livello 4 | parti con 8 Cloudlings sperduti; temporali e uccelli li disperdono; niente Cloudlings selvatici | 3 stelle se li riporti tutti, 2 da 5 in su |
+| Infinito | livello 5 | nessuna isola; fiato che cala sempre più in fretta, anelli più rari | 900 / 1700 / 2600 m |
+| Tranquillo | subito | nessun ostacolo, niente fiato, metà gocce | nessuna |
+
+Playtest di una modalità (ultimo argomento: classic, rush, flock, endless, zen):
+
+```bash
+npx tsx tools/sim/flight-sim.ts 20 8 meadows rush
+```
+
+## Versione 2.3: economia e controllo bug
+
+Playtest di 30 giorni (`tools/sim/days-sim.ts`, con controllo del salvataggio dopo ogni sessione in `tools/sim/invariants.ts`):
+
+| Profilo | Prima | Dopo |
+|---|---|---|
+| 3 sessioni al giorno | 293.000 gocce accumulate al giorno 30, 3 stelle quasi sempre | ~20.000 gocce, stelle medie 2,3–2,5 |
+| 6 sessioni al giorno | 467.000 gocce accumulate | ~26.000 gocce, 4/4 leggendari al giorno 30 |
+| principiante, 1 sessione | — | livello 8 al giorno 30, ancora cose da comprare |
+
+Cambiamenti:
+- le soglie delle stelle crescono del 3% per ogni potenziamento comprato (`starScale`), così 3 stelle restano un'impresa;
+- bonus salvataggio nel Gregge smarrito: 8 gocce per Cloudling (prima 12);
+- mercato: **Amuleto mutazione** ogni giorno (la prossima schiusa del Nido è mutata) e, dal livello 8, **Uovo leggendario** (30.000 gocce, +10.000 per ogni leggendario già trovato).
+
+Test nel browser (scratchpad `monkey.cjs`): tocchi a caso, trascinamenti, voli in tutte le modalità, cambi di lingua e di dimensione, pausa, scheda nascosta e ricarica della pagina; cerca errori JavaScript, testi rotti ("undefined", "NaN", "{n}") e salvataggi persi.
+
+### Telefoni e tablet (v2.3)
+
+Provati con tocco vero (emulazione Chrome) su iPhone SE, iPhone 14, Pixel 7, Galaxy S8, iPad Mini, iPad Pro 11 e Galaxy Tab S4, in verticale, in orizzontale e ruotando il dispositivo: guida col dito, scatto, trascinamento dei Cloudlings sulle aiuole, tutti i pannelli, chiusura con la X.
+
+Correzioni:
+- telefoni in orizzontale (altezza sotto 420 px): pulsanti laterali in una griglia 2x2 compatta, barra in basso più bassa, isola spostata nello spazio libero (`Island.resize`, `setViewOffset`);
+- trascinare un Cloudling di lato fuori dalla barra veniva preso dal browser come scorrimento e annullato: ora è il gioco a decidere (scorrimento orizzontale dentro la barra, trascinamento in tutti gli altri casi);
+- su schermi da 320 px il pulsante delle impostazioni usciva dallo schermo con molte gocce e il regalo pronto: ora resta sempre visibile;
+- le bolle di visitatori e mongolfiera restano dentro lo schermo e sotto la barra in alto;
+- la pausa non si apre più sopra i risultati o durante l'atterraggio (prima il gioco poteva restare bloccato senza pulsanti).
+- il suggerimento "Muovi il mouse / Trascina per guidare" del primo volo sparisce quando si apre un pannello (pausa, risultati) (v2.3.1).
+
+## Versione 2.4: contenuti a lungo termine, classifiche, acquisti, banner
+
+- **Evento della settimana** (`src/meta/events.ts`, `data/events.json`): 8 eventi a rotazione, uno a settimana (da lunedì, UTC). Un cielo cambia colore e 3 Cloudlings a tempo (con accessorio: fiore, lanterna, paraorecchie, zucca, conchiglia, fiocco, sciarpa, foglia) volano in tutti i cieli, di più nel cielo speciale. Trovarli tutti e tre in settimana: gocce + uovo raro. Si apre da "Scegli un cielo" e dal Rapporto del cielo. I 24 Cloudlings degli eventi non contano nei 48 della Cloudpedia: hanno una sezione loro nell'album.
+- **Collezione delle forme**: 48 specie x 5 forme (normale + 4 mutazioni) = 240; ogni 15 forme un premio, ogni quarto premio un uovo raro.
+- **Isola oltre il livello 15**: faro (16), gazebo (18), casa sull'albero (20), osservatorio (22); dal 16 ogni livello fa crescere le piante del 2% in più (fino a +20%).
+- **Gregge smarrito** più facile nei primi 5 voli (meno uccelli e temporali, un colpo fa perdere un solo Cloudling). **Tranquillo** ha un obiettivo: 8 Cloudlings = 2 stelle, 15 = 3 stelle.
+- **Classifiche** (Bridge SaaS, già create su Playgama): `best_flight` (Classico), `rush_score`, `flock_score`, `endless_distance` (metri). Schede per modalità nel Rapporto del cielo. Token pubblico in `public/playgama-bridge-config.json`.
+- **Condividi**: cartolina 1080x1080 del Cloudling nuovo o del record (`src/ui/share.ts`). Usa la condivisione del Bridge dove c'è, il menu del telefono dove i link esterni sono permessi, altrimenti salva l'immagine.
+- **Grafica Risparmio** nelle impostazioni: meno nuvole, niente antialiasing, 1 pixel per pixel.
+- **Stile** nel Laboratorio (solo dove `payments` è supportato): 3 alianti e 2 temi dell'isola, acquisti permanenti tramite Bridge, ripristinati a ogni avvio. Solo estetica.
+- **Banner avanzati**: solo su schermi orizzontali larghi (oltre 1100 px), nella striscia libera a destra dell'isola; nascosti in volo e durante il tutorial (`advertisement.advancedBanners` nel config).
+- Corretto: la regola CSS dell'immagine trascinata (`.ghost`) colpiva anche i pulsanti "ghost" ("Atterra ora", "Termina volo", "Libera", "Condividi"), che non si potevano toccare. Ora l'immagine usa `.drag-ghost`.
+
+## Versione 2.5: interfaccia e immagini
+
+- Pannelli con intestazione colorata e icona per tipo (`HEAD_ICON` in `src/game.ts`, colori `.card.<tipo>` in `src/style.css`), righe con ombra leggera, titoli di sezione con punto colorato.
+- Pulsanti laterali con colore proprio, barra in basso con etichetta "I tuoi Cloudlings · N", pulsante Vola con riflesso animato, schermata di caricamento con titolo e barra.
+- `marketing/screenshots/`: 6 immagini 1920x1080 per la pagina del gioco (isola, volo, evento, collezione, modalità, stormo), fatte dal gioco vero con una didascalia in alto.
+
+## Versione 2.6: isole, Classifica, schede della Cloudpedia
+
+- **Più isole** (`src/meta/isles.ts`, grafica in `src/island/isleArt.ts`): Isola Prato (casa, decorazioni), Isola Brina (livello 4, 1.500 gocce), Oasi delle Dune (7, 4.000), Atollo della Marea (10, 9.000), Isola delle Stelle (13, 16.000). Ognuna ha aiuole proprie (si parte da 4), un aspetto tutto suo (cielo, mare di nuvole, casa, piante, sotto dell'isola, cascata, isolotti) e fa crescere del 50% più in fretta le piante di due elementi. Le piante crescono su tutte le isole, anche quelle che non stai guardando. Si cambia isola con le frecce in alto o dal pannello Isole (tocco sul nome). Salvataggio: `isle` (isola in vista) e `isles` (aiuole di ogni isola); i salvataggi vecchi diventano Isola Prato.
+- **Isola Prato rifatta**: contorno morbido, bordo d'erba, strati di terra, radici e rocce sotto, cascata, cottage con camino e finestre tonde, alberi più ricchi, fiori, cespugli, sentiero di pietre, farfalle, isolotti volanti.
+- **Classifica** spostata dal Bollettino a un pulsante suo: i tuoi record per modalità e, dove la piattaforma la offre, la classifica mondiale.
+- **Cloudpedia**: tocca un Cloudling scoperto per aprire la sua scheda: storia, carattere, cosa ama, curiosità, dove vive, come trovarlo, pianta, altezza e peso, forme trovate (si può guardare ogni forma) e quanti ne hai. Frecce per passare al prossimo. Testi in `data/lore/it.json` e `data/lore/en.json` (le altre lingue usano l'inglese finché non hanno il loro file).
+- **Il gioco non si ferma**: se apri un'altra finestra o scheda (o c'è una pubblicità), al ritorno piante, nido e timer recuperano il tempo passato; le aiuole crescono anche durante i voli.
