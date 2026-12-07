@@ -110,7 +110,7 @@ export const platform = {
   get leaderboardType(): string {
     try { return ready ? String(b().leaderboards?.type || 'not_available') : 'not_available' } catch { return 'not_available' }
   },
-  /** one leaderboard per mode: best_flight (Classic), rush_score, flock_score, endless_distance */
+  /** leaderboard id; for now the game uses only best_flight (Classic)  */
   submitScore(score: number, id = 'best_flight') {
     if (this.leaderboardType === 'not_available') return
     try { void b().leaderboards.setScore(id, Math.round(score))?.catch?.(() => {}) } catch { /* optional */ }

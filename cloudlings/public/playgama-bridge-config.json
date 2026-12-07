@@ -253,15 +253,6 @@
     {
       "id": "best_flight",
       "isMain": true
-    },
-    {
-      "id": "rush_score"
-    },
-    {
-      "id": "flock_score"
-    },
-    {
-      "id": "endless_distance"
     }
   ],
   "achievements": [

@@ -50,8 +50,8 @@ const HEAD_ICON: Record<string, string> = {
   sky: 'wing', album: 'book', shop: 'shop', report: 'report', nest: 'egg', settings: 'gear', pause: 'pause', event: 'star',
   results: 'trophy', rank: 'trophy', journal: 'journal', mile: 'stamp', isles: 'island', lore: 'book', reveal: 'star', login: 'gift', balloon: 'gift', weather: 'sun', away: 'home', down: 'wing', msg: 'heart',
 }
-/** the leaderboard of each mode (Calm has none) */
-const LB_OF: Record<string, string> = { classic: 'best_flight', rush: 'rush_score', flock: 'flock_score', endless: 'endless_distance' }
+/** for now only Classic has a leaderboard (rush_score, flock_score and endless_distance stay unused on the console) */
+const LB_OF: Record<string, string> = { classic: 'best_flight' }
 /** where each mode keeps its best */
 const bestKeyOf = (mode: FlightMode, biome: string) => (mode === 'classic' ? biome : mode + ':' + biome)
 const clock = (sec: number) => {
@@ -841,7 +841,7 @@ export class Game {
     // remember every sky visited (also through sky gates)
     if (!this.challengeRun) for (const id of this.flight.visited) s.bests[id] = s.bests[id] || 0
     // leaderboards: one per mode, sent when the player beats their own best in that mode
-    if (!this.challengeRun && r.mode !== 'zen') {
+    if (!this.challengeRun && LB_OF[r.mode]) {
       const lb = LB_OF[r.mode], val = r.mode === 'endless' ? Math.round(r.distance) : r.score
       if (val > (s.lbBest[lb] ?? 0)) { s.lbBest[lb] = val; platform.submitScore(val, lb) }
     }
@@ -1400,14 +1400,14 @@ export class Game {
   // ------------------------------------------------------------------ leaderboard (its own panel)
   private openRank() {
     const s = this.save
-    const lbModes = (['classic', 'rush', 'flock', 'endless'] as const).filter((m) => s.level >= (MODES.find((x) => x.id === m)?.level ?? 1))
+    const lbModes = (['classic'] as const).filter((m) => LB_OF[m])
     // personal bests of every mode, from every sky
     const best = (m: FlightMode) => Math.max(0, ...BIOMES.map((b) => s.bests[bestKeyOf(m, b.id)] || 0))
     const mine = h('div', 'records', ...lbModes.map((m) => {
       const v = best(m)
       return h('div', 'record', icon(MODES.find((x) => x.id === m)!.icon, 'rec-ic'), h('span', 'rec-mode', t('mode_' + m)),
-        h('span', 'rec-val', v ? (m === 'endless' ? t('distance', { n: v }) : String(v)) : '-'))
-    }), h('div', 'record', icon('medal', 'rec-ic'), h('span', 'rec-mode', t('challenge')), h('span', 'rec-val', s.challenge.best ? String(s.challenge.best) : '-')))
+        h('span', 'rec-val', v ? String(v) : '-'))
+    }))
     const lb = h('div', 'lb-box')
     this.modal('rank', t('leaderboard'), [h('h3', '', t('myRecords')), mine, lb])
     const type = platform.leaderboardType
@@ -1419,11 +1419,11 @@ export class Game {
         list.replaceChildren(h('p', 'muted center', '…'))
         void platform.topScores(LB_OF[m]).then((rows) => {
           if (this.modalKind !== 'rank') return
-          list.replaceChildren(...(rows.length ? rows.map((r) => h('div', 'lb-row' + (r.isPlayer ? ' me' : ''), h('span', 'lb-rank', String(r.rank)), h('span', 'lb-name', r.name || '-'), h('span', 'lb-score', m === 'endless' ? t('distance', { n: r.score }) : String(r.score)))) : [h('p', 'muted center', t('lbEmpty'))]))
+          list.replaceChildren(...(rows.length ? rows.map((r) => h('div', 'lb-row' + (r.isPlayer ? ' me' : ''), h('span', 'lb-rank', String(r.rank)), h('span', 'lb-name', r.name || '-'), h('span', 'lb-score', String(r.score)))) : [h('p', 'muted center', t('lbEmpty'))]))
         })
       }
       const tabs = h('div', 'lb-tabs', ...lbModes.map((m) => { const x = btn('mode-btn small', () => show(m), h('span', '', t('mode_' + m))); x.dataset.m = m; return x }))
-      lb.append(h('h3', '', t('worldRank')), tabs, list)
+      lb.append(h('h3', '', t('worldRank')), ...(lbModes.length > 1 ? [tabs, list] : [list]))
       show(lbModes[0])
     } else lb.append(h('p', 'muted small center', t('rankLocal')))
   }
