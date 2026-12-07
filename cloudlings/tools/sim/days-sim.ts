@@ -9,6 +9,9 @@ import { checkSave } from './invariants'
 import { currentEvent, tintedSky, eventProgress, noteEventCatch, EVENT_REWARD } from '../../src/meta/events'
 import { formsClaimable, formReward } from '../../src/meta/progress'
 import { BotInput, SKILLS } from './bot'
+import { growAll, buyIsle, isleFind, ISLES, isleById } from '../../src/meta/isles'
+import { refreshJournal, chapterView, claimTask, mileReady, mileReward, MILES, CHAPTER_COUNT } from '../../src/meta/journal'
+import { ISLE_SPECIES, JOURNAL_SPECIES } from '../../src/creatures/species'
 import { seeded, utcDay } from '../../src/core/time'
 import { freshSave, type Save } from '../../src/save/saveManager'
 import {
@@ -40,14 +43,14 @@ function grow(fromT: number, toT: number) {
   let t = fromT
   while (t < toT) {
     const slot = slotOf(t), step = Math.min(toT, (slot + 1) * SLOT_MS) - t, w = weatherAt(slot)
-    for (const p of s.plots) if (p.cloud) p.progress = Math.min(plantFor(p.cloud).seconds, p.progress + (step / 1000) * pairBonus() * decorGrowth(s) * growthFor(w, splitKey(p.cloud).sp.el[0]))
+    growAll(s, step / 1000, w)
     t += step
   }
 }
 const perMode: Record<string, { n: number; secs: number; drops: number; stars: number }> = {}
 const problems: string[] = []
 const spent: Record<string, number> = {}
-let evDone = 0
+let evDone = 0, isleFinds = 0
 function flight(challenge = false, mode: FlightMode = 'classic') {
   const input = new BotInput(skill, seeded(Math.floor(rng() * 1e9)))
   const fl = new Flight(input as any, { onDown() {}, onLanded() {}, onSfx() {}, onHit() {}, onWow() {}, onPop() {} } as any, true)
@@ -69,7 +72,8 @@ function flight(challenge = false, mode: FlightMode = 'classic') {
   if (!r.landed && !fl.revived) { /* no ad in the sim */ }
   for (const [k, n] of Object.entries(r.caught)) { addCloudling(s, k, n); for (const el of new Set(splitKey(k).sp.el)) missionProgress(s, 'catch', n, el) }
   // weekly event and collection milestones
-  noteEventCatch(s, Object.keys(r.caught), currentEvent(SIMT))
+  s.stats.evCaught += noteEventCatch(s, Object.keys(r.caught), currentEvent(SIMT)).length
+  s.stats.golden += r.golden
   const ep = eventProgress(s, currentEvent(SIMT))
   if (ep.done && !ep.claimed) { s.evWeek.claimed = true; earn('event', EVENT_REWARD(s).drops); addCloudling(s, hatchEgg('rare')); evDone++ }
   while (formsClaimable(s)) { const rw = formReward(s.formsClaimed); s.formsClaimed++; earn('forms', rw.drops); if (rw.egg) addCloudling(s, hatchEgg('rare')) }
@@ -100,7 +104,10 @@ function session(day: number, k: number) {
   for (const vis of s.visitors.splice(0)) { addCloudling(s, vis.key); earn('visitors', greetGift(s)); s.stats.visitors++; missionProgress(s, 'visitor', 1) }
   if (balloonReady(s, SIMT)) { const r = balloonReward(s); earn('balloon', r.drops); if (r.egg) addCloudling(s, hatchEgg('uncommon')); s.balloonAt = SIMT + BALLOON_MS; found.push('balloon') }
   let ready = 0
-  for (const p of s.plots) if (p.cloud && p.progress >= plantFor(p.cloud).seconds) { const d = plantFor(p.cloud); earn('harvest', d.yield); addXp(d.xp); p.progress = 0; s.stats.harvests++; ready++; missionProgress(s, 'harvest', 1) }
+  for (const [isle, plots] of Object.entries(s.isles)) for (const p of plots) if (p.cloud && p.progress >= plantFor(p.cloud).seconds) {
+    const d = plantFor(p.cloud); earn('harvest', d.yield); addXp(d.xp); p.progress = 0; s.stats.harvests++; ready++; missionProgress(s, 'harvest', 1)
+    if (isle !== 'meadow') { s.stats.isleHarv++; const f = isleFind(isle, p.cloud, rng); if (f) { s.stats.isleFinds++; addCloudling(s, f); isleFinds++ } }
+  }
   if (ready) found.push(`${ready} plants`)
   if (s.nest && s.nest.remaining <= 0) { addCloudling(s, s.nest.result); found.push('hatch ' + splitKey(s.nest.result).sp.rarity); s.nest = null; addXp(10) }
   // play
@@ -116,10 +123,11 @@ function session(day: number, k: number) {
   if (s.challenge.tries === 0 && s.flights > 3) flight(true)
   // replant: anything empty gets the best plant that is ready by the next session
   const gap = (24 / SPD) * 3600
-  for (const p of s.plots) {
+  for (const [isle, plots] of Object.entries(s.isles)) for (const p of plots) {
     if (p.cloud) continue
     const opts = invList().map(([key]) => key).filter((key) => plantFor(key).seconds <= gap * 1.1)
-    opts.sort((a, b) => plantFor(b).yield - plantFor(a).yield)
+    const boost = (key: string) => isleById(isle).boost.includes(splitKey(key).sp.el[0]) ? 2 : 1
+    opts.sort((a, b) => plantFor(b).yield * boost(b) - plantFor(a).yield * boost(a))
     if (opts[0]) { removeCloudling(s, opts[0]); p.cloud = opts[0]; p.progress = 0 }
   }
   if (s.tut < 4 && s.flights >= 2) s.tut = 4
@@ -131,11 +139,13 @@ function session(day: number, k: number) {
       if (a !== b || s.inv[a] >= 2) { const r = fuse(a, b); if (s.charm && !r.key.includes(':')) { r.key += ':' + MUTATIONS[0]; s.charm = false }; removeCloudling(s, a); removeCloudling(s, b); s.nest = { a, b, result: r.key, remaining: s.fusions === 0 ? 600 : r.seconds, total: r.seconds }; s.fusions++; missionProgress(s, 'fuse', 1) }
     }
   }
-  for (const m of s.daily.missions) if (!m.claimed && m.progress >= m.target) { m.claimed = true; earn('missions', m.reward) }
+  for (const m of s.daily.missions) if (!m.claimed && m.progress >= m.target) { m.claimed = true; s.stats.missions++; earn('missions', m.reward) }
   if (chestReady(s)) { s.chest = utcDay(); earn('chest', 100 + s.level * 20); addCloudling(s, hatchEgg('uncommon')) }
   // spend: plots, then decorations, then the cheapest upgrade
   for (let guard = 0; guard < 20; guard++) {
     if (s.plots.length < plotsForLevel(s.level) && s.drops >= plotCost(s.plots.length)) { s.drops -= plotCost(s.plots.length); s.plots.push({ cloud: null, progress: 0 }); continue }
+    const isle = ISLES.find((x) => !s.isles[x.id] && s.level >= x.level && s.drops >= x.cost + 500)
+    if (isle) { buyIsle(s, isle.id); found.push('isle ' + isle.id); continue }
     const d = DECOR.find((x) => !s.decor.includes(x.id) && s.level >= x.level && s.drops >= x.cost)
     if (d) { s.drops -= d.cost; s.decor.push(d.id); continue }
     const ups = (['energy', 'magnet', 'dash'] as const).filter((u) => s.up[u] < Math.min(MAX_UPGRADE, upgradeCap(s.level))).sort((a, b) => s.up[a] - s.up[b])
@@ -148,6 +158,16 @@ function session(day: number, k: number) {
   }
   // let extras fly home (keep a few of each, and never the last copies needed for fusions)
   for (const [key, n] of Object.entries(s.inv)) if (n > KEEP) { earn('release', (n - KEEP) * releaseValue(key)); s.inv[key] = KEEP }
+  // Sky Journal: take every finished task and milestone
+  refreshJournal(s)
+  for (let ch = 0; ch < CHAPTER_COUNT; ch++) if (s.journal.base[ch]) for (const x of chapterView(s, ch)) if (x.done && !x.claimed) { claimTask(s, ch, x.i); income.journal = (income.journal || 0) + x.reward }
+  while (mileReady(s)) {
+    const rw = mileReward(s, s.journal.miles) as any
+    s.journal.miles++; if (s.journal.miles >= MILES.length) s.journal.endDay = utcDay()
+    if (rw.drops) earn('journal', rw.drops)
+    if (rw.egg) addCloudling(s, hatchEgg('rare')); if (rw.charm) s.charm = true
+    if (rw.cloud) { addCloudling(s, rw.cloud); found.push('JOURNAL PRIZE ' + rw.cloud) }
+  }
   for (const a of checkAchievements(s)) { earn('trophies', a.reward); if (a.egg) addCloudling(s, hatchEgg(a.egg)) }
   for (const pb of checkSave(s)) problems.push(`day ${day} session ${k}: ${pb}`)
   // the nest keeps counting while away
@@ -164,7 +184,7 @@ for (let day = 1; day <= DAYS; day++) {
     found.push(`[${f.join(', ') || 'nothing new'}]`)
   }
   const album = Object.keys(s.album).length
-  log.push(`day ${String(day).padStart(2)} lvl ${String(s.level).padStart(2)} album ${String(album).padStart(2)}/${SPECIES.length} drops ${String(s.drops).padStart(5)} plots ${s.plots.length} decor ${s.decor.length} up ${s.up.energy}/${s.up.magnet}/${s.up.dash} inv ${Object.values(s.inv).reduce((a, b) => a + b, 0)} ach ${s.ach.length} | on return: ${found.join(' ')}`)
+  log.push(`day ${String(day).padStart(2)} lvl ${String(s.level).padStart(2)} album ${String(album).padStart(2)}/${SPECIES.length} drops ${String(s.drops).padStart(5)} plots ${s.plots.length} decor ${s.decor.length} up ${s.up.energy}/${s.up.magnet}/${s.up.dash} inv ${Object.values(s.inv).reduce((a, b) => a + b, 0)} ach ${s.ach.length} | isles ${Object.keys(s.isles).length} isleCl ${ISLE_SPECIES.filter((x) => s.album[x.id]).length}/16 journal v${s.journal.vol} stamps ${s.journal.done.length}/40 | on return: ${found.join(' ')}`)
 }
 console.log(`=== ${DAYS} days, ${SPD} sessions/day, ${FPS} flights/session, ${skill.name} ===`)
 console.log(log.join('\n'))

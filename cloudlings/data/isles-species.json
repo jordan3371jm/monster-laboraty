@@ -1,0 +1,24 @@
+{
+ "isles": [
+  { "id": "pebblefrost", "name": "Pebblefrost", "el": ["snow", "snow"], "rarity": "uncommon", "color": "#d8ecff", "isle": "frost", "deco": "snowcap" },
+  { "id": "icicle", "name": "Icicle", "el": ["snow", "fog"], "rarity": "uncommon", "color": "#c4e4f5", "isle": "frost", "deco": "snowcap" },
+  { "id": "auroracub", "name": "Auroracub", "el": ["fog", "snow"], "rarity": "rare", "color": "#b9f0e0", "isle": "frost", "deco": "snowcap" },
+  { "id": "yetipuff", "name": "Yetipuff", "el": ["snow", "fog"], "rarity": "epic", "color": "#f4f8ff", "isle": "frost", "deco": "snowcap" },
+  { "id": "sandsnug", "name": "Sandsnug", "el": ["heat", "heat"], "rarity": "uncommon", "color": "#f5d39a", "isle": "dune", "deco": "sunhat" },
+  { "id": "sunbloom", "name": "Sunbloom", "el": ["sun", "heat"], "rarity": "uncommon", "color": "#ffd86b", "isle": "dune", "deco": "sunhat" },
+  { "id": "oasis", "name": "Oasis", "el": ["heat", "sun"], "rarity": "rare", "color": "#9fe0c8", "isle": "dune", "deco": "sunhat" },
+  { "id": "sphinxy", "name": "Sphinxy", "el": ["sun", "heat"], "rarity": "epic", "color": "#e8b45a", "isle": "dune", "deco": "sunhat" },
+  { "id": "bubbles", "name": "Bubbles", "el": ["rain", "rain"], "rarity": "uncommon", "color": "#8fdcf0", "isle": "lagoon", "deco": "starfish" },
+  { "id": "sailpuff", "name": "Sailpuff", "el": ["wind", "rain"], "rarity": "uncommon", "color": "#c8f0e6", "isle": "lagoon", "deco": "starfish" },
+  { "id": "coralina", "name": "Coralina", "el": ["rain", "wind"], "rarity": "rare", "color": "#ffa8b4", "isle": "lagoon", "deco": "starfish" },
+  { "id": "leviathan", "name": "Leviathan", "el": ["wind", "rain"], "rarity": "epic", "color": "#4fb0c8", "isle": "lagoon", "deco": "starfish" },
+  { "id": "sparkle", "name": "Sparkle", "el": ["star", "star"], "rarity": "uncommon", "color": "#c8b8ff", "isle": "star", "deco": "moon" },
+  { "id": "boltbun", "name": "Boltbun", "el": ["thunder", "star"], "rarity": "uncommon", "color": "#9f96f0", "isle": "star", "deco": "moon" },
+  { "id": "orbit", "name": "Orbit", "el": ["star", "thunder"], "rarity": "rare", "color": "#7f74d8", "isle": "star", "deco": "moon" },
+  { "id": "eclipse", "name": "Eclipse", "el": ["thunder", "star"], "rarity": "epic", "color": "#2f2a5c", "isle": "star", "deco": "moon" }
+ ],
+ "journal": [
+  { "id": "quillby", "name": "Quillby", "el": ["wind", "star"], "rarity": "legendary", "color": "#fff1d6", "journal": 1, "deco": "quill" },
+  { "id": "compassa", "name": "Compassa", "el": ["sun", "fog"], "rarity": "legendary", "color": "#ffe0f0", "journal": 2, "deco": "compass" }
+ ]
+}

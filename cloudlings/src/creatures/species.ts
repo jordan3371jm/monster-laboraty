@@ -1,13 +1,18 @@
 import data from '../../data/species.json'
 import plants from '../../data/plants.json'
 import eventsData from '../../data/events.json'
+import islesData from '../../data/isles-species.json'
 import type { Save } from '../save/saveManager'
 
 export type Element = 'rain' | 'sun' | 'snow' | 'wind' | 'thunder' | 'fog' | 'heat' | 'star'
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
 export interface Species { id: string; name: string; el: Element[]; rarity: Rarity; color: string
   /** limited Cloudlings of a weekly event (not part of the 48 of the Cloudpedia) */
-  event?: string; deco?: string }
+  event?: string; deco?: string
+  /** Cloudlings of a sky island: found only by harvesting the island's boosted plants there */
+  isle?: string
+  /** the prize of the n-th volume of the Sky Journal */
+  journal?: number }
 export type Hazard = 'storm' | 'hail' | 'bird' | 'gust' | 'pillar' | 'bolt' | 'updraft' | 'mirage' | 'meteor'
 /** A sky the player can fly in: its own Cloudlings, hazards, scenery and signature event. */
 export interface Biome {
@@ -24,7 +29,10 @@ export const SPECIES = data.species as Species[]
 export interface SkyEvent { id: string; sky: string; tint: string; deco: string; species: Species[] }
 export const EVENTS = eventsData as SkyEvent[]
 export const EVENT_SPECIES = EVENTS.flatMap((e) => e.species)
-export const ALL_SPECIES = [...SPECIES, ...EVENT_SPECIES]
+/** 16 island Cloudlings (4 per island after Meadow Isle) and the Sky Journal prizes */
+export const ISLE_SPECIES = islesData.isles as Species[]
+export const JOURNAL_SPECIES = islesData.journal as Species[]
+export const ALL_SPECIES = [...SPECIES, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES]
 export const BIOMES = data.biomes as Biome[]
 export const ELEMENTS = data.elements as Element[]
 export const MUTATIONS = data.mutations as string[]

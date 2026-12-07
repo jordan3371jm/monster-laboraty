@@ -1,5 +1,5 @@
 import { platform } from '../platform/bridge'
-import { now } from '../core/time'
+import { now, utcDay } from '../core/time'
 
 export const SAVE_VERSION = 2
 const KEY = 'cloudlings_save'
@@ -38,7 +38,9 @@ export interface Save {
   ach: string[]
   decor: string[]
   bests: Record<string, number>
-  stats: { caught: number; harvests: number; visitors: number; golden: number; combo: number; stars3: number; gold: number; medals: number; flock: number }
+  stats: { caught: number; harvests: number; visitors: number; golden: number; combo: number; stars3: number; gold: number; medals: number; flock: number
+    /** v2.7: island Cloudlings found, harvests away from Meadow Isle, daily missions taken, event Cloudlings caught */
+    isleFinds: number; isleHarv: number; missions: number; evCaught: number }
   chest: number
   /** market offers bought today: 'day:id' */
   bought: string[]
@@ -59,6 +61,9 @@ export interface Save {
   /** the island in view, and the garden beds of every island owned (plots === isles[isle]) */
   isle: string
   isles: Record<string, Plot[]>
+  // v2.7
+  /** Sky Journal: volume, day it started, counters at each chapter's opening, tasks taken ('ch:i'), milestones taken */
+  journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
 }
 
 export function freshSave(): Save {
@@ -72,10 +77,11 @@ export function freshSave(): Save {
     visitors: [], nextVisit: 0, notes: 0, balloonAt: 0,
     challenge: { day: -1, best: 0, medals: 0, tries: 0 },
     ach: [], decor: [], bests: {},
-    stats: { caught: 0, harvests: 0, visitors: 0, golden: 0, combo: 0, stars3: 0, gold: 0, medals: 0, flock: 0 },
+    stats: { caught: 0, harvests: 0, visitors: 0, golden: 0, combo: 0, stars3: 0, gold: 0, medals: 0, flock: 0, isleFinds: 0, isleHarv: 0, missions: 0, evCaught: 0 },
     chest: -1, bought: [], charm: false,
     evWeek: { week: -1, caught: [], claimed: false }, formsClaimed: 0, owned: [], skin: '', theme: '', lbBest: {},
     isle: 'meadow', isles: { meadow: plots },
+    journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }
 }
 
@@ -95,6 +101,10 @@ function migrate(raw: unknown): Save {
   s.stats = { ...base.stats, ...(r.stats || {}) }
   s.evWeek = { ...base.evWeek, ...(r.evWeek || {}) }
   s.lbBest = { ...(r.lbBest || {}) }
+  // v2.7: the Sky Journal of an older save starts on the day of the update
+  s.journal = { ...base.journal, ...(r.journal || {}) }
+  if (!s.journal.base || typeof s.journal.base !== 'object') s.journal.base = {}
+  if (!Array.isArray(s.journal.done)) s.journal.done = []
   if (!Array.isArray(s.evWeek.caught)) s.evWeek.caught = []
   for (const k of ['visitors', 'ach', 'decor', 'bought', 'owned'] as const) if (!Array.isArray(s[k])) (s as unknown as Record<string, unknown>)[k] = []
   if (!Array.isArray(s.plots) || s.plots.length === 0) s.plots = base.plots

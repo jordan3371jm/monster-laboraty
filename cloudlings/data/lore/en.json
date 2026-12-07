@@ -1,74 +1,542 @@
 {
- "drizzle": { "story": "Drizzle was born from a raindrop that did not want to fall. It clung to a curl of cloud and began to drizzle very softly, only on the flowers that were thirsty. Ever since, every garden in the sky treats it as an old friend.", "trait": "Shy but caring", "likes": "Bluebells and the patter of rain on roofs", "fact": "When it is happy it rains tiny hearts, but the drops are so small that nobody notices." },
- "sunny": { "story": "Sunny broke off a sunbeam during a very lively sunrise. It cannot keep still: it rolls through the clouds and warms everyone it meets. Shepherds say that sunflowers turn to wave at it as it passes.", "trait": "Cheerful and chatty", "likes": "Sunflowers and races at dawn", "fact": "At night it curls up and glows like a little bedside lamp." },
- "flurry": { "story": "Flurry is the most easily chilled of all Cloudlings, even though it is made of snow. Every flake it drops is different and it counts them all, one by one. It has counted over a million and has not finished yet.", "trait": "Precise and dreamy", "likes": "Counting snowflakes and woolly scarves", "fact": "Hug it too hard and it makes a surprise snowfall." },
- "breezy": { "story": "Breezy was born from a sneeze of the north wind. It cannot stay in one place for more than a minute and carries plant seeds from island to island. Many sky gardens exist only thanks to its wanderings.", "trait": "Curious and restless", "likes": "Kites and fragrant pines", "fact": "It whistles a different tune for every island it visits." },
- "thunderpuff": { "story": "Thunderpuff looks scary, but its thunder is just the way it laughs. As a baby it was frightened by its own lightning; now it uses it to light the sky lanterns when it gets dark.", "trait": "Loud but soft-hearted", "likes": "Lamp trees and jokes", "fact": "Each of its thunderclaps lasts exactly as long as a laugh." },
- "misty": { "story": "Misty moves quietly through the valleys of the sky and hides the things it wants to protect. Many forgotten treasures have stayed safe under its veil. It loves secrets, but only kind ones.", "trait": "Mysterious and gentle", "likes": "Giant mushrooms and quiet mornings", "fact": "It can turn see-through, but its giggle always gives it away." },
- "sizzle": { "story": "Sizzle comes from the Golden Desert, where warm currents rise straight into the sky. It always feels a bit hot and fans itself with its little paws. For Sizzle, a forty-degree day is a perfect day.", "trait": "Energetic and impatient", "likes": "Blooming cacti and warm sand", "fact": "Blow on it and it puffs out steam that smells of fresh bread." },
- "twinkle": { "story": "Twinkle fell out of a constellation while playing hide-and-seek with the stars. It never went back up, but every night the stars wink at it. It answers by shining a tiny bit brighter.", "trait": "Dreamy and bright", "likes": "Glowing flowers and moonless nights", "fact": "Its points change colour depending on the wishes it hears." },
- "prism": { "story": "Prism was born when a shower and a sunbeam met by mistake. Since then it carries a rainbow everywhere and gives it to anyone who is sad. Its dream is to paint the whole sky.", "trait": "Generous and lively", "likes": "Double rainbows and new colours", "fact": "It can make a rainbow even inside a cup of tea." },
- "sleet": { "story": "Sleet cannot decide whether to be rain or snow, so it does a bit of both. The other Cloudlings tease it, but island children love its crunchy little ice pellets.", "trait": "Undecided but likeable", "likes": "Frozen puddles and sorbet", "fact": "Its mood follows the temperature: below zero it gets very serious." },
- "squall": { "story": "Squall races ahead of storms to warn everyone to take shelter. Rain and wind together make it super fast. It is the unofficial postman of the sky, carrying news, leaves and the odd runaway hat.", "trait": "Fast and responsible", "likes": "Running against the wind and colourful umbrellas", "fact": "It has returned more than three hundred hats to their owners." },
- "rumble": { "story": "Rumble is always grumbling, but it is the grumble of a loving grandpa. Rain and thunder give it a deep voice that makes leaves tremble. It tells the best stories in the sky, especially the spooky ones.", "trait": "Grumpy with a heart of gold", "likes": "Stories in the dark and hot chocolate", "fact": "Its tummy rumbles before every storm, like an alarm clock." },
- "dewdrop": { "story": "Dewdrop wakes up before everyone else and leaves a drop of dew on every leaf. It works silently, in the fog, and leaves before sunrise. Many think dew simply appears on its own.", "trait": "Early riser and modest", "likes": "Sparkling cobwebs and dawn", "fact": "Every drop it leaves holds a tiny rainbow, if you look closely." },
- "glint": { "story": "Glint lives where the sun touches the snow and makes it sparkle. It is a little vain and admires itself in every sheet of ice. Still, its reflections guide travellers lost among the peaks.", "trait": "Vain and brilliant", "likes": "Mirror-like water and clear days", "fact": "It can dazzle a cheeky bird with a single reflection." },
- "zephyr": { "story": "Zephyr is the warm spring breeze. Wherever it blows, flowers open and butterflies wake up. It is never in a hurry: it travels slowly, stops often and greets everyone by name.", "trait": "Calm and affectionate", "likes": "Picnics and butterflies", "fact": "It remembers the name of every butterfly it has ever met." },
- "haze": { "story": "Haze is the golden haze of summer afternoons. It makes everything soft and sleepy, and whoever looks at it too long starts yawning. It is the favourite Cloudling of nap lovers.", "trait": "Lazy and relaxing", "likes": "Hammocks and long afternoons", "fact": "Its record nap lasted three whole days." },
- "blizz": { "story": "Blizz is a small blizzard with a big heart. It spins around kicking up snow, then stops suddenly to see what shapes it has drawn. The finest snowmen of the Frozen Peaks are its work.", "trait": "Lively and artistic", "likes": "Snowmen and pirouettes", "fact": "It can spin thirty times in a row without getting dizzy." },
- "frostfog": { "story": "Frostfog wraps the peaks on the coldest nights and draws ice flowers on windows. It speaks little and only in whispers. Its decorations last until the first ray of sun.", "trait": "Quiet and refined", "likes": "Frost drawings and boiling tea", "fact": "It never draws the same ice flower twice." },
- "drift": { "story": "Drift lets the wind carry it without ever asking where. It has seen more islands than anyone and knows secret shortcuts through the fog. If you get lost, just follow it.", "trait": "Adventurous and wise", "likes": "Maps and aimless journeys", "fact": "It keeps a travel diary written in fog droplets." },
- "scorch": { "story": "Scorch was born over the Golden Desert at noon sharp. It is as hot as a stone in the sun and cannot stand the shade. It loves challenging others to see who lasts longest under the sun.", "trait": "Stubborn and competitive", "likes": "Contests and noon", "fact": "It could cook an egg just by looking at it, but never has because it would feel sorry." },
- "steamy": { "story": "Steamy rises from hot springs when rain falls on the burning sand. It is soft, damp and smells of tea. Other Cloudlings visit it to warm their paws.", "trait": "Welcoming and calm", "likes": "Hot baths and teapots", "fact": "It whistles just like a kettle when it is happy." },
- "dune": { "story": "Dune lifts the sand and makes it dance in golden waves. Every night it redraws the desert, so every morning brings a new landscape. Explorers hate it and love it at the same time.", "trait": "Creative and mischievous", "likes": "Sculpting dunes and orange sunsets", "fact": "Under its dunes it hides little treasures for the patient." },
- "mirage": { "story": "Mirage shows travellers the things they want most: a lake, a tree, a home. It does not mean any harm: it just wants to give them a dream. But careful, its drops are fake!", "trait": "Illusionist and romantic", "likes": "Daydreams and harmless pranks", "fact": "It once conjured a whole castle, but it lasted only three seconds." },
- "thaw": { "story": "Thaw is the first warmth after winter. It melts the ice drop by drop and frees the flowers sleeping under the snow. Everyone waits impatiently for it every spring.", "trait": "Patient and hopeful", "likes": "Snowdrops and streams that flow again", "fact": "Melting a single snowy mountain takes it about a month." },
- "moonrain": { "story": "Moonrain only falls on full-moon nights. Its drops are silver and make the grass shine as if covered in stars. Whoever sees it makes a wish.", "trait": "Romantic and wistful", "likes": "The full moon and serenades", "fact": "If you collect its drops, they keep glowing for a whole night." },
- "comet": { "story": "Comet is always in a rush and leaves a glowing trail behind. It has crossed the sky from end to end more times than it can count. It only stops to catch its breath.", "trait": "Impetuous and brave", "likes": "Speed and very long trails", "fact": "Its trail stays in the sky for exactly seven seconds." },
- "nebula": { "story": "Nebula is a little piece of galaxy that got lost among the clouds. Colours and stardust swirl inside it. Look at it long enough and you seem to see the whole universe.", "trait": "Deep and thoughtful", "likes": "Hard questions and the colour violet", "fact": "Three tiny stars were born inside it, and they still live there." },
- "frostar": { "story": "Frostar is a shooting star that landed in the snow and froze. Now it shines with a cold blue light. Nights in the Frozen Peaks have been prettier since it arrived.", "trait": "Elegant and calm", "likes": "Clear ice and quiet nights", "fact": "Its light never melts the snow it rests on." },
- "flare": { "story": "Flare is a burst of sunlight that exploded during a summer storm. It is intense, quick and impossible to ignore. When it arrives the sky lights up like day, if only for a moment.", "trait": "Explosive and generous", "likes": "Fireworks and surprises", "fact": "It can light up a whole island for exactly one second." },
- "hailstone": { "story": "Hailstone has a hard shell of ice and thunder in its belly. It looks gruff, but it protects the islands from cheeky birds by throwing very precise hailstones.", "trait": "Tough outside, sweet inside", "likes": "Target practice and stormy days", "fact": "It has never missed a target, not even with its eyes closed." },
- "cyclone": { "story": "Cyclone spins so hard it could lift a small island. Luckily it is kind, and uses its strength to bring home Cloudlings scattered by storms.", "trait": "Strong and protective", "likes": "Spinning and rescuing friends", "fact": "Its centre is always perfectly calm: the smallest Cloudlings sleep there." },
- "sparkorb": { "story": "Sparkorb is a ball of fog full of sparks. It drifts through foggy nights like a magic lantern and shows travellers the way. Nobody knows where it comes from.", "trait": "Enigmatic and helpful", "likes": "Foggy nights and riddles", "fact": "Its sparks tickle, but they do not burn." },
- "ember": { "story": "Ember is a glowing coal that never goes out, lit by a lightning bolt that struck the desert. It warms cold nights and keeps lonely travellers company. It is small but full of energy.", "trait": "Fiery and loyal", "likes": "Campfires and bedtime stories", "fact": "When it gets angry it turns blue, but that almost never happens." },
- "nova": { "story": "Nova was born from the burst of light of a young star. It shines brighter than any other Cloudling and knows it well. But it uses its light to make plants grow faster, so everyone forgives it.", "trait": "Radiant and a bit proud", "likes": "Being the centre of attention and sunflowers", "fact": "It is hard to spot by day because it shines as brightly as the sun." },
- "pulsar": { "story": "Pulsar beats like a heart, switching on and off at a steady pace. Sky sailors use it as a clock. It never misses a beat, not even during storms.", "trait": "Punctual and reliable", "likes": "Music in time and clocks", "fact": "It beats exactly sixty times a minute, not one more, not one less." },
- "solstice": { "story": "Solstice appears only on the longest days and the longest nights of the year. It knows the secrets of time and seasons. The sky elders consult it before every big decision.", "trait": "Wise and solemn", "likes": "Calendars and midsummer festivals", "fact": "It always knows the time, without even looking at the sky." },
- "downpour": { "story": "Downpour is the king of showers. When it comes, the rain is so heavy that islands turn into lakes in minutes. But it is also the reason sky plants are so green.", "trait": "Impetuous and noble", "likes": "Big storms and flooding rivers", "fact": "In a single shower it can fill a thousand watering cans." },
- "blaze": { "story": "Blaze is a sun in miniature. Wherever it goes, winter ends all of a sudden. It is warm, proud and generous: it heats the coldest islands so nobody has to feel cold.", "trait": "Proud and warm-hearted", "likes": "Endless summer and challenges", "fact": "It can make a sunflower bloom in a single minute." },
- "glacier": { "story": "Glacier is as old as the Frozen Peaks. It moves very slowly and remembers everything that has happened in the sky for a thousand years. It says little, but every word is worth gold.", "trait": "Ancient and patient", "likes": "The silence of the peaks and old tales", "fact": "It moves only one step a day, but it never stops." },
- "gale": { "story": "Gale is the strongest wind there is. With a single puff it can push a balloon to the other side of the sky. It uses its strength to fill the sails of flying ships.", "trait": "Free and powerful", "likes": "Full sails and dizzying heights", "fact": "It once flew around the whole sky in a single afternoon." },
- "tempest": { "story": "Tempest is the heart of every great storm. Lightning and thunder dance around it like musicians in an orchestra. Scary from afar, up close it is the most elegant conductor in the sky.", "trait": "Dramatic and passionate", "likes": "Thunder concerts and grand finales", "fact": "Each of its storms has a different rhythm, like a song." },
- "veil": { "story": "Veil is the thickest, most mysterious fog. They say there is an island behind it that nobody has ever seen. It neither confirms nor denies it: it just smiles.", "trait": "Reserved and charming", "likes": "Mysteries and closed doors", "fact": "Nobody has ever managed to see its eyes twice in a row." },
- "inferno": { "story": "Inferno burns like the desert at noon in August. It is the hottest Cloudling of all, but it has learned to control its fire. Now it uses it to bake the best cakes in the sky.", "trait": "Intense but in control", "likes": "Spices and freshly baked cakes", "fact": "Its favourite oven is... itself." },
- "galaxy": { "story": "Galaxy holds a whole starry sky inside it. When it sleeps its stars turn slowly, like a music box. Many believe it was the one who created the constellations.", "trait": "Vast and serene", "likes": "Clear nights and music boxes", "fact": "There are exactly 1001 stars inside it." },
- "aurora": { "story": "Aurora is one of the four legendary Cloudlings. It dances on northern nights with veils of green and pink light. Legend says whoever sees it dance will have a year full of luck.", "trait": "Graceful and magical", "likes": "Dancing and polar nights", "fact": "Its dance has never repeated itself in a thousand years." },
- "stardust": { "story": "Stardust is made of stardust and distant thunder. It is legendary because nobody knows where it is born: it appears and vanishes in a flash of sparks. It always leaves a gift behind.", "trait": "Elusive and generous", "likes": "Surprises and hidden gifts", "fact": "Every grain of its dust is a tiny star." },
- "halo": { "story": "Halo is the ring of light around the sun after the rain. It is legendary and very kind: where it rests, plants grow stronger and Cloudlings make peace. It always brings harmony.", "trait": "Peaceful and bright", "likes": "Peace and light after rain", "fact": "Two quarrelling Cloudlings stop at once if Halo passes by." },
- "celestia": { "story": "Celestia is the queen of the legendary Cloudlings. She joins the warmth of the sun and the light of the stars. They say she lit the first star in the sky with a sigh.", "trait": "Regal and protective", "likes": "Newborn stars and brave shepherds", "fact": "She watches over every Cloudling, even those she has never met." },
- "petalpuff": { "story": "Petalpuff arrives with the Blossom Breeze and wears a flower on its head that never wilts. It scatters pink petals wherever it goes. After it passes, the Fluffy Meadows smell sweet for days.", "trait": "Sweet and fragrant", "likes": "Cherry blossoms and spring picnics", "fact": "Its flower changes colour every season." },
- "bloomwhirl": { "story": "Bloomwhirl spins around and makes flowers bloom in spirals. It is a born dancer and never stops twirling. Butterflies follow it like a parade.", "trait": "Joyful and tireless", "likes": "Dancing and flower crowns", "fact": "It once made a whole meadow bloom in a single pirouette." },
- "sakuraine": { "story": "Sakuraine is the rarest petal rain in the sky. It appears for only one week a year and then vanishes. Those who see it say it is the most beautiful moment of spring.", "trait": "Elegant and fleeting", "likes": "Short-lived moments and poetry", "fact": "Each of its petals carries a kind word, but only the wind can read it." },
- "glowdrop": { "story": "Glowdrop is a raindrop that drank the light of a lantern. Now it glows all night long. During the Lantern Night it guides the smallest Cloudlings home.", "trait": "Caring and luminous", "likes": "Paper lanterns and festival nights", "fact": "When it cries, it rains light." },
- "lanternfly": { "story": "Lanternfly flutters like a giant firefly carrying a warm lantern. It lights the other lanterns with a touch. Without it the Lantern Night would be dark.", "trait": "Festive and bright", "likes": "Parties and lighting lights", "fact": "It lit more than ten thousand lanterns in a single night." },
- "moonlit": { "story": "Moonlit is moonlight wrapped in fog. It appears only during the Lantern Night, when the lights are at their most beautiful. It is silent and magical, like a daydream.", "trait": "Dreamy and quiet", "likes": "The moon and lullabies", "fact": "Whoever falls asleep near it always has sweet dreams." },
- "mittenpuff": { "story": "Mittenpuff feels cold even in summer, which is why it always wears earmuffs. It arrives with the Frost Fair and gives woolly gloves to everyone. It is the cuddliest Cloudling of the Peaks.", "trait": "Cuddly and chilly", "likes": "Wool and hot chocolate", "fact": "It owns a collection of 47 pairs of earmuffs." },
- "sleetling": { "story": "Sleetling glides on the ice like a champion skater. At the Frost Fair it wins every skating race. Its secret? A little wind under its paws.", "trait": "Sporty and witty", "likes": "Skating and ice races", "fact": "It can do a triple jump without touching the ground." },
- "icecrown": { "story": "Icecrown wears a crown of ice and has thunder in its heart. It is the king of the Frost Fair and opens it with a lightning bolt that makes every peak sparkle. It rules with kindness.", "trait": "Regal and fair", "likes": "Ceremonies and ice castles", "fact": "Its crown never melts, not even in the desert sun." },
- "pumpkinpuff": { "story": "Pumpkinpuff wears a pumpkin on its head and smells of pie. It arrives with the Harvest Moon and helps gather the fruit of the sky fields. It is always hungry.", "trait": "Greedy and hard-working", "likes": "Pumpkin pie and the harvest", "fact": "Its pumpkin grows a little every time it eats." },
- "haywhirl": { "story": "Haywhirl lifts the hay and makes it dance in golden spirals. In the fields of the Golden Desert it builds perfect haystacks in seconds. It sings while it works.", "trait": "Tireless and merry", "likes": "Hay and field songs", "fact": "It once built a haystack as tall as a lighthouse." },
- "goldenhay": { "story": "Goldenhay is the blessing of the harvest. Wherever it goes, the fields turn gold and plants give twice the fruit. It appears only when the Harvest Moon is full.", "trait": "Generous and sunny", "likes": "Golden fields and harvest festivals", "fact": "One of its smiles ripens an apple." },
- "shellsplash": { "story": "Shellsplash lives among the waves of Storm Lagoon and wears a shell on its head. It listens to the sea inside its shell and tells everyone the stories it hears.", "trait": "Playful and curious", "likes": "Seashells and splashes", "fact": "Inside its shell you can hear a sea nobody has ever seen." },
- "tidewisp": { "story": "Tidewisp is the mist that rises from the sea at dawn. It follows the tides and always knows when the water will rise. Sky fishermen listen to it before setting off.", "trait": "Wise and calm", "likes": "Tides and sea salt", "fact": "It has never got a tide forecast wrong." },
- "pearlstorm": { "story": "Pearlstorm is a sea storm that rains pearls. During the Tide Festival it fills the lagoon with glowing treasures. It is as rare and precious as its pearls.", "trait": "Precious and wild", "likes": "Pearls and high waves", "fact": "Each of its pearls holds a tiny flash of lightning." },
- "ribbonpuff": { "story": "Ribbonpuff wears a colourful bow and flies alongside the kites. During Kite Week it ties everyone's strings so nothing gets lost. It is the tidiest Cloudling in the sky.", "trait": "Tidy and kind", "likes": "Bows and colourful kites", "fact": "It knows how to tie 52 different kinds of bow." },
- "kitetail": { "story": "Kitetail has a long tail like a kite's and shines in the sun. It performs stunts over the Rainbow Archipelago and everyone stops to watch. It loves applause.", "trait": "Acrobatic and vain", "likes": "Stunts and applause", "fact": "Its tail is ten times as long as its body." },
- "prismkite": { "story": "Prismkite is a kite made of starlight. During Kite Week it draws shining shapes in the night sky. It is the rarest of all living kites.", "trait": "Artistic and free", "likes": "Drawing in the sky and starry nights", "fact": "It drew a new constellation that now bears its name." },
- "cinderpuff": { "story": "Cinderpuff wears a red scarf and leaves a trail of warm embers. It arrives with the Ember Days and warms desert evenings. It is small but very brave.", "trait": "Brave and warm", "likes": "Scarves and desert campfires", "fact": "Its scarf is woven from smoke." },
- "sparkscarf": { "story": "Sparkscarf throws sparks every time it moves. Its scarf crackles like a firework. During the Ember Days it lights the biggest bonfires in the desert.", "trait": "Electric and daring", "likes": "Sparks and festival nights", "fact": "It once lit three bonfires with a single sneeze." },
- "phoenixcloud": { "story": "Phoenixcloud is reborn from the embers every year, brighter than before. It is the symbol of the Ember Days and brings hope to all who look for it. Its wings are flames that do not burn.", "trait": "Proud and undying", "likes": "New beginnings and fiery sunsets", "fact": "Each time it is reborn it has one more feather of fire." },
- "leafpuff": { "story": "Leafpuff wears a leaf on its head and hides in the Mossy Mists. It camouflages itself so well that sometimes it gets lost on its own. It smells of woods after rain.", "trait": "Shy and absent-minded", "likes": "Moss and hide-and-seek", "fact": "It won the sky's hide-and-seek championship, but nobody ever found it to give it the prize." },
- "mossdrift": { "story": "Mossdrift makes moss grow wherever it lands. With it, rocks become as soft as pillows. In the Mossy Mists it builds soft beds for tired Cloudlings.", "trait": "Soft and caring", "likes": "Moss pillows and gentle sunshine", "fact": "A tiny garden grows on its back." },
- "elderleaf": { "story": "Elderleaf is the elder of the Mossy Mists. It wears an ancient leaf and knows the name of every plant in the sky. It speaks softly, like rustling leaves.", "trait": "Wise and ancient", "likes": "Rare plants and forest tales", "fact": "Its leaf is over a thousand years old and still green." }
+ "drizzle": {
+  "story": "Drizzle was born from a raindrop that did not want to fall. It clung to a curl of cloud and began to drizzle very softly, only on the flowers that were thirsty. Ever since, every garden in the sky treats it as an old friend.",
+  "trait": "Shy but caring",
+  "likes": "Bluebells and the patter of rain on roofs",
+  "fact": "When it is happy it rains tiny hearts, but the drops are so small that nobody notices."
+ },
+ "sunny": {
+  "story": "Sunny broke off a sunbeam during a very lively sunrise. It cannot keep still: it rolls through the clouds and warms everyone it meets. Shepherds say that sunflowers turn to wave at it as it passes.",
+  "trait": "Cheerful and chatty",
+  "likes": "Sunflowers and races at dawn",
+  "fact": "At night it curls up and glows like a little bedside lamp."
+ },
+ "flurry": {
+  "story": "Flurry is the most easily chilled of all Cloudlings, even though it is made of snow. Every flake it drops is different and it counts them all, one by one. It has counted over a million and has not finished yet.",
+  "trait": "Precise and dreamy",
+  "likes": "Counting snowflakes and woolly scarves",
+  "fact": "Hug it too hard and it makes a surprise snowfall."
+ },
+ "breezy": {
+  "story": "Breezy was born from a sneeze of the north wind. It cannot stay in one place for more than a minute and carries plant seeds from island to island. Many sky gardens exist only thanks to its wanderings.",
+  "trait": "Curious and restless",
+  "likes": "Kites and fragrant pines",
+  "fact": "It whistles a different tune for every island it visits."
+ },
+ "thunderpuff": {
+  "story": "Thunderpuff looks scary, but its thunder is just the way it laughs. As a baby it was frightened by its own lightning; now it uses it to light the sky lanterns when it gets dark.",
+  "trait": "Loud but soft-hearted",
+  "likes": "Lamp trees and jokes",
+  "fact": "Each of its thunderclaps lasts exactly as long as a laugh."
+ },
+ "misty": {
+  "story": "Misty moves quietly through the valleys of the sky and hides the things it wants to protect. Many forgotten treasures have stayed safe under its veil. It loves secrets, but only kind ones.",
+  "trait": "Mysterious and gentle",
+  "likes": "Giant mushrooms and quiet mornings",
+  "fact": "It can turn see-through, but its giggle always gives it away."
+ },
+ "sizzle": {
+  "story": "Sizzle comes from the Golden Desert, where warm currents rise straight into the sky. It always feels a bit hot and fans itself with its little paws. For Sizzle, a forty-degree day is a perfect day.",
+  "trait": "Energetic and impatient",
+  "likes": "Blooming cacti and warm sand",
+  "fact": "Blow on it and it puffs out steam that smells of fresh bread."
+ },
+ "twinkle": {
+  "story": "Twinkle fell out of a constellation while playing hide-and-seek with the stars. It never went back up, but every night the stars wink at it. It answers by shining a tiny bit brighter.",
+  "trait": "Dreamy and bright",
+  "likes": "Glowing flowers and moonless nights",
+  "fact": "Its points change colour depending on the wishes it hears."
+ },
+ "prism": {
+  "story": "Prism was born when a shower and a sunbeam met by mistake. Since then it carries a rainbow everywhere and gives it to anyone who is sad. Its dream is to paint the whole sky.",
+  "trait": "Generous and lively",
+  "likes": "Double rainbows and new colours",
+  "fact": "It can make a rainbow even inside a cup of tea."
+ },
+ "sleet": {
+  "story": "Sleet cannot decide whether to be rain or snow, so it does a bit of both. The other Cloudlings tease it, but island children love its crunchy little ice pellets.",
+  "trait": "Undecided but likeable",
+  "likes": "Frozen puddles and sorbet",
+  "fact": "Its mood follows the temperature: below zero it gets very serious."
+ },
+ "squall": {
+  "story": "Squall races ahead of storms to warn everyone to take shelter. Rain and wind together make it super fast. It is the unofficial postman of the sky, carrying news, leaves and the odd runaway hat.",
+  "trait": "Fast and responsible",
+  "likes": "Running against the wind and colourful umbrellas",
+  "fact": "It has returned more than three hundred hats to their owners."
+ },
+ "rumble": {
+  "story": "Rumble is always grumbling, but it is the grumble of a loving grandpa. Rain and thunder give it a deep voice that makes leaves tremble. It tells the best stories in the sky, especially the spooky ones.",
+  "trait": "Grumpy with a heart of gold",
+  "likes": "Stories in the dark and hot chocolate",
+  "fact": "Its tummy rumbles before every storm, like an alarm clock."
+ },
+ "dewdrop": {
+  "story": "Dewdrop wakes up before everyone else and leaves a drop of dew on every leaf. It works silently, in the fog, and leaves before sunrise. Many think dew simply appears on its own.",
+  "trait": "Early riser and modest",
+  "likes": "Sparkling cobwebs and dawn",
+  "fact": "Every drop it leaves holds a tiny rainbow, if you look closely."
+ },
+ "glint": {
+  "story": "Glint lives where the sun touches the snow and makes it sparkle. It is a little vain and admires itself in every sheet of ice. Still, its reflections guide travellers lost among the peaks.",
+  "trait": "Vain and brilliant",
+  "likes": "Mirror-like water and clear days",
+  "fact": "It can dazzle a cheeky bird with a single reflection."
+ },
+ "zephyr": {
+  "story": "Zephyr is the warm spring breeze. Wherever it blows, flowers open and butterflies wake up. It is never in a hurry: it travels slowly, stops often and greets everyone by name.",
+  "trait": "Calm and affectionate",
+  "likes": "Picnics and butterflies",
+  "fact": "It remembers the name of every butterfly it has ever met."
+ },
+ "haze": {
+  "story": "Haze is the golden haze of summer afternoons. It makes everything soft and sleepy, and whoever looks at it too long starts yawning. It is the favourite Cloudling of nap lovers.",
+  "trait": "Lazy and relaxing",
+  "likes": "Hammocks and long afternoons",
+  "fact": "Its record nap lasted three whole days."
+ },
+ "blizz": {
+  "story": "Blizz is a small blizzard with a big heart. It spins around kicking up snow, then stops suddenly to see what shapes it has drawn. The finest snowmen of the Frozen Peaks are its work.",
+  "trait": "Lively and artistic",
+  "likes": "Snowmen and pirouettes",
+  "fact": "It can spin thirty times in a row without getting dizzy."
+ },
+ "frostfog": {
+  "story": "Frostfog wraps the peaks on the coldest nights and draws ice flowers on windows. It speaks little and only in whispers. Its decorations last until the first ray of sun.",
+  "trait": "Quiet and refined",
+  "likes": "Frost drawings and boiling tea",
+  "fact": "It never draws the same ice flower twice."
+ },
+ "drift": {
+  "story": "Drift lets the wind carry it without ever asking where. It has seen more islands than anyone and knows secret shortcuts through the fog. If you get lost, just follow it.",
+  "trait": "Adventurous and wise",
+  "likes": "Maps and aimless journeys",
+  "fact": "It keeps a travel diary written in fog droplets."
+ },
+ "scorch": {
+  "story": "Scorch was born over the Golden Desert at noon sharp. It is as hot as a stone in the sun and cannot stand the shade. It loves challenging others to see who lasts longest under the sun.",
+  "trait": "Stubborn and competitive",
+  "likes": "Contests and noon",
+  "fact": "It could cook an egg just by looking at it, but never has because it would feel sorry."
+ },
+ "steamy": {
+  "story": "Steamy rises from hot springs when rain falls on the burning sand. It is soft, damp and smells of tea. Other Cloudlings visit it to warm their paws.",
+  "trait": "Welcoming and calm",
+  "likes": "Hot baths and teapots",
+  "fact": "It whistles just like a kettle when it is happy."
+ },
+ "dune": {
+  "story": "Dune lifts the sand and makes it dance in golden waves. Every night it redraws the desert, so every morning brings a new landscape. Explorers hate it and love it at the same time.",
+  "trait": "Creative and mischievous",
+  "likes": "Sculpting dunes and orange sunsets",
+  "fact": "Under its dunes it hides little treasures for the patient."
+ },
+ "mirage": {
+  "story": "Mirage shows travellers the things they want most: a lake, a tree, a home. It does not mean any harm: it just wants to give them a dream. But careful, its drops are fake!",
+  "trait": "Illusionist and romantic",
+  "likes": "Daydreams and harmless pranks",
+  "fact": "It once conjured a whole castle, but it lasted only three seconds."
+ },
+ "thaw": {
+  "story": "Thaw is the first warmth after winter. It melts the ice drop by drop and frees the flowers sleeping under the snow. Everyone waits impatiently for it every spring.",
+  "trait": "Patient and hopeful",
+  "likes": "Snowdrops and streams that flow again",
+  "fact": "Melting a single snowy mountain takes it about a month."
+ },
+ "moonrain": {
+  "story": "Moonrain only falls on full-moon nights. Its drops are silver and make the grass shine as if covered in stars. Whoever sees it makes a wish.",
+  "trait": "Romantic and wistful",
+  "likes": "The full moon and serenades",
+  "fact": "If you collect its drops, they keep glowing for a whole night."
+ },
+ "comet": {
+  "story": "Comet is always in a rush and leaves a glowing trail behind. It has crossed the sky from end to end more times than it can count. It only stops to catch its breath.",
+  "trait": "Impetuous and brave",
+  "likes": "Speed and very long trails",
+  "fact": "Its trail stays in the sky for exactly seven seconds."
+ },
+ "nebula": {
+  "story": "Nebula is a little piece of galaxy that got lost among the clouds. Colours and stardust swirl inside it. Look at it long enough and you seem to see the whole universe.",
+  "trait": "Deep and thoughtful",
+  "likes": "Hard questions and the colour violet",
+  "fact": "Three tiny stars were born inside it, and they still live there."
+ },
+ "frostar": {
+  "story": "Frostar is a shooting star that landed in the snow and froze. Now it shines with a cold blue light. Nights in the Frozen Peaks have been prettier since it arrived.",
+  "trait": "Elegant and calm",
+  "likes": "Clear ice and quiet nights",
+  "fact": "Its light never melts the snow it rests on."
+ },
+ "flare": {
+  "story": "Flare is a burst of sunlight that exploded during a summer storm. It is intense, quick and impossible to ignore. When it arrives the sky lights up like day, if only for a moment.",
+  "trait": "Explosive and generous",
+  "likes": "Fireworks and surprises",
+  "fact": "It can light up a whole island for exactly one second."
+ },
+ "hailstone": {
+  "story": "Hailstone has a hard shell of ice and thunder in its belly. It looks gruff, but it protects the islands from cheeky birds by throwing very precise hailstones.",
+  "trait": "Tough outside, sweet inside",
+  "likes": "Target practice and stormy days",
+  "fact": "It has never missed a target, not even with its eyes closed."
+ },
+ "cyclone": {
+  "story": "Cyclone spins so hard it could lift a small island. Luckily it is kind, and uses its strength to bring home Cloudlings scattered by storms.",
+  "trait": "Strong and protective",
+  "likes": "Spinning and rescuing friends",
+  "fact": "Its centre is always perfectly calm: the smallest Cloudlings sleep there."
+ },
+ "sparkorb": {
+  "story": "Sparkorb is a ball of fog full of sparks. It drifts through foggy nights like a magic lantern and shows travellers the way. Nobody knows where it comes from.",
+  "trait": "Enigmatic and helpful",
+  "likes": "Foggy nights and riddles",
+  "fact": "Its sparks tickle, but they do not burn."
+ },
+ "ember": {
+  "story": "Ember is a glowing coal that never goes out, lit by a lightning bolt that struck the desert. It warms cold nights and keeps lonely travellers company. It is small but full of energy.",
+  "trait": "Fiery and loyal",
+  "likes": "Campfires and bedtime stories",
+  "fact": "When it gets angry it turns blue, but that almost never happens."
+ },
+ "nova": {
+  "story": "Nova was born from the burst of light of a young star. It shines brighter than any other Cloudling and knows it well. But it uses its light to make plants grow faster, so everyone forgives it.",
+  "trait": "Radiant and a bit proud",
+  "likes": "Being the centre of attention and sunflowers",
+  "fact": "It is hard to spot by day because it shines as brightly as the sun."
+ },
+ "pulsar": {
+  "story": "Pulsar beats like a heart, switching on and off at a steady pace. Sky sailors use it as a clock. It never misses a beat, not even during storms.",
+  "trait": "Punctual and reliable",
+  "likes": "Music in time and clocks",
+  "fact": "It beats exactly sixty times a minute, not one more, not one less."
+ },
+ "solstice": {
+  "story": "Solstice appears only on the longest days and the longest nights of the year. It knows the secrets of time and seasons. The sky elders consult it before every big decision.",
+  "trait": "Wise and solemn",
+  "likes": "Calendars and midsummer festivals",
+  "fact": "It always knows the time, without even looking at the sky."
+ },
+ "downpour": {
+  "story": "Downpour is the king of showers. When it comes, the rain is so heavy that islands turn into lakes in minutes. But it is also the reason sky plants are so green.",
+  "trait": "Impetuous and noble",
+  "likes": "Big storms and flooding rivers",
+  "fact": "In a single shower it can fill a thousand watering cans."
+ },
+ "blaze": {
+  "story": "Blaze is a sun in miniature. Wherever it goes, winter ends all of a sudden. It is warm, proud and generous: it heats the coldest islands so nobody has to feel cold.",
+  "trait": "Proud and warm-hearted",
+  "likes": "Endless summer and challenges",
+  "fact": "It can make a sunflower bloom in a single minute."
+ },
+ "glacier": {
+  "story": "Glacier is as old as the Frozen Peaks. It moves very slowly and remembers everything that has happened in the sky for a thousand years. It says little, but every word is worth gold.",
+  "trait": "Ancient and patient",
+  "likes": "The silence of the peaks and old tales",
+  "fact": "It moves only one step a day, but it never stops."
+ },
+ "gale": {
+  "story": "Gale is the strongest wind there is. With a single puff it can push a balloon to the other side of the sky. It uses its strength to fill the sails of flying ships.",
+  "trait": "Free and powerful",
+  "likes": "Full sails and dizzying heights",
+  "fact": "It once flew around the whole sky in a single afternoon."
+ },
+ "tempest": {
+  "story": "Tempest is the heart of every great storm. Lightning and thunder dance around it like musicians in an orchestra. Scary from afar, up close it is the most elegant conductor in the sky.",
+  "trait": "Dramatic and passionate",
+  "likes": "Thunder concerts and grand finales",
+  "fact": "Each of its storms has a different rhythm, like a song."
+ },
+ "veil": {
+  "story": "Veil is the thickest, most mysterious fog. They say there is an island behind it that nobody has ever seen. It neither confirms nor denies it: it just smiles.",
+  "trait": "Reserved and charming",
+  "likes": "Mysteries and closed doors",
+  "fact": "Nobody has ever managed to see its eyes twice in a row."
+ },
+ "inferno": {
+  "story": "Inferno burns like the desert at noon in August. It is the hottest Cloudling of all, but it has learned to control its fire. Now it uses it to bake the best cakes in the sky.",
+  "trait": "Intense but in control",
+  "likes": "Spices and freshly baked cakes",
+  "fact": "Its favourite oven is... itself."
+ },
+ "galaxy": {
+  "story": "Galaxy holds a whole starry sky inside it. When it sleeps its stars turn slowly, like a music box. Many believe it was the one who created the constellations.",
+  "trait": "Vast and serene",
+  "likes": "Clear nights and music boxes",
+  "fact": "There are exactly 1001 stars inside it."
+ },
+ "aurora": {
+  "story": "Aurora is one of the four legendary Cloudlings. It dances on northern nights with veils of green and pink light. Legend says whoever sees it dance will have a year full of luck.",
+  "trait": "Graceful and magical",
+  "likes": "Dancing and polar nights",
+  "fact": "Its dance has never repeated itself in a thousand years."
+ },
+ "stardust": {
+  "story": "Stardust is made of stardust and distant thunder. It is legendary because nobody knows where it is born: it appears and vanishes in a flash of sparks. It always leaves a gift behind.",
+  "trait": "Elusive and generous",
+  "likes": "Surprises and hidden gifts",
+  "fact": "Every grain of its dust is a tiny star."
+ },
+ "halo": {
+  "story": "Halo is the ring of light around the sun after the rain. It is legendary and very kind: where it rests, plants grow stronger and Cloudlings make peace. It always brings harmony.",
+  "trait": "Peaceful and bright",
+  "likes": "Peace and light after rain",
+  "fact": "Two quarrelling Cloudlings stop at once if Halo passes by."
+ },
+ "celestia": {
+  "story": "Celestia is the queen of the legendary Cloudlings. She joins the warmth of the sun and the light of the stars. They say she lit the first star in the sky with a sigh.",
+  "trait": "Regal and protective",
+  "likes": "Newborn stars and brave shepherds",
+  "fact": "She watches over every Cloudling, even those she has never met."
+ },
+ "petalpuff": {
+  "story": "Petalpuff arrives with the Blossom Breeze and wears a flower on its head that never wilts. It scatters pink petals wherever it goes. After it passes, the Fluffy Meadows smell sweet for days.",
+  "trait": "Sweet and fragrant",
+  "likes": "Cherry blossoms and spring picnics",
+  "fact": "Its flower changes colour every season."
+ },
+ "bloomwhirl": {
+  "story": "Bloomwhirl spins around and makes flowers bloom in spirals. It is a born dancer and never stops twirling. Butterflies follow it like a parade.",
+  "trait": "Joyful and tireless",
+  "likes": "Dancing and flower crowns",
+  "fact": "It once made a whole meadow bloom in a single pirouette."
+ },
+ "sakuraine": {
+  "story": "Sakuraine is the rarest petal rain in the sky. It appears for only one week a year and then vanishes. Those who see it say it is the most beautiful moment of spring.",
+  "trait": "Elegant and fleeting",
+  "likes": "Short-lived moments and poetry",
+  "fact": "Each of its petals carries a kind word, but only the wind can read it."
+ },
+ "glowdrop": {
+  "story": "Glowdrop is a raindrop that drank the light of a lantern. Now it glows all night long. During the Lantern Night it guides the smallest Cloudlings home.",
+  "trait": "Caring and luminous",
+  "likes": "Paper lanterns and festival nights",
+  "fact": "When it cries, it rains light."
+ },
+ "lanternfly": {
+  "story": "Lanternfly flutters like a giant firefly carrying a warm lantern. It lights the other lanterns with a touch. Without it the Lantern Night would be dark.",
+  "trait": "Festive and bright",
+  "likes": "Parties and lighting lights",
+  "fact": "It lit more than ten thousand lanterns in a single night."
+ },
+ "moonlit": {
+  "story": "Moonlit is moonlight wrapped in fog. It appears only during the Lantern Night, when the lights are at their most beautiful. It is silent and magical, like a daydream.",
+  "trait": "Dreamy and quiet",
+  "likes": "The moon and lullabies",
+  "fact": "Whoever falls asleep near it always has sweet dreams."
+ },
+ "mittenpuff": {
+  "story": "Mittenpuff feels cold even in summer, which is why it always wears earmuffs. It arrives with the Frost Fair and gives woolly gloves to everyone. It is the cuddliest Cloudling of the Peaks.",
+  "trait": "Cuddly and chilly",
+  "likes": "Wool and hot chocolate",
+  "fact": "It owns a collection of 47 pairs of earmuffs."
+ },
+ "sleetling": {
+  "story": "Sleetling glides on the ice like a champion skater. At the Frost Fair it wins every skating race. Its secret? A little wind under its paws.",
+  "trait": "Sporty and witty",
+  "likes": "Skating and ice races",
+  "fact": "It can do a triple jump without touching the ground."
+ },
+ "icecrown": {
+  "story": "Icecrown wears a crown of ice and has thunder in its heart. It is the king of the Frost Fair and opens it with a lightning bolt that makes every peak sparkle. It rules with kindness.",
+  "trait": "Regal and fair",
+  "likes": "Ceremonies and ice castles",
+  "fact": "Its crown never melts, not even in the desert sun."
+ },
+ "pumpkinpuff": {
+  "story": "Pumpkinpuff wears a pumpkin on its head and smells of pie. It arrives with the Harvest Moon and helps gather the fruit of the sky fields. It is always hungry.",
+  "trait": "Greedy and hard-working",
+  "likes": "Pumpkin pie and the harvest",
+  "fact": "Its pumpkin grows a little every time it eats."
+ },
+ "haywhirl": {
+  "story": "Haywhirl lifts the hay and makes it dance in golden spirals. In the fields of the Golden Desert it builds perfect haystacks in seconds. It sings while it works.",
+  "trait": "Tireless and merry",
+  "likes": "Hay and field songs",
+  "fact": "It once built a haystack as tall as a lighthouse."
+ },
+ "goldenhay": {
+  "story": "Goldenhay is the blessing of the harvest. Wherever it goes, the fields turn gold and plants give twice the fruit. It appears only when the Harvest Moon is full.",
+  "trait": "Generous and sunny",
+  "likes": "Golden fields and harvest festivals",
+  "fact": "One of its smiles ripens an apple."
+ },
+ "shellsplash": {
+  "story": "Shellsplash lives among the waves of Storm Lagoon and wears a shell on its head. It listens to the sea inside its shell and tells everyone the stories it hears.",
+  "trait": "Playful and curious",
+  "likes": "Seashells and splashes",
+  "fact": "Inside its shell you can hear a sea nobody has ever seen."
+ },
+ "tidewisp": {
+  "story": "Tidewisp is the mist that rises from the sea at dawn. It follows the tides and always knows when the water will rise. Sky fishermen listen to it before setting off.",
+  "trait": "Wise and calm",
+  "likes": "Tides and sea salt",
+  "fact": "It has never got a tide forecast wrong."
+ },
+ "pearlstorm": {
+  "story": "Pearlstorm is a sea storm that rains pearls. During the Tide Festival it fills the lagoon with glowing treasures. It is as rare and precious as its pearls.",
+  "trait": "Precious and wild",
+  "likes": "Pearls and high waves",
+  "fact": "Each of its pearls holds a tiny flash of lightning."
+ },
+ "ribbonpuff": {
+  "story": "Ribbonpuff wears a colourful bow and flies alongside the kites. During Kite Week it ties everyone's strings so nothing gets lost. It is the tidiest Cloudling in the sky.",
+  "trait": "Tidy and kind",
+  "likes": "Bows and colourful kites",
+  "fact": "It knows how to tie 52 different kinds of bow."
+ },
+ "kitetail": {
+  "story": "Kitetail has a long tail like a kite's and shines in the sun. It performs stunts over the Rainbow Archipelago and everyone stops to watch. It loves applause.",
+  "trait": "Acrobatic and vain",
+  "likes": "Stunts and applause",
+  "fact": "Its tail is ten times as long as its body."
+ },
+ "prismkite": {
+  "story": "Prismkite is a kite made of starlight. During Kite Week it draws shining shapes in the night sky. It is the rarest of all living kites.",
+  "trait": "Artistic and free",
+  "likes": "Drawing in the sky and starry nights",
+  "fact": "It drew a new constellation that now bears its name."
+ },
+ "cinderpuff": {
+  "story": "Cinderpuff wears a red scarf and leaves a trail of warm embers. It arrives with the Ember Days and warms desert evenings. It is small but very brave.",
+  "trait": "Brave and warm",
+  "likes": "Scarves and desert campfires",
+  "fact": "Its scarf is woven from smoke."
+ },
+ "sparkscarf": {
+  "story": "Sparkscarf throws sparks every time it moves. Its scarf crackles like a firework. During the Ember Days it lights the biggest bonfires in the desert.",
+  "trait": "Electric and daring",
+  "likes": "Sparks and festival nights",
+  "fact": "It once lit three bonfires with a single sneeze."
+ },
+ "phoenixcloud": {
+  "story": "Phoenixcloud is reborn from the embers every year, brighter than before. It is the symbol of the Ember Days and brings hope to all who look for it. Its wings are flames that do not burn.",
+  "trait": "Proud and undying",
+  "likes": "New beginnings and fiery sunsets",
+  "fact": "Each time it is reborn it has one more feather of fire."
+ },
+ "leafpuff": {
+  "story": "Leafpuff wears a leaf on its head and hides in the Mossy Mists. It camouflages itself so well that sometimes it gets lost on its own. It smells of woods after rain.",
+  "trait": "Shy and absent-minded",
+  "likes": "Moss and hide-and-seek",
+  "fact": "It won the sky's hide-and-seek championship, but nobody ever found it to give it the prize."
+ },
+ "mossdrift": {
+  "story": "Mossdrift makes moss grow wherever it lands. With it, rocks become as soft as pillows. In the Mossy Mists it builds soft beds for tired Cloudlings.",
+  "trait": "Soft and caring",
+  "likes": "Moss pillows and gentle sunshine",
+  "fact": "A tiny garden grows on its back."
+ },
+ "elderleaf": {
+  "story": "Elderleaf is the elder of the Mossy Mists. It wears an ancient leaf and knows the name of every plant in the sky. It speaks softly, like rustling leaves.",
+  "trait": "Wise and ancient",
+  "likes": "Rare plants and forest tales",
+  "fact": "Its leaf is over a thousand years old and still green."
+ },
+ "pebblefrost": {
+  "story": "Pebblefrost was born from a snowball that rolled all the way down Frost Isle and never stopped smiling. It wears a knitted cap a shepherd lost long ago and refuses to give it back.",
+  "trait": "Cheerful and stubborn",
+  "likes": "Rolling downhill and knitted caps",
+  "fact": "It grows a little rounder every time it rolls in fresh snow."
+ },
+ "icicle": {
+  "story": "Icicle hangs from the edge of the igloo roof all night and drops down at dawn to water the crystal flowers. It is thin and quiet and sparkles when it laughs.",
+  "trait": "Delicate and polite",
+  "likes": "Crystal flowers and morning frost",
+  "fact": "When it is happy it rings softly like a tiny bell."
+ },
+ "auroracub": {
+  "story": "Auroracub fell asleep under the northern lights and woke up glowing green and pink. Since then it follows the shepherds of Frost Isle at night, lighting their way home.",
+  "trait": "Sleepy and loyal",
+  "likes": "Northern lights and warm blankets",
+  "fact": "Its colours change with its dreams."
+ },
+ "yetipuff": {
+  "story": "Yetipuff is the guardian of Frost Isle, big, fluffy and very shy. Travellers only see its footprints in the snow, which are shaped like little clouds.",
+  "trait": "Shy giant with a soft heart",
+  "likes": "Silence, hot cocoa and snow forts",
+  "fact": "Nobody has ever seen it twice in the same winter."
+ },
+ "sandsnug": {
+  "story": "Sandsnug loves warm sand so much that it buries itself up to the eyes and naps there all afternoon. The camels of Dune Oasis always walk around it carefully.",
+  "trait": "Lazy and cosy",
+  "likes": "Warm sand and long naps",
+  "fact": "It can sleep for six hours without moving a single grain of sand."
+ },
+ "sunbloom": {
+  "story": "Sunbloom grows where the oasis meets the desert. Every morning it opens like a flower and turns to follow the sun until evening.",
+  "trait": "Sunny and patient",
+  "likes": "Sunrises and palm shade",
+  "fact": "Its petals close by themselves when a sandstorm is coming."
+ },
+ "oasis": {
+  "story": "Oasis carries a little pool of fresh water on its back. Thirsty travellers and tired plants come to it, and it shares every drop with a smile.",
+  "trait": "Generous and calm",
+  "likes": "Cool water and grateful plants",
+  "fact": "Its pool never runs dry, no matter how many drink from it."
+ },
+ "sphinxy": {
+  "story": "Sphinxy sits on the highest dune and asks riddles to everyone who passes by. Those who answer get a golden seed; those who don't get another riddle.",
+  "trait": "Wise and playful",
+  "likes": "Riddles and golden sunsets",
+  "fact": "It knows 1001 riddles and has never repeated one."
+ },
+ "bubbles": {
+  "story": "Bubbles was born from the foam of a wave crashing on Tide Atoll. It floats from shell to shell, popping happily and making the fish laugh.",
+  "trait": "Bubbly and silly",
+  "likes": "Waves and soap bubbles",
+  "fact": "Each bubble it blows plays a different note."
+ },
+ "sailpuff": {
+  "story": "Sailpuff fills the sails of the little boats in the atoll's harbour. Without it, the fishermen of the clouds would have to row all the way home.",
+  "trait": "Helpful and adventurous",
+  "likes": "Sailing boats and sea breeze",
+  "fact": "It can tie six kinds of sailor's knots with the wind."
+ },
+ "coralina": {
+  "story": "Coralina lives among the pink corals of Tide Atoll and looks after the tiny fish hiding there. When the tide is low it sings to them so they won't be afraid.",
+  "trait": "Caring and graceful",
+  "likes": "Corals and lullabies",
+  "fact": "Its song can be heard under water for miles."
+ },
+ "leviathan": {
+  "story": "Leviathan swims in the deep sea of clouds around the atoll. It rises only on stormy nights, as big as a ship, to guide lost boats back to the harbour.",
+  "trait": "Mighty and gentle",
+  "likes": "Deep waters and storms",
+  "fact": "Its breath makes the waves glow blue."
+ },
+ "sparkle": {
+  "story": "Sparkle is a crumb of starlight that fell on Star Isle and decided to stay. It hops from mushroom to mushroom, lighting them up one by one.",
+  "trait": "Bright and bouncy",
+  "likes": "Glowing mushrooms and shooting stars",
+  "fact": "It sparkles faster when it is excited."
+ },
+ "boltbun": {
+  "story": "Boltbun has long ears that crackle with tiny lightning. It is the fastest runner on Star Isle and loves racing the falling stars.",
+  "trait": "Quick and mischievous",
+  "likes": "Races and thunderclaps",
+  "fact": "Its ears can charge a lantern in one second."
+ },
+ "orbit": {
+  "story": "Orbit circles the floating rocks of Star Isle day and night, like a little moon. It says it is keeping the island in place, and nobody wants to check.",
+  "trait": "Dutiful and dreamy",
+  "likes": "Round paths and planets",
+  "fact": "It has never once flown in a straight line."
+ },
+ "eclipse": {
+  "story": "Eclipse appears only when the sun and the moon meet over Star Isle. For a few minutes the sky goes dark and its crescent shines brighter than anything.",
+  "trait": "Mysterious and rare",
+  "likes": "Darkness, silence and the moon",
+  "fact": "Some shepherds wait a whole year to see it once."
+ },
+ "quillby": {
+  "story": "Quillby is the spirit of the Sky Journal. It writes down every flight, every harvest and every new friend in its book of clouds, so that nothing is ever forgotten.",
+  "trait": "Attentive and kind",
+  "likes": "Writing, stamps and good stories",
+  "fact": "Its quill never runs out of ink, because it writes with starlight."
+ },
+ "compassa": {
+  "story": "Compassa always knows the way, even in the thickest fog. It guided the first shepherds to the floating islands and now waits for the most faithful readers of the Journal.",
+  "trait": "Brave and trustworthy",
+  "likes": "Maps, journeys and sunrises",
+  "fact": "Its needle points not north, but to the nearest friend."
+ }
 }

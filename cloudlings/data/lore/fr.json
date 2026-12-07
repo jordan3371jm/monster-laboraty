@@ -1,74 +1,542 @@
 {
- "drizzle": { "story": "Drizzle est né d'une goutte de pluie qui ne voulait pas tomber. Il s'est accroché à une boucle de nuage et s'est mis à bruiner tout doucement, seulement sur les fleurs assoiffées. Depuis, tous les jardins du ciel le traitent comme un vieil ami.", "trait": "Timide mais attentionné", "likes": "Les campanules et le tapotement sur les toits", "fact": "Quand il est heureux, il pleut en petits cœurs, mais les gouttes sont si fines que personne ne le remarque." },
- "sunny": { "story": "Sunny s'est détaché d'un rayon de soleil pendant une aube très joyeuse. Il ne tient pas en place : il roule sur les nuages et réchauffe tous ceux qu'il croise. Les bergers disent que les tournesols se tournent pour le saluer.", "trait": "Joyeux et bavard", "likes": "Les tournesols et les courses à l'aube", "fact": "La nuit, il se roule en boule et brille comme une veilleuse." },
- "flurry": { "story": "Flurry est le Cloudling le plus frileux de tous, alors qu'il est fait de neige. Chaque flocon qu'il laisse tomber est différent, et il les compte un par un. Il en a déjà compté plus d'un million et n'a pas fini.", "trait": "Minutieux et rêveur", "likes": "Compter les flocons et les écharpes en laine", "fact": "Si on le serre trop fort, il déclenche une chute de neige surprise." },
- "breezy": { "story": "Breezy est né d'un éternuement du vent du nord. Il ne reste jamais plus d'une minute au même endroit et transporte les graines d'île en île. Beaucoup de jardins du ciel n'existent que grâce à ses balades.", "trait": "Curieux et agité", "likes": "Les cerfs-volants et les pins parfumés", "fact": "Il siffle une chanson différente sur chaque île qu'il visite." },
- "thunderpuff": { "story": "Thunderpuff a l'air effrayant, mais ses coups de tonnerre sont juste sa façon de rire. Petit, il avait peur de ses propres éclairs ; aujourd'hui, il s'en sert pour allumer les lanternes du ciel quand la nuit tombe.", "trait": "Bruyant mais tendre", "likes": "Les arbres-lanternes et les blagues", "fact": "Chacun de ses coups de tonnerre dure exactement le temps d'un éclat de rire." },
- "misty": { "story": "Misty glisse en silence dans les vallées du ciel et cache les choses qu'il veut protéger. Beaucoup de trésors oubliés sont encore à l'abri sous son voile. Il adore les secrets, mais seulement les gentils.", "trait": "Mystérieux et doux", "likes": "Les champignons géants et le silence du matin", "fact": "Il peut devenir transparent, mais son petit rire le trahit toujours." },
- "sizzle": { "story": "Sizzle vient du Désert d'Or, où les courants chauds montent tout droit vers le ciel. Il a toujours un peu chaud et s'évente avec ses petites pattes. Pour lui, une journée à quarante degrés est une journée parfaite.", "trait": "Énergique et impatient", "likes": "Les cactus en fleur et le sable tiède", "fact": "Si on souffle dessus, il dégage une vapeur qui sent le pain chaud." },
- "twinkle": { "story": "Twinkle est tombé d'une constellation en jouant à cache-cache avec les étoiles. Il n'est jamais remonté, mais chaque nuit les étoiles lui font un clin d'œil. Il répond en brillant un peu plus fort.", "trait": "Rêveur et lumineux", "likes": "Les fleurs lumineuses et les nuits sans lune", "fact": "Ses pointes changent de couleur selon les vœux qu'il entend." },
- "prism": { "story": "Prism est né quand une averse et un rayon de soleil se sont rencontrés par erreur. Depuis, il porte toujours un arc-en-ciel sur lui et l'offre à ceux qui sont tristes. Son rêve : peindre le ciel tout entier.", "trait": "Généreux et vif", "likes": "Les doubles arcs-en-ciel et les nouvelles couleurs", "fact": "Il sait faire un arc-en-ciel même dans une tasse de thé." },
- "sleet": { "story": "Sleet n'arrive pas à décider s'il est pluie ou neige, alors il fait un peu des deux. Les autres Cloudlings le taquinent, mais les enfants des îles adorent ses petites billes de glace qui croustillent.", "trait": "Indécis mais sympathique", "likes": "Les flaques gelées et les sorbets", "fact": "Son humeur change avec la température : sous zéro, il devient très sérieux." },
- "squall": { "story": "Squall court devant les tempêtes pour dire à tout le monde de se mettre à l'abri. La pluie et le vent ensemble le rendent ultra rapide. C'est le facteur officieux du ciel : il apporte des nouvelles, des feuilles et parfois un chapeau envolé.", "trait": "Rapide et responsable", "likes": "Courir contre le vent et les parapluies colorés", "fact": "Il a déjà rendu plus de trois cents chapeaux à leurs propriétaires." },
- "rumble": { "story": "Rumble ronchonne tout le temps, mais c'est le ronchonnement d'un grand-père affectueux. La pluie et le tonnerre lui donnent une voix grave qui fait trembler les feuilles. Il raconte les meilleures histoires du ciel, surtout celles qui font peur.", "trait": "Grincheux au cœur d'or", "likes": "Les histoires dans le noir et le chocolat chaud", "fact": "Son ventre gronde avant chaque orage, comme un réveil." },
- "dewdrop": { "story": "Dewdrop se réveille avant tout le monde et dépose une goutte de rosée sur chaque feuille. Il travaille en silence, dans la brume, et repart avant le lever du soleil. Beaucoup croient que la rosée apparaît toute seule.", "trait": "Matinal et modeste", "likes": "Les toiles d'araignée scintillantes et l'aurore", "fact": "Chaque goutte qu'il dépose reflète un minuscule arc-en-ciel, si on regarde de près." },
- "glint": { "story": "Glint vit là où le soleil touche la neige et la fait scintiller. Il est un peu vaniteux et s'admire dans chaque plaque de glace. Pourtant, ses reflets guident les voyageurs perdus entre les pics.", "trait": "Vaniteux et brillant", "likes": "L'eau comme un miroir et les journées claires", "fact": "Il peut éblouir un oiseau chapardeur avec un seul reflet." },
- "zephyr": { "story": "Zephyr est la brise tiède du printemps. Partout où il souffle, les fleurs s'ouvrent et les papillons se réveillent. Il n'est jamais pressé : il voyage lentement, s'arrête souvent et salue chacun par son prénom.", "trait": "Calme et affectueux", "likes": "Les pique-niques et les papillons", "fact": "Il se souvient du nom de chaque papillon qu'il a rencontré." },
- "haze": { "story": "Haze est la brume dorée des après-midi d'été. Il rend tout doux et somnolent, et ceux qui le regardent trop longtemps se mettent à bâiller. C'est le Cloudling préféré des amateurs de siestes.", "trait": "Paresseux et apaisant", "likes": "Les hamacs et les longs après-midi", "fact": "Sa sieste record a duré trois jours entiers." },
- "blizz": { "story": "Blizz est un petit blizzard au grand cœur. Il tourbillonne et soulève la neige, puis s'arrête d'un coup pour voir quelles formes il a dessinées. Les plus beaux bonshommes de neige des Pics Gelés sont son œuvre.", "trait": "Vif et artiste", "likes": "Les bonshommes de neige et les pirouettes", "fact": "Il peut faire trente pirouettes d'affilée sans avoir le tournis." },
- "frostfog": { "story": "Frostfog enveloppe les pics pendant les nuits les plus froides et dessine des fleurs de givre sur les vitres. Il parle peu, et seulement en chuchotant. Ses décorations durent jusqu'au premier rayon de soleil.", "trait": "Silencieux et raffiné", "likes": "Les dessins sur les vitres et le thé brûlant", "fact": "Il n'a jamais dessiné deux fleurs de givre identiques." },
- "drift": { "story": "Drift se laisse porter par le vent sans jamais demander où il va. Il a vu plus d'îles que n'importe qui et connaît des raccourcis secrets dans le brouillard. Si tu te perds, suis-le.", "trait": "Aventurier et sage", "likes": "Les cartes et les voyages sans but", "fact": "Il tient un carnet de voyage écrit avec des gouttelettes de brume." },
- "scorch": { "story": "Scorch est né au-dessus du Désert d'Or à midi pile. Il est chaud comme une pierre au soleil et ne supporte pas l'ombre. Il adore défier les autres pour voir qui tiendra le plus longtemps au soleil.", "trait": "Têtu et compétitif", "likes": "Les défis et midi", "fact": "Il pourrait cuire un œuf rien qu'en le regardant, mais il ne l'a jamais fait par gentillesse." },
- "steamy": { "story": "Steamy sort des sources chaudes quand la pluie tombe sur le sable brûlant. Il est doux, humide et sent le thé. Les autres Cloudlings viennent le voir pour se réchauffer les pattes.", "trait": "Chaleureux et paisible", "likes": "Les bains chauds et les théières", "fact": "Il siffle exactement comme une bouilloire quand il est content." },
- "dune": { "story": "Dune soulève le sable et le fait danser en vagues dorées. Chaque nuit, il redessine le désert, alors chaque matin offre un nouveau paysage. Les explorateurs le détestent et l'adorent à la fois.", "trait": "Créatif et espiègle", "likes": "Sculpter les dunes et les couchers de soleil orange", "fact": "Sous ses dunes, il cache de petits trésors pour les plus patients." },
- "mirage": { "story": "Mirage montre aux voyageurs ce qu'ils désirent le plus : un lac, un arbre, une maison. Il ne le fait pas par méchanceté : il veut juste offrir un rêve. Mais attention, ses gouttes sont pour de faux !", "trait": "Illusionniste et romantique", "likes": "Rêver éveillé et les farces innocentes", "fact": "Une fois, il a fait apparaître un château entier, mais il n'a duré que trois secondes." },
- "thaw": { "story": "Thaw est la première douceur après l'hiver. Il fait fondre la glace goutte à goutte et libère les fleurs endormies sous la neige. Chaque printemps, tout le monde l'attend avec impatience.", "trait": "Patient et plein d'espoir", "likes": "Les perce-neige et les ruisseaux qui recommencent à couler", "fact": "Il lui faut environ un mois pour faire fondre une seule montagne de neige." },
- "moonrain": { "story": "Moonrain ne pleut que les nuits de pleine lune. Ses gouttes sont argentées et font briller l'herbe comme si elle était couverte d'étoiles. Ceux qui le voient font un vœu.", "trait": "Romantique et mélancolique", "likes": "La pleine lune et les sérénades", "fact": "Si on attrape ses gouttes, elles continuent de briller toute une nuit." },
- "comet": { "story": "Comet court toujours et laisse une traînée lumineuse derrière lui. Il a traversé le ciel d'un bout à l'autre plus de fois qu'il ne peut compter. Il ne s'arrête que pour reprendre son souffle.", "trait": "Fougueux et courageux", "likes": "La vitesse et les traînées très longues", "fact": "Sa traînée reste dans le ciel exactement sept secondes." },
- "nebula": { "story": "Nebula est un petit morceau de galaxie perdu parmi les nuages. À l'intérieur tourbillonnent des couleurs et de la poussière d'étoiles. Si on le regarde longtemps, on a l'impression de voir l'univers entier.", "trait": "Profond et pensif", "likes": "Les questions difficiles et la couleur violette", "fact": "Trois petites étoiles sont nées en lui et y vivent encore." },
- "frostar": { "story": "Frostar est une étoile filante qui a atterri dans la neige et a gelé. Désormais, elle brille d'une lumière froide et bleue. Les nuits des Pics Gelés sont plus belles depuis son arrivée.", "trait": "Élégant et calme", "likes": "La glace transparente et les nuits sereines", "fact": "Sa lumière ne fait jamais fondre la neige où il se pose." },
- "flare": { "story": "Flare est un éclat de soleil qui a jailli pendant un orage d'été. Il est intense, rapide et impossible à ignorer. Quand il arrive, le ciel s'illumine comme en plein jour, ne serait-ce qu'un instant.", "trait": "Explosif et généreux", "likes": "Les feux d'artifice et les surprises", "fact": "Il peut éclairer une île entière pendant exactement une seconde." },
- "hailstone": { "story": "Hailstone a une carapace de glace dure et un tonnerre dans le ventre. Il a l'air bourru, mais il protège les îles des oiseaux chapardeurs en lançant des grêlons avec une précision parfaite.", "trait": "Dur dehors, tendre dedans", "likes": "Le tir à la cible et les jours d'orage", "fact": "Il n'a jamais raté une cible, même les yeux fermés." },
- "cyclone": { "story": "Cyclone tourne si fort qu'il pourrait soulever une petite île. Heureusement, il est doux et utilise sa force pour ramener à la maison les Cloudlings dispersés par les tempêtes.", "trait": "Fort et protecteur", "likes": "Tourner sur lui-même et sauver ses amis", "fact": "En son centre règne toujours un calme parfait : c'est là que dorment les plus petits Cloudlings." },
- "sparkorb": { "story": "Sparkorb est une boule de brume pleine d'étincelles. Il se promène dans les nuits de brouillard comme une lanterne magique et montre le chemin aux voyageurs. Personne ne sait d'où il vient.", "trait": "Énigmatique et serviable", "likes": "Les nuits de brouillard et les devinettes", "fact": "Ses étincelles chatouillent, mais ne brûlent pas." },
- "ember": { "story": "Ember est une braise qui ne s'éteint jamais, allumée par un éclair tombé dans le désert. Il réchauffe les nuits froides et tient compagnie à ceux qui sont seuls. Il est petit mais plein d'énergie.", "trait": "Ardent et fidèle", "likes": "Les feux de camp et les histoires du soir", "fact": "Quand il se fâche, il devient bleu, mais ça n'arrive presque jamais." },
- "nova": { "story": "Nova est née de l'éclat de lumière d'une jeune étoile. Elle brille plus que tous les autres Cloudlings et elle le sait très bien. Mais elle se sert de sa lumière pour faire pousser les plantes plus vite, alors tout le monde lui pardonne.", "trait": "Radieuse et un peu fière", "likes": "Être au centre de l'attention et les tournesols", "fact": "Le jour, on la voit mal, car elle brille autant que le soleil." },
- "pulsar": { "story": "Pulsar bat comme un cœur, s'allumant et s'éteignant à un rythme parfait. Les marins du ciel s'en servent comme horloge. Il ne rate jamais un battement, même pendant les tempêtes.", "trait": "Ponctuel et fiable", "likes": "La musique en rythme et les horloges", "fact": "Il bat exactement soixante fois par minute, ni plus ni moins." },
- "solstice": { "story": "Solstice n'apparaît que lors des jours les plus longs et des nuits les plus longues de l'année. Il connaît les secrets du temps et des saisons. Les anciens du ciel le consultent avant chaque grande décision.", "trait": "Sage et solennel", "likes": "Les calendriers et les fêtes d'été", "fact": "Il sait toujours quelle heure il est, sans regarder le ciel." },
- "downpour": { "story": "Downpour est le roi des averses. Quand il arrive, il pleut tellement que les îles deviennent des lacs en quelques minutes. Mais c'est aussi grâce à lui que les plantes du ciel sont si vertes.", "trait": "Fougueux et magnanime", "likes": "Les grandes tempêtes et les rivières en crue", "fact": "En une seule averse, il peut remplir mille arrosoirs." },
- "blaze": { "story": "Blaze est un soleil miniature. Partout où il passe, l'hiver s'arrête net. Il est chaud, fier et généreux : il réchauffe les îles les plus froides pour que personne n'ait froid.", "trait": "Fier et chaleureux", "likes": "L'été éternel et les défis", "fact": "Il peut faire fleurir un tournesol en une seule minute." },
- "glacier": { "story": "Glacier est aussi vieux que les Pics Gelés. Il se déplace très lentement et se souvient de tout ce qui s'est passé dans le ciel il y a mille ans. Il parle peu, mais chacun de ses mots vaut de l'or.", "trait": "Ancien et patient", "likes": "Le silence des pics et les vieilles histoires", "fact": "Il n'avance que d'un pas par jour, mais ne s'arrête jamais." },
- "gale": { "story": "Gale est le vent le plus fort qui existe. D'un seul souffle, il pousse une montgolfière de l'autre côté du ciel. Il utilise sa force pour gonfler les voiles des navires volants.", "trait": "Libre et puissant", "likes": "Les voiles gonflées et les hauteurs vertigineuses", "fact": "Une fois, il a fait le tour du ciel en un seul après-midi." },
- "tempest": { "story": "Tempest est le cœur de toutes les grandes tempêtes. Les éclairs et le tonnerre dansent autour de lui comme les musiciens d'un orchestre. De loin, il fait peur, mais de près, c'est le chef d'orchestre le plus élégant du ciel.", "trait": "Théâtral et passionné", "likes": "Les concerts de tonnerre et les grands finals", "fact": "Chacune de ses tempêtes a un rythme différent, comme une chanson." },
- "veil": { "story": "Veil est le brouillard le plus épais et le plus mystérieux. On dit que derrière lui se trouve une île que personne n'a jamais vue. Il ne confirme ni ne dément : il se contente de sourire.", "trait": "Réservé et charmant", "likes": "Les mystères et les portes closes", "fact": "Personne n'a réussi à voir ses yeux deux fois de suite." },
- "inferno": { "story": "Inferno brûle comme le désert à midi en août. C'est le Cloudling le plus chaud de tous, mais il a appris à maîtriser son feu. Aujourd'hui, il s'en sert pour cuire les meilleurs gâteaux du ciel.", "trait": "Intense mais maîtrisé", "likes": "Les épices et les gâteaux tout juste sortis du four", "fact": "Son four préféré, c'est... lui-même." },
- "galaxy": { "story": "Galaxy garde un ciel étoilé tout entier en lui. Quand il dort, les étoiles tournent lentement, comme une boîte à musique. Beaucoup pensent que c'est lui qui a créé les constellations.", "trait": "Immense et serein", "likes": "Les nuits claires et les boîtes à musique", "fact": "Il contient exactement 1001 étoiles." },
- "aurora": { "story": "Aurora est l'un des quatre Cloudlings légendaires. Elle danse dans les nuits du nord avec des voiles de lumière verte et rose. La légende dit que celui qui la voit danser aura une année pleine de chance.", "trait": "Gracieuse et magique", "likes": "Danser et les nuits polaires", "fact": "Sa danse ne s'est jamais répétée à l'identique en mille ans." },
- "stardust": { "story": "Stardust est fait de poussière d'étoiles et de tonnerres lointains. Il est légendaire parce que personne ne sait où il naît : il apparaît et disparaît dans un éclair d'étincelles. Il laisse toujours un cadeau derrière lui.", "trait": "Insaisissable et généreux", "likes": "Les surprises et les cadeaux cachés", "fact": "Chaque grain de sa poussière est une minuscule étoile." },
- "halo": { "story": "Halo est l'anneau de lumière autour du soleil après la pluie. Il est légendaire et très doux : là où il se pose, les plantes deviennent plus fortes et les Cloudlings se réconcilient. Il apporte toujours l'harmonie.", "trait": "Paisible et lumineux", "likes": "La paix et la lumière après la pluie", "fact": "Deux Cloudlings qui se disputent s'arrêtent aussitôt si Halo passe par là." },
- "celestia": { "story": "Celestia est la reine des Cloudlings légendaires. Elle réunit la chaleur du soleil et la lumière des étoiles. On raconte qu'elle a allumé la première étoile du ciel d'un simple soupir.", "trait": "Majestueuse et protectrice", "likes": "Les étoiles nouveau-nées et les bergers courageux", "fact": "Elle veille sur tous les Cloudlings, même ceux qu'elle n'a jamais rencontrés." },
- "petalpuff": { "story": "Petalpuff arrive avec la Brise de pétales et porte sur la tête une fleur qui ne fane jamais. Il sème des pétales roses partout où il passe. Après sa visite, les Prés Moelleux restent parfumés pendant des jours.", "trait": "Doux et parfumé", "likes": "Les cerisiers en fleur et les pique-niques de printemps", "fact": "Sa fleur change de couleur à chaque saison." },
- "bloomwhirl": { "story": "Bloomwhirl tourbillonne et fait éclore les fleurs en spirale. C'est un danseur né et il ne s'arrête jamais de tourner. Les papillons le suivent comme dans un défilé.", "trait": "Joyeux et infatigable", "likes": "Danser et les couronnes de fleurs", "fact": "Une fois, il a fait fleurir tout un pré en une seule pirouette." },
- "sakuraine": { "story": "Sakuraine est la pluie de pétales la plus rare du ciel. Elle n'apparaît qu'une semaine par an, puis disparaît. Ceux qui la voient disent que c'est le plus beau moment du printemps.", "trait": "Élégante et éphémère", "likes": "Les moments fugaces et la poésie", "fact": "Sur chacun de ses pétales est écrit un mot gentil, mais seul le vent sait le lire." },
- "glowdrop": { "story": "Glowdrop est une goutte de pluie qui a bu la lumière d'une lanterne. Désormais, elle brille toute la nuit. Pendant la Nuit des lanternes, elle guide les plus petits Cloudlings jusqu'à chez eux.", "trait": "Attentionnée et lumineuse", "likes": "Les lanternes en papier et les nuits de fête", "fact": "Quand elle pleure, il pleut de la lumière." },
- "lanternfly": { "story": "Lanternfly voltige comme une luciole géante avec une lanterne bien chaude. Il allume les autres lanternes d'un simple contact. Sans lui, la Nuit des lanternes resterait dans le noir.", "trait": "Festif et malin", "likes": "Les fêtes et allumer des lumières", "fact": "Il a déjà allumé plus de dix mille lanternes en une seule nuit." },
- "moonlit": { "story": "Moonlit est la lumière de la lune enveloppée de brume. Elle n'apparaît que pendant la Nuit des lanternes, quand les lumières sont les plus belles. Elle est silencieuse et magique, comme un rêve éveillé.", "trait": "Rêveuse et calme", "likes": "La lune et les berceuses", "fact": "Ceux qui s'endorment près d'elle font toujours de beaux rêves." },
- "mittenpuff": { "story": "Mittenpuff a froid même en été, alors il porte toujours des cache-oreilles. Il arrive avec la Foire du givre et offre des moufles en laine à tout le monde. C'est le Cloudling le plus douillet des Pics.", "trait": "Douillet et frileux", "likes": "La laine et le chocolat chaud", "fact": "Il possède une collection de 47 paires de cache-oreilles." },
- "sleetling": { "story": "Sleetling glisse sur la glace comme un champion de patinage. À la Foire du givre, il gagne toutes les courses de patins. Son secret ? Un peu de vent sous les pattes.", "trait": "Sportif et amusant", "likes": "Le patinage et les courses sur glace", "fact": "Il peut faire un triple saut sans toucher le sol." },
- "icecrown": { "story": "Icecrown porte une couronne de glace et a un tonnerre dans le cœur. C'est le roi de la Foire du givre, et il l'ouvre avec un éclair qui fait briller tous les pics. Il règne avec bonté.", "trait": "Majestueux et juste", "likes": "Les cérémonies et les châteaux de glace", "fact": "Sa couronne ne fond jamais, même sous le soleil du désert." },
- "pumpkinpuff": { "story": "Pumpkinpuff porte une citrouille sur la tête et sent la tarte. Il arrive avec la Lune des moissons et aide à récolter les fruits des champs du ciel. Il a toujours faim.", "trait": "Gourmand et travailleur", "likes": "La tarte à la citrouille et les récoltes", "fact": "Sa citrouille grandit un peu chaque fois qu'il mange." },
- "haywhirl": { "story": "Haywhirl soulève le foin et le fait danser en spirales dorées. Dans les champs du Désert d'Or, il forme des meules parfaites en quelques secondes. Il travaille en chantant.", "trait": "Infatigable et joyeux", "likes": "Le foin et les chansons des champs", "fact": "Une fois, il a fait une meule aussi haute qu'un phare." },
- "goldenhay": { "story": "Goldenhay est la bénédiction des moissons. Partout où il passe, les champs deviennent dorés et les plantes donnent deux fois plus de fruits. Il n'apparaît que lorsque la Lune des moissons est pleine.", "trait": "Généreux et solaire", "likes": "Les champs dorés et les fêtes des moissons", "fact": "Un seul de ses sourires fait mûrir une pomme." },
- "shellsplash": { "story": "Shellsplash vit dans les vagues de la Lagune Tempête et porte un coquillage sur la tête. Il écoute la mer dans son coquillage et raconte à tout le monde les histoires qu'il entend.", "trait": "Joueur et curieux", "likes": "Les coquillages et les éclaboussures", "fact": "Dans son coquillage, on entend une mer que personne n'a jamais vue." },
- "tidewisp": { "story": "Tidewisp est la brume qui monte de la mer à l'aube. Il suit les marées et sait toujours quand l'eau va monter. Les pêcheurs du ciel l'écoutent avant de partir.", "trait": "Sage et calme", "likes": "Les marées et le sel de la mer", "fact": "Il ne s'est jamais trompé dans ses prévisions de marée." },
- "pearlstorm": { "story": "Pearlstorm est une tempête marine qui fait pleuvoir des perles. Pendant la Fête de la marée, elle remplit la lagune de trésors brillants. Elle est rare et précieuse comme ses perles.", "trait": "Précieuse et fougueuse", "likes": "Les perles et les hautes vagues", "fact": "Chacune de ses perles renferme un minuscule éclair." },
- "ribbonpuff": { "story": "Ribbonpuff porte un nœud coloré et vole à côté des cerfs-volants. Pendant la Semaine des cerfs-volants, il attache les fils de chacun pour que personne ne perde le sien. C'est le plus ordonné du ciel.", "trait": "Ordonné et gentil", "likes": "Les nœuds et les cerfs-volants colorés", "fact": "Il sait faire 52 sortes de nœuds différents." },
- "kitetail": { "story": "Kitetail a une longue queue de cerf-volant qui brille au soleil. Il fait des acrobaties au-dessus de l'Archipel Arc-en-ciel et tout le monde s'arrête pour le regarder. Il adore les applaudissements.", "trait": "Acrobate et vaniteux", "likes": "Les acrobaties et les applaudissements", "fact": "Sa queue est dix fois plus longue que son corps." },
- "prismkite": { "story": "Prismkite est un cerf-volant fait de lumière d'étoiles. Pendant la Semaine des cerfs-volants, il dessine des figures lumineuses dans le ciel de la nuit. C'est le plus rare des cerfs-volants vivants.", "trait": "Artiste et libre", "likes": "Dessiner dans le ciel et les nuits étoilées", "fact": "Il a dessiné une nouvelle constellation qui porte désormais son nom." },
- "cinderpuff": { "story": "Cinderpuff porte une écharpe rouge et laisse une traînée de braises chaudes. Il arrive avec les Jours de braise et réchauffe les nuits du désert. Il est petit mais très courageux.", "trait": "Courageux et chaleureux", "likes": "Les écharpes et les feux de camp dans le désert", "fact": "Son écharpe est tissée de fumée." },
- "sparkscarf": { "story": "Sparkscarf lance des étincelles à chacun de ses mouvements. Son écharpe crépite comme un feu d'artifice. Pendant les Jours de braise, il allume les plus grands feux du désert.", "trait": "Électrique et effronté", "likes": "Les étincelles et les nuits de fête", "fact": "Une fois, il a allumé trois feux d'un seul éternuement." },
- "phoenixcloud": { "story": "Phoenixcloud renaît de ses braises chaque année, plus éclatant qu'avant. C'est le symbole des Jours de braise et il apporte de l'espoir à ceux qui le cherchent. Ses ailes sont des flammes qui ne brûlent pas.", "trait": "Fier et immortel", "likes": "Les nouveaux départs et les couchers de soleil enflammés", "fact": "Chaque fois qu'il renaît, il gagne une plume de feu de plus." },
- "leafpuff": { "story": "Leafpuff porte une feuille sur la tête et se cache dans les Brumes de mousse. Il se camoufle si bien qu'il lui arrive de se perdre tout seul. Il sent la forêt après la pluie.", "trait": "Timide et distrait", "likes": "La mousse et le cache-cache", "fact": "Il a gagné le championnat de cache-cache du ciel, mais personne ne l'a trouvé pour lui remettre le prix." },
- "mossdrift": { "story": "Mossdrift fait pousser de la mousse partout où il se pose. Grâce à lui, les rochers deviennent doux comme des coussins. Dans les Brumes de mousse, il prépare des lits moelleux pour les Cloudlings fatigués.", "trait": "Doux et attentionné", "likes": "Les coussins de mousse et le soleil tiède", "fact": "Un petit jardin pousse sur son dos." },
- "elderleaf": { "story": "Elderleaf est l'ancien des Brumes de mousse. Il porte une feuille très ancienne et connaît le nom de chaque plante du ciel. Il parle tout bas, comme le murmure des feuilles.", "trait": "Sage et ancien", "likes": "Les plantes rares et les histoires de la forêt", "fact": "Sa feuille a plus de mille ans et elle est toujours verte." }
+ "drizzle": {
+  "story": "Drizzle est né d'une goutte de pluie qui ne voulait pas tomber. Il s'est accroché à une boucle de nuage et s'est mis à bruiner tout doucement, seulement sur les fleurs assoiffées. Depuis, tous les jardins du ciel le traitent comme un vieil ami.",
+  "trait": "Timide mais attentionné",
+  "likes": "Les campanules et le tapotement sur les toits",
+  "fact": "Quand il est heureux, il pleut en petits cœurs, mais les gouttes sont si fines que personne ne le remarque."
+ },
+ "sunny": {
+  "story": "Sunny s'est détaché d'un rayon de soleil pendant une aube très joyeuse. Il ne tient pas en place : il roule sur les nuages et réchauffe tous ceux qu'il croise. Les bergers disent que les tournesols se tournent pour le saluer.",
+  "trait": "Joyeux et bavard",
+  "likes": "Les tournesols et les courses à l'aube",
+  "fact": "La nuit, il se roule en boule et brille comme une veilleuse."
+ },
+ "flurry": {
+  "story": "Flurry est le Cloudling le plus frileux de tous, alors qu'il est fait de neige. Chaque flocon qu'il laisse tomber est différent, et il les compte un par un. Il en a déjà compté plus d'un million et n'a pas fini.",
+  "trait": "Minutieux et rêveur",
+  "likes": "Compter les flocons et les écharpes en laine",
+  "fact": "Si on le serre trop fort, il déclenche une chute de neige surprise."
+ },
+ "breezy": {
+  "story": "Breezy est né d'un éternuement du vent du nord. Il ne reste jamais plus d'une minute au même endroit et transporte les graines d'île en île. Beaucoup de jardins du ciel n'existent que grâce à ses balades.",
+  "trait": "Curieux et agité",
+  "likes": "Les cerfs-volants et les pins parfumés",
+  "fact": "Il siffle une chanson différente sur chaque île qu'il visite."
+ },
+ "thunderpuff": {
+  "story": "Thunderpuff a l'air effrayant, mais ses coups de tonnerre sont juste sa façon de rire. Petit, il avait peur de ses propres éclairs ; aujourd'hui, il s'en sert pour allumer les lanternes du ciel quand la nuit tombe.",
+  "trait": "Bruyant mais tendre",
+  "likes": "Les arbres-lanternes et les blagues",
+  "fact": "Chacun de ses coups de tonnerre dure exactement le temps d'un éclat de rire."
+ },
+ "misty": {
+  "story": "Misty glisse en silence dans les vallées du ciel et cache les choses qu'il veut protéger. Beaucoup de trésors oubliés sont encore à l'abri sous son voile. Il adore les secrets, mais seulement les gentils.",
+  "trait": "Mystérieux et doux",
+  "likes": "Les champignons géants et le silence du matin",
+  "fact": "Il peut devenir transparent, mais son petit rire le trahit toujours."
+ },
+ "sizzle": {
+  "story": "Sizzle vient du Désert d'Or, où les courants chauds montent tout droit vers le ciel. Il a toujours un peu chaud et s'évente avec ses petites pattes. Pour lui, une journée à quarante degrés est une journée parfaite.",
+  "trait": "Énergique et impatient",
+  "likes": "Les cactus en fleur et le sable tiède",
+  "fact": "Si on souffle dessus, il dégage une vapeur qui sent le pain chaud."
+ },
+ "twinkle": {
+  "story": "Twinkle est tombé d'une constellation en jouant à cache-cache avec les étoiles. Il n'est jamais remonté, mais chaque nuit les étoiles lui font un clin d'œil. Il répond en brillant un peu plus fort.",
+  "trait": "Rêveur et lumineux",
+  "likes": "Les fleurs lumineuses et les nuits sans lune",
+  "fact": "Ses pointes changent de couleur selon les vœux qu'il entend."
+ },
+ "prism": {
+  "story": "Prism est né quand une averse et un rayon de soleil se sont rencontrés par erreur. Depuis, il porte toujours un arc-en-ciel sur lui et l'offre à ceux qui sont tristes. Son rêve : peindre le ciel tout entier.",
+  "trait": "Généreux et vif",
+  "likes": "Les doubles arcs-en-ciel et les nouvelles couleurs",
+  "fact": "Il sait faire un arc-en-ciel même dans une tasse de thé."
+ },
+ "sleet": {
+  "story": "Sleet n'arrive pas à décider s'il est pluie ou neige, alors il fait un peu des deux. Les autres Cloudlings le taquinent, mais les enfants des îles adorent ses petites billes de glace qui croustillent.",
+  "trait": "Indécis mais sympathique",
+  "likes": "Les flaques gelées et les sorbets",
+  "fact": "Son humeur change avec la température : sous zéro, il devient très sérieux."
+ },
+ "squall": {
+  "story": "Squall court devant les tempêtes pour dire à tout le monde de se mettre à l'abri. La pluie et le vent ensemble le rendent ultra rapide. C'est le facteur officieux du ciel : il apporte des nouvelles, des feuilles et parfois un chapeau envolé.",
+  "trait": "Rapide et responsable",
+  "likes": "Courir contre le vent et les parapluies colorés",
+  "fact": "Il a déjà rendu plus de trois cents chapeaux à leurs propriétaires."
+ },
+ "rumble": {
+  "story": "Rumble ronchonne tout le temps, mais c'est le ronchonnement d'un grand-père affectueux. La pluie et le tonnerre lui donnent une voix grave qui fait trembler les feuilles. Il raconte les meilleures histoires du ciel, surtout celles qui font peur.",
+  "trait": "Grincheux au cœur d'or",
+  "likes": "Les histoires dans le noir et le chocolat chaud",
+  "fact": "Son ventre gronde avant chaque orage, comme un réveil."
+ },
+ "dewdrop": {
+  "story": "Dewdrop se réveille avant tout le monde et dépose une goutte de rosée sur chaque feuille. Il travaille en silence, dans la brume, et repart avant le lever du soleil. Beaucoup croient que la rosée apparaît toute seule.",
+  "trait": "Matinal et modeste",
+  "likes": "Les toiles d'araignée scintillantes et l'aurore",
+  "fact": "Chaque goutte qu'il dépose reflète un minuscule arc-en-ciel, si on regarde de près."
+ },
+ "glint": {
+  "story": "Glint vit là où le soleil touche la neige et la fait scintiller. Il est un peu vaniteux et s'admire dans chaque plaque de glace. Pourtant, ses reflets guident les voyageurs perdus entre les pics.",
+  "trait": "Vaniteux et brillant",
+  "likes": "L'eau comme un miroir et les journées claires",
+  "fact": "Il peut éblouir un oiseau chapardeur avec un seul reflet."
+ },
+ "zephyr": {
+  "story": "Zephyr est la brise tiède du printemps. Partout où il souffle, les fleurs s'ouvrent et les papillons se réveillent. Il n'est jamais pressé : il voyage lentement, s'arrête souvent et salue chacun par son prénom.",
+  "trait": "Calme et affectueux",
+  "likes": "Les pique-niques et les papillons",
+  "fact": "Il se souvient du nom de chaque papillon qu'il a rencontré."
+ },
+ "haze": {
+  "story": "Haze est la brume dorée des après-midi d'été. Il rend tout doux et somnolent, et ceux qui le regardent trop longtemps se mettent à bâiller. C'est le Cloudling préféré des amateurs de siestes.",
+  "trait": "Paresseux et apaisant",
+  "likes": "Les hamacs et les longs après-midi",
+  "fact": "Sa sieste record a duré trois jours entiers."
+ },
+ "blizz": {
+  "story": "Blizz est un petit blizzard au grand cœur. Il tourbillonne et soulève la neige, puis s'arrête d'un coup pour voir quelles formes il a dessinées. Les plus beaux bonshommes de neige des Pics Gelés sont son œuvre.",
+  "trait": "Vif et artiste",
+  "likes": "Les bonshommes de neige et les pirouettes",
+  "fact": "Il peut faire trente pirouettes d'affilée sans avoir le tournis."
+ },
+ "frostfog": {
+  "story": "Frostfog enveloppe les pics pendant les nuits les plus froides et dessine des fleurs de givre sur les vitres. Il parle peu, et seulement en chuchotant. Ses décorations durent jusqu'au premier rayon de soleil.",
+  "trait": "Silencieux et raffiné",
+  "likes": "Les dessins sur les vitres et le thé brûlant",
+  "fact": "Il n'a jamais dessiné deux fleurs de givre identiques."
+ },
+ "drift": {
+  "story": "Drift se laisse porter par le vent sans jamais demander où il va. Il a vu plus d'îles que n'importe qui et connaît des raccourcis secrets dans le brouillard. Si tu te perds, suis-le.",
+  "trait": "Aventurier et sage",
+  "likes": "Les cartes et les voyages sans but",
+  "fact": "Il tient un carnet de voyage écrit avec des gouttelettes de brume."
+ },
+ "scorch": {
+  "story": "Scorch est né au-dessus du Désert d'Or à midi pile. Il est chaud comme une pierre au soleil et ne supporte pas l'ombre. Il adore défier les autres pour voir qui tiendra le plus longtemps au soleil.",
+  "trait": "Têtu et compétitif",
+  "likes": "Les défis et midi",
+  "fact": "Il pourrait cuire un œuf rien qu'en le regardant, mais il ne l'a jamais fait par gentillesse."
+ },
+ "steamy": {
+  "story": "Steamy sort des sources chaudes quand la pluie tombe sur le sable brûlant. Il est doux, humide et sent le thé. Les autres Cloudlings viennent le voir pour se réchauffer les pattes.",
+  "trait": "Chaleureux et paisible",
+  "likes": "Les bains chauds et les théières",
+  "fact": "Il siffle exactement comme une bouilloire quand il est content."
+ },
+ "dune": {
+  "story": "Dune soulève le sable et le fait danser en vagues dorées. Chaque nuit, il redessine le désert, alors chaque matin offre un nouveau paysage. Les explorateurs le détestent et l'adorent à la fois.",
+  "trait": "Créatif et espiègle",
+  "likes": "Sculpter les dunes et les couchers de soleil orange",
+  "fact": "Sous ses dunes, il cache de petits trésors pour les plus patients."
+ },
+ "mirage": {
+  "story": "Mirage montre aux voyageurs ce qu'ils désirent le plus : un lac, un arbre, une maison. Il ne le fait pas par méchanceté : il veut juste offrir un rêve. Mais attention, ses gouttes sont pour de faux !",
+  "trait": "Illusionniste et romantique",
+  "likes": "Rêver éveillé et les farces innocentes",
+  "fact": "Une fois, il a fait apparaître un château entier, mais il n'a duré que trois secondes."
+ },
+ "thaw": {
+  "story": "Thaw est la première douceur après l'hiver. Il fait fondre la glace goutte à goutte et libère les fleurs endormies sous la neige. Chaque printemps, tout le monde l'attend avec impatience.",
+  "trait": "Patient et plein d'espoir",
+  "likes": "Les perce-neige et les ruisseaux qui recommencent à couler",
+  "fact": "Il lui faut environ un mois pour faire fondre une seule montagne de neige."
+ },
+ "moonrain": {
+  "story": "Moonrain ne pleut que les nuits de pleine lune. Ses gouttes sont argentées et font briller l'herbe comme si elle était couverte d'étoiles. Ceux qui le voient font un vœu.",
+  "trait": "Romantique et mélancolique",
+  "likes": "La pleine lune et les sérénades",
+  "fact": "Si on attrape ses gouttes, elles continuent de briller toute une nuit."
+ },
+ "comet": {
+  "story": "Comet court toujours et laisse une traînée lumineuse derrière lui. Il a traversé le ciel d'un bout à l'autre plus de fois qu'il ne peut compter. Il ne s'arrête que pour reprendre son souffle.",
+  "trait": "Fougueux et courageux",
+  "likes": "La vitesse et les traînées très longues",
+  "fact": "Sa traînée reste dans le ciel exactement sept secondes."
+ },
+ "nebula": {
+  "story": "Nebula est un petit morceau de galaxie perdu parmi les nuages. À l'intérieur tourbillonnent des couleurs et de la poussière d'étoiles. Si on le regarde longtemps, on a l'impression de voir l'univers entier.",
+  "trait": "Profond et pensif",
+  "likes": "Les questions difficiles et la couleur violette",
+  "fact": "Trois petites étoiles sont nées en lui et y vivent encore."
+ },
+ "frostar": {
+  "story": "Frostar est une étoile filante qui a atterri dans la neige et a gelé. Désormais, elle brille d'une lumière froide et bleue. Les nuits des Pics Gelés sont plus belles depuis son arrivée.",
+  "trait": "Élégant et calme",
+  "likes": "La glace transparente et les nuits sereines",
+  "fact": "Sa lumière ne fait jamais fondre la neige où il se pose."
+ },
+ "flare": {
+  "story": "Flare est un éclat de soleil qui a jailli pendant un orage d'été. Il est intense, rapide et impossible à ignorer. Quand il arrive, le ciel s'illumine comme en plein jour, ne serait-ce qu'un instant.",
+  "trait": "Explosif et généreux",
+  "likes": "Les feux d'artifice et les surprises",
+  "fact": "Il peut éclairer une île entière pendant exactement une seconde."
+ },
+ "hailstone": {
+  "story": "Hailstone a une carapace de glace dure et un tonnerre dans le ventre. Il a l'air bourru, mais il protège les îles des oiseaux chapardeurs en lançant des grêlons avec une précision parfaite.",
+  "trait": "Dur dehors, tendre dedans",
+  "likes": "Le tir à la cible et les jours d'orage",
+  "fact": "Il n'a jamais raté une cible, même les yeux fermés."
+ },
+ "cyclone": {
+  "story": "Cyclone tourne si fort qu'il pourrait soulever une petite île. Heureusement, il est doux et utilise sa force pour ramener à la maison les Cloudlings dispersés par les tempêtes.",
+  "trait": "Fort et protecteur",
+  "likes": "Tourner sur lui-même et sauver ses amis",
+  "fact": "En son centre règne toujours un calme parfait : c'est là que dorment les plus petits Cloudlings."
+ },
+ "sparkorb": {
+  "story": "Sparkorb est une boule de brume pleine d'étincelles. Il se promène dans les nuits de brouillard comme une lanterne magique et montre le chemin aux voyageurs. Personne ne sait d'où il vient.",
+  "trait": "Énigmatique et serviable",
+  "likes": "Les nuits de brouillard et les devinettes",
+  "fact": "Ses étincelles chatouillent, mais ne brûlent pas."
+ },
+ "ember": {
+  "story": "Ember est une braise qui ne s'éteint jamais, allumée par un éclair tombé dans le désert. Il réchauffe les nuits froides et tient compagnie à ceux qui sont seuls. Il est petit mais plein d'énergie.",
+  "trait": "Ardent et fidèle",
+  "likes": "Les feux de camp et les histoires du soir",
+  "fact": "Quand il se fâche, il devient bleu, mais ça n'arrive presque jamais."
+ },
+ "nova": {
+  "story": "Nova est née de l'éclat de lumière d'une jeune étoile. Elle brille plus que tous les autres Cloudlings et elle le sait très bien. Mais elle se sert de sa lumière pour faire pousser les plantes plus vite, alors tout le monde lui pardonne.",
+  "trait": "Radieuse et un peu fière",
+  "likes": "Être au centre de l'attention et les tournesols",
+  "fact": "Le jour, on la voit mal, car elle brille autant que le soleil."
+ },
+ "pulsar": {
+  "story": "Pulsar bat comme un cœur, s'allumant et s'éteignant à un rythme parfait. Les marins du ciel s'en servent comme horloge. Il ne rate jamais un battement, même pendant les tempêtes.",
+  "trait": "Ponctuel et fiable",
+  "likes": "La musique en rythme et les horloges",
+  "fact": "Il bat exactement soixante fois par minute, ni plus ni moins."
+ },
+ "solstice": {
+  "story": "Solstice n'apparaît que lors des jours les plus longs et des nuits les plus longues de l'année. Il connaît les secrets du temps et des saisons. Les anciens du ciel le consultent avant chaque grande décision.",
+  "trait": "Sage et solennel",
+  "likes": "Les calendriers et les fêtes d'été",
+  "fact": "Il sait toujours quelle heure il est, sans regarder le ciel."
+ },
+ "downpour": {
+  "story": "Downpour est le roi des averses. Quand il arrive, il pleut tellement que les îles deviennent des lacs en quelques minutes. Mais c'est aussi grâce à lui que les plantes du ciel sont si vertes.",
+  "trait": "Fougueux et magnanime",
+  "likes": "Les grandes tempêtes et les rivières en crue",
+  "fact": "En une seule averse, il peut remplir mille arrosoirs."
+ },
+ "blaze": {
+  "story": "Blaze est un soleil miniature. Partout où il passe, l'hiver s'arrête net. Il est chaud, fier et généreux : il réchauffe les îles les plus froides pour que personne n'ait froid.",
+  "trait": "Fier et chaleureux",
+  "likes": "L'été éternel et les défis",
+  "fact": "Il peut faire fleurir un tournesol en une seule minute."
+ },
+ "glacier": {
+  "story": "Glacier est aussi vieux que les Pics Gelés. Il se déplace très lentement et se souvient de tout ce qui s'est passé dans le ciel il y a mille ans. Il parle peu, mais chacun de ses mots vaut de l'or.",
+  "trait": "Ancien et patient",
+  "likes": "Le silence des pics et les vieilles histoires",
+  "fact": "Il n'avance que d'un pas par jour, mais ne s'arrête jamais."
+ },
+ "gale": {
+  "story": "Gale est le vent le plus fort qui existe. D'un seul souffle, il pousse une montgolfière de l'autre côté du ciel. Il utilise sa force pour gonfler les voiles des navires volants.",
+  "trait": "Libre et puissant",
+  "likes": "Les voiles gonflées et les hauteurs vertigineuses",
+  "fact": "Une fois, il a fait le tour du ciel en un seul après-midi."
+ },
+ "tempest": {
+  "story": "Tempest est le cœur de toutes les grandes tempêtes. Les éclairs et le tonnerre dansent autour de lui comme les musiciens d'un orchestre. De loin, il fait peur, mais de près, c'est le chef d'orchestre le plus élégant du ciel.",
+  "trait": "Théâtral et passionné",
+  "likes": "Les concerts de tonnerre et les grands finals",
+  "fact": "Chacune de ses tempêtes a un rythme différent, comme une chanson."
+ },
+ "veil": {
+  "story": "Veil est le brouillard le plus épais et le plus mystérieux. On dit que derrière lui se trouve une île que personne n'a jamais vue. Il ne confirme ni ne dément : il se contente de sourire.",
+  "trait": "Réservé et charmant",
+  "likes": "Les mystères et les portes closes",
+  "fact": "Personne n'a réussi à voir ses yeux deux fois de suite."
+ },
+ "inferno": {
+  "story": "Inferno brûle comme le désert à midi en août. C'est le Cloudling le plus chaud de tous, mais il a appris à maîtriser son feu. Aujourd'hui, il s'en sert pour cuire les meilleurs gâteaux du ciel.",
+  "trait": "Intense mais maîtrisé",
+  "likes": "Les épices et les gâteaux tout juste sortis du four",
+  "fact": "Son four préféré, c'est... lui-même."
+ },
+ "galaxy": {
+  "story": "Galaxy garde un ciel étoilé tout entier en lui. Quand il dort, les étoiles tournent lentement, comme une boîte à musique. Beaucoup pensent que c'est lui qui a créé les constellations.",
+  "trait": "Immense et serein",
+  "likes": "Les nuits claires et les boîtes à musique",
+  "fact": "Il contient exactement 1001 étoiles."
+ },
+ "aurora": {
+  "story": "Aurora est l'un des quatre Cloudlings légendaires. Elle danse dans les nuits du nord avec des voiles de lumière verte et rose. La légende dit que celui qui la voit danser aura une année pleine de chance.",
+  "trait": "Gracieuse et magique",
+  "likes": "Danser et les nuits polaires",
+  "fact": "Sa danse ne s'est jamais répétée à l'identique en mille ans."
+ },
+ "stardust": {
+  "story": "Stardust est fait de poussière d'étoiles et de tonnerres lointains. Il est légendaire parce que personne ne sait où il naît : il apparaît et disparaît dans un éclair d'étincelles. Il laisse toujours un cadeau derrière lui.",
+  "trait": "Insaisissable et généreux",
+  "likes": "Les surprises et les cadeaux cachés",
+  "fact": "Chaque grain de sa poussière est une minuscule étoile."
+ },
+ "halo": {
+  "story": "Halo est l'anneau de lumière autour du soleil après la pluie. Il est légendaire et très doux : là où il se pose, les plantes deviennent plus fortes et les Cloudlings se réconcilient. Il apporte toujours l'harmonie.",
+  "trait": "Paisible et lumineux",
+  "likes": "La paix et la lumière après la pluie",
+  "fact": "Deux Cloudlings qui se disputent s'arrêtent aussitôt si Halo passe par là."
+ },
+ "celestia": {
+  "story": "Celestia est la reine des Cloudlings légendaires. Elle réunit la chaleur du soleil et la lumière des étoiles. On raconte qu'elle a allumé la première étoile du ciel d'un simple soupir.",
+  "trait": "Majestueuse et protectrice",
+  "likes": "Les étoiles nouveau-nées et les bergers courageux",
+  "fact": "Elle veille sur tous les Cloudlings, même ceux qu'elle n'a jamais rencontrés."
+ },
+ "petalpuff": {
+  "story": "Petalpuff arrive avec la Brise de pétales et porte sur la tête une fleur qui ne fane jamais. Il sème des pétales roses partout où il passe. Après sa visite, les Prés Moelleux restent parfumés pendant des jours.",
+  "trait": "Doux et parfumé",
+  "likes": "Les cerisiers en fleur et les pique-niques de printemps",
+  "fact": "Sa fleur change de couleur à chaque saison."
+ },
+ "bloomwhirl": {
+  "story": "Bloomwhirl tourbillonne et fait éclore les fleurs en spirale. C'est un danseur né et il ne s'arrête jamais de tourner. Les papillons le suivent comme dans un défilé.",
+  "trait": "Joyeux et infatigable",
+  "likes": "Danser et les couronnes de fleurs",
+  "fact": "Une fois, il a fait fleurir tout un pré en une seule pirouette."
+ },
+ "sakuraine": {
+  "story": "Sakuraine est la pluie de pétales la plus rare du ciel. Elle n'apparaît qu'une semaine par an, puis disparaît. Ceux qui la voient disent que c'est le plus beau moment du printemps.",
+  "trait": "Élégante et éphémère",
+  "likes": "Les moments fugaces et la poésie",
+  "fact": "Sur chacun de ses pétales est écrit un mot gentil, mais seul le vent sait le lire."
+ },
+ "glowdrop": {
+  "story": "Glowdrop est une goutte de pluie qui a bu la lumière d'une lanterne. Désormais, elle brille toute la nuit. Pendant la Nuit des lanternes, elle guide les plus petits Cloudlings jusqu'à chez eux.",
+  "trait": "Attentionnée et lumineuse",
+  "likes": "Les lanternes en papier et les nuits de fête",
+  "fact": "Quand elle pleure, il pleut de la lumière."
+ },
+ "lanternfly": {
+  "story": "Lanternfly voltige comme une luciole géante avec une lanterne bien chaude. Il allume les autres lanternes d'un simple contact. Sans lui, la Nuit des lanternes resterait dans le noir.",
+  "trait": "Festif et malin",
+  "likes": "Les fêtes et allumer des lumières",
+  "fact": "Il a déjà allumé plus de dix mille lanternes en une seule nuit."
+ },
+ "moonlit": {
+  "story": "Moonlit est la lumière de la lune enveloppée de brume. Elle n'apparaît que pendant la Nuit des lanternes, quand les lumières sont les plus belles. Elle est silencieuse et magique, comme un rêve éveillé.",
+  "trait": "Rêveuse et calme",
+  "likes": "La lune et les berceuses",
+  "fact": "Ceux qui s'endorment près d'elle font toujours de beaux rêves."
+ },
+ "mittenpuff": {
+  "story": "Mittenpuff a froid même en été, alors il porte toujours des cache-oreilles. Il arrive avec la Foire du givre et offre des moufles en laine à tout le monde. C'est le Cloudling le plus douillet des Pics.",
+  "trait": "Douillet et frileux",
+  "likes": "La laine et le chocolat chaud",
+  "fact": "Il possède une collection de 47 paires de cache-oreilles."
+ },
+ "sleetling": {
+  "story": "Sleetling glisse sur la glace comme un champion de patinage. À la Foire du givre, il gagne toutes les courses de patins. Son secret ? Un peu de vent sous les pattes.",
+  "trait": "Sportif et amusant",
+  "likes": "Le patinage et les courses sur glace",
+  "fact": "Il peut faire un triple saut sans toucher le sol."
+ },
+ "icecrown": {
+  "story": "Icecrown porte une couronne de glace et a un tonnerre dans le cœur. C'est le roi de la Foire du givre, et il l'ouvre avec un éclair qui fait briller tous les pics. Il règne avec bonté.",
+  "trait": "Majestueux et juste",
+  "likes": "Les cérémonies et les châteaux de glace",
+  "fact": "Sa couronne ne fond jamais, même sous le soleil du désert."
+ },
+ "pumpkinpuff": {
+  "story": "Pumpkinpuff porte une citrouille sur la tête et sent la tarte. Il arrive avec la Lune des moissons et aide à récolter les fruits des champs du ciel. Il a toujours faim.",
+  "trait": "Gourmand et travailleur",
+  "likes": "La tarte à la citrouille et les récoltes",
+  "fact": "Sa citrouille grandit un peu chaque fois qu'il mange."
+ },
+ "haywhirl": {
+  "story": "Haywhirl soulève le foin et le fait danser en spirales dorées. Dans les champs du Désert d'Or, il forme des meules parfaites en quelques secondes. Il travaille en chantant.",
+  "trait": "Infatigable et joyeux",
+  "likes": "Le foin et les chansons des champs",
+  "fact": "Une fois, il a fait une meule aussi haute qu'un phare."
+ },
+ "goldenhay": {
+  "story": "Goldenhay est la bénédiction des moissons. Partout où il passe, les champs deviennent dorés et les plantes donnent deux fois plus de fruits. Il n'apparaît que lorsque la Lune des moissons est pleine.",
+  "trait": "Généreux et solaire",
+  "likes": "Les champs dorés et les fêtes des moissons",
+  "fact": "Un seul de ses sourires fait mûrir une pomme."
+ },
+ "shellsplash": {
+  "story": "Shellsplash vit dans les vagues de la Lagune Tempête et porte un coquillage sur la tête. Il écoute la mer dans son coquillage et raconte à tout le monde les histoires qu'il entend.",
+  "trait": "Joueur et curieux",
+  "likes": "Les coquillages et les éclaboussures",
+  "fact": "Dans son coquillage, on entend une mer que personne n'a jamais vue."
+ },
+ "tidewisp": {
+  "story": "Tidewisp est la brume qui monte de la mer à l'aube. Il suit les marées et sait toujours quand l'eau va monter. Les pêcheurs du ciel l'écoutent avant de partir.",
+  "trait": "Sage et calme",
+  "likes": "Les marées et le sel de la mer",
+  "fact": "Il ne s'est jamais trompé dans ses prévisions de marée."
+ },
+ "pearlstorm": {
+  "story": "Pearlstorm est une tempête marine qui fait pleuvoir des perles. Pendant la Fête de la marée, elle remplit la lagune de trésors brillants. Elle est rare et précieuse comme ses perles.",
+  "trait": "Précieuse et fougueuse",
+  "likes": "Les perles et les hautes vagues",
+  "fact": "Chacune de ses perles renferme un minuscule éclair."
+ },
+ "ribbonpuff": {
+  "story": "Ribbonpuff porte un nœud coloré et vole à côté des cerfs-volants. Pendant la Semaine des cerfs-volants, il attache les fils de chacun pour que personne ne perde le sien. C'est le plus ordonné du ciel.",
+  "trait": "Ordonné et gentil",
+  "likes": "Les nœuds et les cerfs-volants colorés",
+  "fact": "Il sait faire 52 sortes de nœuds différents."
+ },
+ "kitetail": {
+  "story": "Kitetail a une longue queue de cerf-volant qui brille au soleil. Il fait des acrobaties au-dessus de l'Archipel Arc-en-ciel et tout le monde s'arrête pour le regarder. Il adore les applaudissements.",
+  "trait": "Acrobate et vaniteux",
+  "likes": "Les acrobaties et les applaudissements",
+  "fact": "Sa queue est dix fois plus longue que son corps."
+ },
+ "prismkite": {
+  "story": "Prismkite est un cerf-volant fait de lumière d'étoiles. Pendant la Semaine des cerfs-volants, il dessine des figures lumineuses dans le ciel de la nuit. C'est le plus rare des cerfs-volants vivants.",
+  "trait": "Artiste et libre",
+  "likes": "Dessiner dans le ciel et les nuits étoilées",
+  "fact": "Il a dessiné une nouvelle constellation qui porte désormais son nom."
+ },
+ "cinderpuff": {
+  "story": "Cinderpuff porte une écharpe rouge et laisse une traînée de braises chaudes. Il arrive avec les Jours de braise et réchauffe les nuits du désert. Il est petit mais très courageux.",
+  "trait": "Courageux et chaleureux",
+  "likes": "Les écharpes et les feux de camp dans le désert",
+  "fact": "Son écharpe est tissée de fumée."
+ },
+ "sparkscarf": {
+  "story": "Sparkscarf lance des étincelles à chacun de ses mouvements. Son écharpe crépite comme un feu d'artifice. Pendant les Jours de braise, il allume les plus grands feux du désert.",
+  "trait": "Électrique et effronté",
+  "likes": "Les étincelles et les nuits de fête",
+  "fact": "Une fois, il a allumé trois feux d'un seul éternuement."
+ },
+ "phoenixcloud": {
+  "story": "Phoenixcloud renaît de ses braises chaque année, plus éclatant qu'avant. C'est le symbole des Jours de braise et il apporte de l'espoir à ceux qui le cherchent. Ses ailes sont des flammes qui ne brûlent pas.",
+  "trait": "Fier et immortel",
+  "likes": "Les nouveaux départs et les couchers de soleil enflammés",
+  "fact": "Chaque fois qu'il renaît, il gagne une plume de feu de plus."
+ },
+ "leafpuff": {
+  "story": "Leafpuff porte une feuille sur la tête et se cache dans les Brumes de mousse. Il se camoufle si bien qu'il lui arrive de se perdre tout seul. Il sent la forêt après la pluie.",
+  "trait": "Timide et distrait",
+  "likes": "La mousse et le cache-cache",
+  "fact": "Il a gagné le championnat de cache-cache du ciel, mais personne ne l'a trouvé pour lui remettre le prix."
+ },
+ "mossdrift": {
+  "story": "Mossdrift fait pousser de la mousse partout où il se pose. Grâce à lui, les rochers deviennent doux comme des coussins. Dans les Brumes de mousse, il prépare des lits moelleux pour les Cloudlings fatigués.",
+  "trait": "Doux et attentionné",
+  "likes": "Les coussins de mousse et le soleil tiède",
+  "fact": "Un petit jardin pousse sur son dos."
+ },
+ "elderleaf": {
+  "story": "Elderleaf est l'ancien des Brumes de mousse. Il porte une feuille très ancienne et connaît le nom de chaque plante du ciel. Il parle tout bas, comme le murmure des feuilles.",
+  "trait": "Sage et ancien",
+  "likes": "Les plantes rares et les histoires de la forêt",
+  "fact": "Sa feuille a plus de mille ans et elle est toujours verte."
+ },
+ "pebblefrost": {
+  "story": "Pebblefrost est né d'une boule de neige qui a dévalé toute l'Île du Givre sans jamais cesser de sourire. Il porte un bonnet de laine perdu il y a longtemps par un berger et refuse de le rendre.",
+  "trait": "Joyeux et têtu",
+  "likes": "Dévaler les pentes et les bonnets de laine",
+  "fact": "Il devient un peu plus rond chaque fois qu'il roule dans la neige fraîche."
+ },
+ "icicle": {
+  "story": "Icicle passe la nuit suspendu au bord du toit de l'igloo et descend à l'aube pour arroser les fleurs de cristal. Il est fin, discret et scintille quand il rit.",
+  "trait": "Délicat et poli",
+  "likes": "Les fleurs de cristal et le givre du matin",
+  "fact": "Quand il est heureux, il tinte doucement comme une clochette."
+ },
+ "auroracub": {
+  "story": "Auroracub s'est endormi sous les aurores boréales et s'est réveillé tout lumineux, vert et rose. Depuis, il suit la nuit les bergers de l'Île du Givre et éclaire leur chemin.",
+  "trait": "Endormi et fidèle",
+  "likes": "Les aurores boréales et les couvertures chaudes",
+  "fact": "Ses couleurs changent avec ses rêves."
+ },
+ "yetipuff": {
+  "story": "Yetipuff est le gardien de l'Île du Givre : grand, moelleux et très timide. Les voyageurs ne voient que ses empreintes dans la neige, en forme de petits nuages.",
+  "trait": "Géant timide au cœur tendre",
+  "likes": "Le silence, le chocolat chaud et les forts de neige",
+  "fact": "Personne ne l'a jamais vu deux fois le même hiver."
+ },
+ "sandsnug": {
+  "story": "Sandsnug aime tellement le sable chaud qu'il s'y enfouit jusqu'aux yeux et y fait la sieste tout l'après-midi. Les chameaux de l'Oasis des Dunes le contournent toujours avec soin.",
+  "trait": "Paresseux et câlin",
+  "likes": "Le sable chaud et les longues siestes",
+  "fact": "Il peut dormir six heures sans déplacer un seul grain de sable."
+ },
+ "sunbloom": {
+  "story": "Sunbloom pousse là où l'oasis rencontre le désert. Chaque matin, il s'ouvre comme une fleur et se tourne pour suivre le soleil jusqu'au soir.",
+  "trait": "Rayonnant et patient",
+  "likes": "Les levers de soleil et l'ombre des palmiers",
+  "fact": "Ses pétales se ferment tout seuls quand une tempête de sable approche."
+ },
+ "oasis": {
+  "story": "Oasis porte sur son dos une petite mare d'eau fraîche. Les voyageurs assoiffés et les plantes fatiguées viennent le voir, et il partage chaque goutte avec le sourire.",
+  "trait": "Généreux et calme",
+  "likes": "L'eau fraîche et les plantes reconnaissantes",
+  "fact": "Sa mare ne se vide jamais, peu importe combien y boivent."
+ },
+ "sphinxy": {
+  "story": "Sphinxy est assis sur la plus haute dune et pose des énigmes à tous ceux qui passent. Ceux qui trouvent reçoivent une graine d'or ; les autres reçoivent une nouvelle énigme.",
+  "trait": "Sage et joueur",
+  "likes": "Les énigmes et les couchers de soleil dorés",
+  "fact": "Il connaît 1001 énigmes et n'en a jamais répété une seule."
+ },
+ "bubbles": {
+  "story": "Bubbles est né de l'écume d'une vague qui s'est brisée sur l'Atoll des Marées. Il flotte de coquillage en coquillage en éclatant joyeusement et fait rire les poissons.",
+  "trait": "Pétillant et rigolo",
+  "likes": "Les vagues et les bulles de savon",
+  "fact": "Chaque bulle qu'il souffle joue une note différente."
+ },
+ "sailpuff": {
+  "story": "Sailpuff gonfle les voiles des petits bateaux du port de l'atoll. Sans lui, les pêcheurs des nuages devraient rentrer à la rame.",
+  "trait": "Serviable et aventurier",
+  "likes": "Les voiliers et la brise marine",
+  "fact": "Il sait faire six sortes de nœuds marins rien qu'avec le vent."
+ },
+ "coralina": {
+  "story": "Coralina vit parmi les coraux roses de l'Atoll des Marées et veille sur les petits poissons qui s'y cachent. À marée basse, elle leur chante des chansons pour qu'ils n'aient pas peur.",
+  "trait": "Attentionnée et gracieuse",
+  "likes": "Les coraux et les berceuses",
+  "fact": "Son chant s'entend sous l'eau à des kilomètres."
+ },
+ "leviathan": {
+  "story": "Leviathan nage dans la profonde mer de nuages autour de l'atoll. Il ne remonte que les nuits de tempête, grand comme un navire, pour guider les bateaux perdus jusqu'au port.",
+  "trait": "Puissant et doux",
+  "likes": "Les eaux profondes et les tempêtes",
+  "fact": "Son souffle fait briller les vagues en bleu."
+ },
+ "sparkle": {
+  "story": "Sparkle est une miette de lumière d'étoile tombée sur l'Île des Étoiles qui a décidé de rester. Il saute de champignon en champignon et les allume un par un.",
+  "trait": "Lumineux et sautillant",
+  "likes": "Les champignons lumineux et les étoiles filantes",
+  "fact": "Quand il est excité, il scintille plus vite."
+ },
+ "boltbun": {
+  "story": "Boltbun a de longues oreilles qui crépitent de petits éclairs. C'est le coureur le plus rapide de l'Île des Étoiles et il adore faire la course avec les étoiles filantes.",
+  "trait": "Rapide et espiègle",
+  "likes": "Les courses et le tonnerre",
+  "fact": "Ses oreilles rechargent une lanterne en une seconde."
+ },
+ "orbit": {
+  "story": "Orbit tourne jour et nuit autour des rochers flottants de l'Île des Étoiles, comme une petite lune. Il dit qu'il maintient l'île en place, et personne n'a envie de vérifier.",
+  "trait": "Consciencieux et rêveur",
+  "likes": "Les chemins ronds et les planètes",
+  "fact": "Il n'a jamais volé en ligne droite, pas une seule fois."
+ },
+ "eclipse": {
+  "story": "Eclipse n'apparaît que lorsque le soleil et la lune se rencontrent au-dessus de l'Île des Étoiles. Pendant quelques minutes, le ciel s'assombrit et son croissant brille plus que tout.",
+  "trait": "Mystérieux et rare",
+  "likes": "L'obscurité, le silence et la lune",
+  "fact": "Certains bergers attendent une année entière pour le voir une fois."
+ },
+ "quillby": {
+  "story": "Quillby est l'esprit du Journal du Ciel. Il note dans son livre de nuages chaque vol, chaque récolte et chaque nouvel ami, pour que rien ne soit jamais oublié.",
+  "trait": "Attentif et gentil",
+  "likes": "Écrire, les tampons et les belles histoires",
+  "fact": "Sa plume ne manque jamais d'encre, car il écrit avec la lumière des étoiles."
+ },
+ "compassa": {
+  "story": "Compassa connaît toujours le chemin, même dans le brouillard le plus épais. Elle a guidé les premiers bergers jusqu'aux îles flottantes et attend maintenant les lecteurs les plus fidèles du Journal.",
+  "trait": "Courageuse et digne de confiance",
+  "likes": "Les cartes, les voyages et les levers de soleil",
+  "fact": "Son aiguille n'indique pas le nord, mais l'ami le plus proche."
+ }
 }

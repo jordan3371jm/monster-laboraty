@@ -1,74 +1,542 @@
 {
- "drizzle": { "story": "Drizzle, düşmek istemeyen bir yağmur damlasından doğdu. Bir bulut kıvrımına tutundu ve yalnızca susamış çiçeklerin üzerine yavaşça çiselemeye başladı. O günden beri gökyüzünün bütün bahçeleri ona eski bir dost gibi davranır.", "trait": "Utangaç ama düşünceli", "likes": "Çan çiçekleri ve damlardaki tıpırtı", "fact": "Mutlu olduğunda minik kalpler yağdırır, ama damlalar o kadar küçüktür ki kimse fark etmez." },
- "sunny": { "story": "Sunny, çok neşeli bir şafak vaktinde bir güneş ışınından koptu. Yerinde duramaz: bulutların üzerinde yuvarlanır ve karşılaştığı herkesi ısıtır. Çobanlar, ayçiçeklerinin onu selamlamak için döndüğünü söyler.", "trait": "Neşeli ve konuşkan", "likes": "Ayçiçekleri ve şafakta yarışmak", "fact": "Geceleri top gibi kıvrılır ve bir gece lambası gibi parlar." },
- "flurry": { "story": "Flurry, kardan yapılmış olmasına rağmen en üşüyen Cloudling'dir. Düşürdüğü her kar tanesi farklıdır ve hepsini tek tek sayar. Şimdiye kadar bir milyondan fazla saydı ve hâlâ bitirmedi.", "trait": "Titiz ve hayalperest", "likes": "Kar tanesi saymak ve yün atkılar", "fact": "Ona çok sıkı sarılırsan sürpriz bir kar yağışı başlatır." },
- "breezy": { "story": "Breezy, kuzey rüzgârının bir hapşırığından doğdu. Aynı yerde bir dakikadan fazla duramaz ve tohumları adadan adaya taşır. Gökyüzündeki pek çok bahçe onun gezintileri sayesinde var.", "trait": "Meraklı ve yerinde duramayan", "likes": "Uçurtmalar ve mis kokulu çamlar", "fact": "Ziyaret ettiği her adada farklı bir şarkı ıslıkla çalar." },
- "thunderpuff": { "story": "Thunderpuff korkutucu görünür, ama gök gürültüleri sadece onun gülme şeklidir. Küçükken kendi şimşeklerinden korkardı; şimdi hava karardığında gökyüzü fenerlerini yakmak için onları kullanır.", "trait": "Gürültücü ama şefkatli", "likes": "Fener ağaçları ve fıkralar", "fact": "Her gök gürültüsü tam bir kahkaha kadar sürer." },
- "misty": { "story": "Misty, gökyüzü vadilerinde sessizce süzülür ve korumak istediği şeyleri saklar. Unutulmuş pek çok hazine hâlâ onun örtüsünün altında güvende. Sırları çok sever, ama sadece iyi olanları.", "trait": "Gizemli ve nazik", "likes": "Dev mantarlar ve sabahın sessizliği", "fact": "Saydam olabilir, ama kıkırdaması onu her zaman ele verir." },
- "sizzle": { "story": "Sizzle, sıcak akımların dosdoğru göğe yükseldiği Altın Çöl'den gelir. Hep biraz sıcaklar ve minik patileriyle kendini yelpazeler. Onun için kırk derecelik bir gün mükemmel bir gündür.", "trait": "Enerjik ve sabırsız", "likes": "Çiçek açmış kaktüsler ve ılık kum", "fact": "Ona üflersen taze ekmek kokulu bir buhar çıkarır." },
- "twinkle": { "story": "Twinkle, yıldızlarla saklambaç oynarken bir takımyıldızdan düştü. Bir daha yukarı çıkmadı, ama her gece yıldızlar ona göz kırpar. O da biraz daha parlak ışıldayarak karşılık verir.", "trait": "Hayalperest ve ışıltılı", "likes": "Işıldayan çiçekler ve aysız geceler", "fact": "Uçları, duyduğu dileklere göre renk değiştirir." },
- "prism": { "story": "Prism, bir sağanakla bir güneş ışını yanlışlıkla karşılaştığında doğdu. O günden beri yanında hep bir gökkuşağı taşır ve üzgün olanlara hediye eder. Hayali, bütün gökyüzünü boyamak.", "trait": "Cömert ve canlı", "likes": "Çift gökkuşakları ve yeni renkler", "fact": "Bir fincan çayın içinde bile gökkuşağı yapabilir." },
- "sleet": { "story": "Sleet, yağmur mu yoksa kar mı olduğuna karar veremez, bu yüzden ikisinden de biraz yapar. Diğer Cloudling'ler onunla dalga geçer, ama adaların çocukları çıtır çıtır buz tanelerine bayılır.", "trait": "Kararsız ama sevimli", "likes": "Donmuş su birikintileri ve şerbetler", "fact": "Ruh hâli sıcaklıkla değişir: sıfırın altında çok ciddileşir." },
- "squall": { "story": "Squall, herkese sığınmalarını söylemek için fırtınaların önünde koşar. Yağmur ve rüzgâr bir araya gelince çok hızlanır. Gökyüzünün gayriresmî postacısıdır: haberler, yapraklar ve arada bir uçup giden bir şapka getirir.", "trait": "Hızlı ve sorumluluk sahibi", "likes": "Rüzgâra karşı koşmak ve renkli şemsiyeler", "fact": "Şimdiye kadar üç yüzden fazla şapkayı sahibine geri götürdü." },
- "rumble": { "story": "Rumble sürekli homurdanır, ama bu sevecen bir dedenin homurtusudur. Yağmur ve gök gürültüsü ona yaprakları titreten derin bir ses verir. Gökyüzünün en güzel hikâyelerini anlatır, özellikle de korkutucu olanları.", "trait": "Huysuz ama altın kalpli", "likes": "Karanlıkta hikâyeler ve sıcak çikolata", "fact": "Her fırtınadan önce karnı bir çalar saat gibi guruldar." },
- "dewdrop": { "story": "Dewdrop herkesten önce uyanır ve her yaprağa bir çiy damlası bırakır. Sisin içinde sessizce çalışır ve güneş doğmadan gider. Pek çoğu çiyin kendiliğinden oluştuğunu sanır.", "trait": "Erkenci ve alçakgönüllü", "likes": "Parıldayan örümcek ağları ve tan vakti", "fact": "Bıraktığı her damla, yakından bakarsan minicik bir gökkuşağını yansıtır." },
- "glint": { "story": "Glint, güneşin karı ışıldattığı yerde yaşar. Biraz kendini beğenmiştir ve her buz parçasında kendine hayranlıkla bakar. Yine de yansımaları, zirveler arasında kaybolan yolculara yol gösterir.", "trait": "Kendini beğenmiş ve parlak", "likes": "Ayna gibi su ve açık günler", "fact": "Tek bir yansımayla yaramaz bir kuşun gözünü kamaştırabilir." },
- "zephyr": { "story": "Zephyr, baharın ılık esintisidir. Estiği her yerde çiçekler açar ve kelebekler uyanır. Hiç acelesi yoktur: yavaş yolculuk eder, sık sık durur ve herkesi adıyla selamlar.", "trait": "Sakin ve sevecen", "likes": "Piknikler ve kelebekler", "fact": "Tanıştığı her kelebeğin adını hatırlar." },
- "haze": { "story": "Haze, yaz öğleden sonralarının altın rengi pusudur. Her şeyi yumuşak ve uykulu yapar; ona uzun süre bakan esnemeye başlar. Öğle uykusunu sevenlerin en sevdiği Cloudling'dir.", "trait": "Tembel ve rahatlatıcı", "likes": "Hamaklar ve uzun öğleden sonralar", "fact": "Rekor öğle uykusu tam üç gün sürdü." },
- "blizz": { "story": "Blizz, kocaman kalpli küçük bir kar fırtınasıdır. Döner ve karı havaya kaldırır, sonra hangi şekilleri çizdiğini görmek için birden durur. Buzlu Zirveler'in en güzel kardan adamları onun eseridir.", "trait": "Canlı ve sanatçı ruhlu", "likes": "Kardan adamlar ve piruetler", "fact": "Başı dönmeden arka arkaya otuz piruet atabilir." },
- "frostfog": { "story": "Frostfog, en soğuk gecelerde zirveleri sarar ve camlara buz çiçekleri çizer. Az konuşur, o da fısıltıyla. Süslemeleri ilk güneş ışığına kadar kalır.", "trait": "Sessiz ve zarif", "likes": "Camlardaki desenler ve tavşankanı çay", "fact": "Hiçbir zaman birbirinin aynısı iki buz çiçeği çizmedi." },
- "drift": { "story": "Drift, nereye gittiğini hiç sormadan rüzgârla sürüklenir. Herkesten daha çok ada gördü ve sisin içindeki gizli kestirmeleri bilir. Kaybolursan onu takip etmen yeter.", "trait": "Maceracı ve bilge", "likes": "Haritalar ve amaçsız yolculuklar", "fact": "Sis damlacıklarıyla yazılmış bir seyahat günlüğü tutar." },
- "scorch": { "story": "Scorch, Altın Çöl'ün üzerinde tam öğle vakti doğdu. Güneşteki bir taş kadar sıcaktır ve gölgeye dayanamaz. Kimin güneşte daha uzun kalacağını görmek için başkalarına meydan okumayı sever.", "trait": "İnatçı ve rekabetçi", "likes": "Yarışmalar ve öğle vakti", "fact": "Sadece bakarak yumurta pişirebilir, ama acıdığı için hiç yapmadı." },
- "steamy": { "story": "Steamy, yağmur kızgın kuma düştüğünde kaplıcalardan yükselir. Yumuşak, nemli ve çay kokuludur. Diğer Cloudling'ler patilerini ısıtmak için ona gelir.", "trait": "Sıcakkanlı ve huzurlu", "likes": "Sıcak banyolar ve demlikler", "fact": "Mutlu olduğunda tıpkı bir çaydanlık gibi ıslık çalar." },
- "dune": { "story": "Dune, kumu havaya kaldırır ve altın dalgalar hâlinde dans ettirir. Her gece çölü yeniden çizer, bu yüzden her sabah yeni bir manzara getirir. Kâşifler ondan hem nefret eder hem de onu sever.", "trait": "Yaratıcı ve yaramaz", "likes": "Kum tepesi yontmak ve turuncu gün batımları", "fact": "Kum tepelerinin altına sabırlı olanlar için küçük hazineler saklar." },
- "mirage": { "story": "Mirage, yolculara en çok istedikleri şeyi gösterir: bir göl, bir ağaç, bir ev. Bunu kötülükten yapmaz: sadece bir rüya hediye etmek ister. Ama dikkat, damlaları sahtedir!", "trait": "İllüzyonist ve romantik", "likes": "Hayal kurmak ve masum şakalar", "fact": "Bir keresinde koca bir şato ortaya çıkardı, ama sadece üç saniye sürdü." },
- "thaw": { "story": "Thaw, kıştan sonraki ilk sıcaklıktır. Buzu damla damla eritir ve karın altında uyuyan çiçekleri özgür bırakır. Her bahar herkes onu sabırsızlıkla bekler.", "trait": "Sabırlı ve umutlu", "likes": "Kardelenler ve yeniden akmaya başlayan dereler", "fact": "Tek bir kar dağını eritmesi yaklaşık bir ay sürer." },
- "moonrain": { "story": "Moonrain yalnızca dolunay gecelerinde yağar. Damlaları gümüş rengidir ve çimenleri yıldızlarla kaplıymış gibi parlatır. Onu gören bir dilek tutar.", "trait": "Romantik ve hüzünlü", "likes": "Dolunay ve serenatlar", "fact": "Damlalarını yakalarsan bütün gece parlamaya devam ederler." },
- "comet": { "story": "Comet hep koşar ve arkasında ışıltılı bir iz bırakır. Gökyüzünü bir uçtan öbür uca sayamayacağı kadar çok geçti. Sadece nefeslenmek için durur.", "trait": "Atılgan ve cesur", "likes": "Hız ve upuzun izler", "fact": "İzi gökyüzünde tam yedi saniye kalır." },
- "nebula": { "story": "Nebula, bulutların arasında kaybolmuş küçük bir galaksi parçasıdır. İçinde renkler ve yıldız tozu döner. Ona uzun süre bakarsan bütün evreni görüyormuş gibi olursun.", "trait": "Derin ve düşünceli", "likes": "Zor sorular ve mor renk", "fact": "İçinde üç minik yıldız doğdu ve hâlâ orada yaşıyorlar." },
- "frostar": { "story": "Frostar, kara düşüp donan bir kayan yıldızdır. Artık soğuk, mavi bir ışıkla parlar. O geldiğinden beri Buzlu Zirveler'in geceleri daha güzel.", "trait": "Zarif ve sakin", "likes": "Berrak buz ve dingin geceler", "fact": "Işığı, üzerine konduğu karı asla eritmez." },
- "flare": { "story": "Flare, bir yaz fırtınası sırasında patlayan bir güneş parıltısıdır. Yoğun, hızlı ve görmezden gelinmesi imkânsızdır. O geldiğinde gökyüzü, bir anlığına da olsa gündüz gibi aydınlanır.", "trait": "Patlayıcı ve cömert", "likes": "Havai fişekler ve sürprizler", "fact": "Bütün bir adayı tam bir saniyeliğine aydınlatabilir." },
- "hailstone": { "story": "Hailstone'un sert bir buz kabuğu ve karnında bir gök gürültüsü var. Huysuz görünür, ama adaları yaramaz kuşlardan kusursuz bir nişancılıkla dolu taneleri atarak korur.", "trait": "Dışı sert, içi yumuşak", "likes": "Hedef atışı ve fırtınalı günler", "fact": "Gözleri kapalıyken bile hiçbir hedefi ıskalamadı." },
- "cyclone": { "story": "Cyclone o kadar güçlü döner ki küçük bir adayı havaya kaldırabilir. Neyse ki naziktir ve gücünü fırtınaların dağıttığı Cloudling'leri evlerine götürmek için kullanır.", "trait": "Güçlü ve koruyucu", "likes": "Fırıl fırıl dönmek ve arkadaşlarını kurtarmak", "fact": "Merkezinde her zaman tam bir sükûnet vardır: en küçük Cloudling'ler orada uyur." },
- "sparkorb": { "story": "Sparkorb, kıvılcımlarla dolu bir sis topudur. Sisli gecelerde sihirli bir fener gibi dolaşır ve yolculara yol gösterir. Nereden geldiğini kimse bilmez.", "trait": "Esrarengiz ve yardımsever", "likes": "Sisli geceler ve bilmeceler", "fact": "Kıvılcımları gıdıklar ama yakmaz." },
- "ember": { "story": "Ember, çöle düşen bir yıldırımın yaktığı, hiç sönmeyen bir közdür. Soğuk geceleri ısıtır ve yalnız olanlara arkadaşlık eder. Küçüktür ama enerji doludur.", "trait": "Ateşli ve sadık", "likes": "Kamp ateşleri ve uyku öncesi masalları", "fact": "Kızınca maviye döner, ama bu neredeyse hiç olmaz." },
- "nova": { "story": "Nova, genç bir yıldızın ışık patlamasından doğdu. Diğer bütün Cloudling'lerden daha parlak ışıldar ve bunu çok iyi bilir. Ama ışığını bitkiler daha hızlı büyüsün diye kullandığı için herkes onu affeder.", "trait": "Işıl ışıl ve biraz gururlu", "likes": "İlgi odağı olmak ve ayçiçekleri", "fact": "Gündüz onu görmek zordur, çünkü güneş kadar parlar." },
- "pulsar": { "story": "Pulsar bir kalp gibi atar, kusursuz bir ritimle yanıp söner. Gökyüzü denizcileri onu saat olarak kullanır. Fırtınalarda bile tek bir atışı kaçırmaz.", "trait": "Dakik ve güvenilir", "likes": "Ritimli müzik ve saatler", "fact": "Dakikada tam altmış kez atar, ne bir fazla ne bir eksik." },
- "solstice": { "story": "Solstice yalnızca yılın en uzun günlerinde ve en uzun gecelerinde görünür. Zamanın ve mevsimlerin sırlarını bilir. Gökyüzünün yaşlıları her büyük karardan önce ona danışır.", "trait": "Bilge ve ağırbaşlı", "likes": "Takvimler ve yaz şenlikleri", "fact": "Gökyüzüne bakmadan saatin kaç olduğunu her zaman bilir." },
- "downpour": { "story": "Downpour, sağanakların kralıdır. Geldiğinde öyle çok yağar ki adalar birkaç dakikada göle döner. Ama gökyüzü bitkilerinin bu kadar yeşil olması da onun sayesindedir.", "trait": "Coşkulu ve yüce gönüllü", "likes": "Büyük fırtınalar ve taşkın nehirler", "fact": "Tek bir sağanakta bin sulama kabını doldurabilir." },
- "blaze": { "story": "Blaze minyatür bir güneştir. Geçtiği her yerde kış birden sona erer. Sıcak, gururlu ve cömerttir: kimse üşümesin diye en soğuk adaları ısıtır.", "trait": "Gururlu ve sıcakkanlı", "likes": "Sonsuz yaz ve meydan okumalar", "fact": "Bir ayçiçeğini tek bir dakikada açtırabilir." },
- "glacier": { "story": "Glacier, Buzlu Zirveler kadar yaşlıdır. Çok yavaş hareket eder ve bin yıl önce gökyüzünde olan her şeyi hatırlar. Az konuşur, ama her sözü altın değerindedir.", "trait": "Kadim ve sabırlı", "likes": "Zirvelerin sessizliği ve eski hikâyeler", "fact": "Günde sadece bir adım atar, ama asla durmaz." },
- "gale": { "story": "Gale, var olan en güçlü rüzgârdır. Tek bir nefeste bir sıcak hava balonunu gökyüzünün öbür ucuna iter. Gücünü uçan gemilerin yelkenlerini şişirmek için kullanır.", "trait": "Özgür ve güçlü", "likes": "Şişkin yelkenler ve baş döndürücü yükseklikler", "fact": "Bir keresinde gökyüzünün etrafını tek bir öğleden sonrada dolaştı." },
- "tempest": { "story": "Tempest, bütün büyük fırtınaların kalbidir. Şimşekler ve gök gürültüleri onun etrafında bir orkestranın müzisyenleri gibi dans eder. Uzaktan korkutur, ama yakından gökyüzünün en zarif şefidir.", "trait": "Gösterişli ve tutkulu", "likes": "Gök gürültüsü konserleri ve büyük finaller", "fact": "Her fırtınasının bir şarkı gibi farklı bir ritmi vardır." },
- "veil": { "story": "Veil, en yoğun ve en gizemli sistir. Arkasında kimsenin görmediği bir ada olduğu söylenir. Ne doğrular ne yalanlar: sadece gülümser.", "trait": "Ketum ve büyüleyici", "likes": "Gizemler ve kapalı kapılar", "fact": "Kimse onun gözlerini arka arkaya iki kez görmeyi başaramadı." },
- "inferno": { "story": "Inferno, ağustosta öğle vakti çöl gibi yanar. Bütün Cloudling'lerin en sıcağıdır, ama ateşini kontrol etmeyi öğrendi. Şimdi onu gökyüzünün en güzel keklerini pişirmek için kullanır.", "trait": "Yoğun ama kontrollü", "likes": "Baharatlar ve fırından yeni çıkmış kekler", "fact": "En sevdiği fırın... kendisidir." },
- "galaxy": { "story": "Galaxy, içinde koca bir yıldızlı gökyüzü taşır. Uyuduğunda yıldızlar bir müzik kutusu gibi yavaşça döner. Pek çoğu takımyıldızları onun yarattığına inanır.", "trait": "Uçsuz bucaksız ve dingin", "likes": "Açık geceler ve müzik kutuları", "fact": "İçinde tam 1001 yıldız var." },
- "aurora": { "story": "Aurora, dört efsanevi Cloudling'den biridir. Kuzey gecelerinde yeşil ve pembe ışıktan tüllerle dans eder. Efsaneye göre onu dans ederken gören kişinin yılı şansla dolu geçer.", "trait": "Zarif ve büyülü", "likes": "Dans etmek ve kutup geceleri", "fact": "Dansı bin yılda bir kez bile aynı şekilde tekrarlanmadı." },
- "stardust": { "story": "Stardust, yıldız tozundan ve uzak gök gürültülerinden yapılmıştır. Efsanevidir, çünkü nerede doğduğunu kimse bilmez: bir kıvılcım parıltısıyla belirir ve kaybolur. Arkasında her zaman bir hediye bırakır.", "trait": "Yakalanması zor ve cömert", "likes": "Sürprizler ve saklı hediyeler", "fact": "Tozunun her zerresi minicik bir yıldızdır." },
- "halo": { "story": "Halo, yağmurdan sonra güneşin etrafındaki ışık halkasıdır. Efsanevi ve çok naziktir: konduğu yerde bitkiler güçlenir ve Cloudling'ler barışır. Her zaman uyum getirir.", "trait": "Barışçıl ve ışıltılı", "likes": "Huzur ve yağmur sonrası ışık", "fact": "Halo yanlarından geçerse tartışan iki Cloudling hemen susar." },
- "celestia": { "story": "Celestia, efsanevi Cloudling'lerin kraliçesidir. Güneşin sıcaklığını ve yıldızların ışığını bir araya getirir. Gökyüzündeki ilk yıldızı tek bir iç çekişle yaktığı söylenir.", "trait": "Görkemli ve koruyucu", "likes": "Yeni doğmuş yıldızlar ve cesur çobanlar", "fact": "Hiç tanışmadıkları dahil bütün Cloudling'leri korur." },
- "petalpuff": { "story": "Petalpuff, Çiçek Esintisi ile gelir ve başında hiç solmayan bir çiçek taşır. Geçtiği her yere pembe yapraklar saçar. O geçtikten sonra Pofuduk Çayırlar günlerce mis gibi kokar.", "trait": "Tatlı ve mis kokulu", "likes": "Çiçek açmış kiraz ağaçları ve bahar piknikleri", "fact": "Çiçeği her mevsim renk değiştirir." },
- "bloomwhirl": { "story": "Bloomwhirl döner ve çiçekleri sarmal hâlinde açtırır. Doğuştan bir dansçıdır ve dönmeyi hiç bırakmaz. Kelebekler onu bir geçit töreni gibi takip eder.", "trait": "Neşeli ve yorulmak bilmez", "likes": "Dans etmek ve çiçek taçları", "fact": "Bir keresinde tek bir piruetle bütün bir çayırı çiçeklendirdi." },
- "sakuraine": { "story": "Sakuraine, gökyüzünün en nadir yaprak yağmurudur. Yılda sadece bir hafta görünür, sonra kaybolur. Onu görenler baharın en güzel anı olduğunu söyler.", "trait": "Zarif ve gelip geçici", "likes": "Kısa süren anlar ve şiir", "fact": "Her yaprağında nazik bir söz yazılıdır, ama onu sadece rüzgâr okuyabilir." },
- "glowdrop": { "story": "Glowdrop, bir fenerin ışığını içmiş bir yağmur damlasıdır. Artık bütün gece parlar. Fener Gecesi'nde en küçük Cloudling'lere evlerinin yolunu gösterir.", "trait": "Düşünceli ve ışıltılı", "likes": "Kâğıt fenerler ve şenlik geceleri", "fact": "Ağladığında ışık yağar." },
- "lanternfly": { "story": "Lanternfly, sıcacık bir fenerle dev bir ateş böceği gibi uçuşur. Diğer fenerleri tek bir dokunuşla yakar. O olmasa Fener Gecesi karanlıkta kalırdı.", "trait": "Şenlikli ve zeki", "likes": "Şenlikler ve ışık yakmak", "fact": "Tek bir gecede on binden fazla fener yaktı." },
- "moonlit": { "story": "Moonlit, sise sarılmış ay ışığıdır. Yalnızca ışıkların en güzel olduğu Fener Gecesi'nde görünür. Sessiz ve büyülüdür, uyanıkken görülen bir rüya gibi.", "trait": "Hayalperest ve sakin", "likes": "Ay ve ninniler", "fact": "Onun yanında uyuyanlar her zaman güzel rüyalar görür." },
- "mittenpuff": { "story": "Mittenpuff yazın bile üşür, bu yüzden hep kulaklık takar. Ayaz Panayırı ile gelir ve herkese yün eldiven dağıtır. Zirvelerin en tatlı, en yumuşak Cloudling'idir.", "trait": "Yumuşacık ve üşüngeç", "likes": "Yün ve sıcak çikolata", "fact": "47 çift kulaklıktan oluşan bir koleksiyonu var." },
- "sleetling": { "story": "Sleetling, buz üzerinde bir paten şampiyonu gibi kayar. Ayaz Panayırı'nda bütün paten yarışlarını kazanır. Sırrı mı? Patilerinin altında biraz rüzgâr.", "trait": "Sporcu ve eğlenceli", "likes": "Paten kaymak ve buz yarışları", "fact": "Yere dokunmadan üçlü atlayış yapabilir." },
- "icecrown": { "story": "Icecrown buzdan bir taç takar ve kalbinde bir gök gürültüsü taşır. Ayaz Panayırı'nın kralıdır ve onu bütün zirveleri parlatan bir şimşekle açar. İyilikle hüküm sürer.", "trait": "Görkemli ve adil", "likes": "Törenler ve buz şatoları", "fact": "Tacı çöl güneşinde bile asla erimez." },
- "pumpkinpuff": { "story": "Pumpkinpuff başında bir bal kabağı taşır ve turta kokar. Hasat Ayı ile gelir ve gökyüzü tarlalarının meyvelerini toplamaya yardım eder. Her zaman açtır.", "trait": "Obur ve çalışkan", "likes": "Bal kabağı turtası ve hasat", "fact": "Bal kabağı her yemek yediğinde biraz büyür." },
- "haywhirl": { "story": "Haywhirl samanı havaya kaldırır ve altın sarmallar hâlinde dans ettirir. Altın Çöl'ün tarlalarında saniyeler içinde kusursuz saman yığınları yapar. Şarkı söyleyerek çalışır.", "trait": "Yorulmak bilmez ve neşeli", "likes": "Saman ve tarla şarkıları", "fact": "Bir keresinde deniz feneri kadar yüksek bir saman yığını yaptı." },
- "goldenhay": { "story": "Goldenhay, hasadın bereketidir. Geçtiği her yerde tarlalar altın rengine döner ve bitkiler iki kat meyve verir. Yalnızca Hasat Ayı dolunay olduğunda görünür.", "trait": "Cömert ve güneş gibi", "likes": "Altın tarlalar ve hasat şenlikleri", "fact": "Tek bir gülümsemesi bir elmayı olgunlaştırır." },
- "shellsplash": { "story": "Shellsplash, Fırtına Lagünü'nün dalgaları arasında yaşar ve başında bir deniz kabuğu taşır. Kabuğunun içinde denizi dinler ve duyduğu hikâyeleri herkese anlatır.", "trait": "Oyuncu ve meraklı", "likes": "Deniz kabukları ve su sıçratmak", "fact": "Kabuğunun içinde kimsenin görmediği bir deniz duyulur." },
- "tidewisp": { "story": "Tidewisp, şafakta denizden yükselen sistir. Gelgitleri takip eder ve suyun ne zaman yükseleceğini her zaman bilir. Gökyüzü balıkçıları yola çıkmadan önce onu dinler.", "trait": "Bilge ve sakin", "likes": "Gelgitler ve denizin tuzu", "fact": "Gelgit tahminlerinde hiç yanılmadı." },
- "pearlstorm": { "story": "Pearlstorm, inci yağdıran bir deniz fırtınasıdır. Gelgit Şenliği'nde lagünü parlak hazinelerle doldurur. İncileri kadar nadir ve değerlidir.", "trait": "Değerli ve coşkulu", "likes": "İnciler ve yüksek dalgalar", "fact": "Her incisinin içinde minicik bir şimşek saklıdır." },
- "ribbonpuff": { "story": "Ribbonpuff renkli bir fiyonk takar ve uçurtmaların yanında uçar. Uçurtma Haftası'nda kimse uçurtmasını kaybetmesin diye herkesin ipini bağlar. Gökyüzünün en düzenlisidir.", "trait": "Düzenli ve nazik", "likes": "Fiyonklar ve renkli uçurtmalar", "fact": "52 farklı düğüm atmayı bilir." },
- "kitetail": { "story": "Kitetail'in güneşte parlayan uzun bir uçurtma kuyruğu var. Gökkuşağı Takımadaları'nın üzerinde akrobasi yapar ve herkes onu izlemek için durur. Alkışlara bayılır.", "trait": "Akrobat ve kendini beğenmiş", "likes": "Akrobasi ve alkışlar", "fact": "Kuyruğu vücudundan on kat uzundur." },
- "prismkite": { "story": "Prismkite, yıldız ışığından yapılmış bir uçurtmadır. Uçurtma Haftası'nda gece gökyüzüne ışıltılı şekiller çizer. Canlı uçurtmaların en nadiridir.", "trait": "Sanatçı ve özgür", "likes": "Gökyüzüne çizmek ve yıldızlı geceler", "fact": "Artık onun adını taşıyan yeni bir takımyıldız çizdi." },
- "cinderpuff": { "story": "Cinderpuff kırmızı bir atkı takar ve arkasında sıcak közlerden bir iz bırakır. Köz Günleri ile gelir ve çöl gecelerini ısıtır. Küçüktür ama çok cesurdur.", "trait": "Cesur ve sıcakkanlı", "likes": "Atkılar ve çölde kamp ateşleri", "fact": "Atkısı dumandan dokunmuştur." },
- "sparkscarf": { "story": "Sparkscarf her hareketinde kıvılcım saçar. Atkısı havai fişek gibi çıtırdar. Köz Günleri'nde çölün en büyük ateşlerini yakar.", "trait": "Elektrikli ve cüretkâr", "likes": "Kıvılcımlar ve şenlik geceleri", "fact": "Bir keresinde tek bir hapşırıkla üç ateş yaktı." },
- "phoenixcloud": { "story": "Phoenixcloud her yıl küllerinden, öncekinden daha parlak olarak yeniden doğar. Köz Günleri'nin simgesidir ve arayanlara umut getirir. Kanatları yakmayan alevlerdir.", "trait": "Gururlu ve ölümsüz", "likes": "Yeni başlangıçlar ve ateş renkli gün batımları", "fact": "Her yeniden doğuşunda bir ateş tüyü daha kazanır." },
- "leafpuff": { "story": "Leafpuff başında bir yaprak taşır ve Yosun Sisleri'nde saklanır. Öyle iyi kamufle olur ki bazen kendi kendine kaybolur. Yağmurdan sonraki orman gibi kokar.", "trait": "Utangaç ve dalgın", "likes": "Yosun ve saklambaç", "fact": "Gökyüzü saklambaç şampiyonasını kazandı, ama ödülünü vermek için kimse onu bulamadı." },
- "mossdrift": { "story": "Mossdrift, konduğu her yerde yosun yetiştirir. Onun sayesinde kayalar yastık gibi yumuşar. Yosun Sisleri'nde yorgun Cloudling'ler için yumuşacık yataklar hazırlar.", "trait": "Yumuşak ve düşünceli", "likes": "Yosun yastıklar ve ılık güneş", "fact": "Sırtında küçük bir bahçe büyür." },
- "elderleaf": { "story": "Elderleaf, Yosun Sisleri'nin bilgesidir. Çok eski bir yaprak taşır ve gökyüzündeki her bitkinin adını bilir. Yaprakların fısıltısı gibi alçak sesle konuşur.", "trait": "Bilge ve kadim", "likes": "Nadir bitkiler ve orman hikâyeleri", "fact": "Yaprağı bin yaşından büyük ve hâlâ yeşil." }
+ "drizzle": {
+  "story": "Drizzle, düşmek istemeyen bir yağmur damlasından doğdu. Bir bulut kıvrımına tutundu ve yalnızca susamış çiçeklerin üzerine yavaşça çiselemeye başladı. O günden beri gökyüzünün bütün bahçeleri ona eski bir dost gibi davranır.",
+  "trait": "Utangaç ama düşünceli",
+  "likes": "Çan çiçekleri ve damlardaki tıpırtı",
+  "fact": "Mutlu olduğunda minik kalpler yağdırır, ama damlalar o kadar küçüktür ki kimse fark etmez."
+ },
+ "sunny": {
+  "story": "Sunny, çok neşeli bir şafak vaktinde bir güneş ışınından koptu. Yerinde duramaz: bulutların üzerinde yuvarlanır ve karşılaştığı herkesi ısıtır. Çobanlar, ayçiçeklerinin onu selamlamak için döndüğünü söyler.",
+  "trait": "Neşeli ve konuşkan",
+  "likes": "Ayçiçekleri ve şafakta yarışmak",
+  "fact": "Geceleri top gibi kıvrılır ve bir gece lambası gibi parlar."
+ },
+ "flurry": {
+  "story": "Flurry, kardan yapılmış olmasına rağmen en üşüyen Cloudling'dir. Düşürdüğü her kar tanesi farklıdır ve hepsini tek tek sayar. Şimdiye kadar bir milyondan fazla saydı ve hâlâ bitirmedi.",
+  "trait": "Titiz ve hayalperest",
+  "likes": "Kar tanesi saymak ve yün atkılar",
+  "fact": "Ona çok sıkı sarılırsan sürpriz bir kar yağışı başlatır."
+ },
+ "breezy": {
+  "story": "Breezy, kuzey rüzgârının bir hapşırığından doğdu. Aynı yerde bir dakikadan fazla duramaz ve tohumları adadan adaya taşır. Gökyüzündeki pek çok bahçe onun gezintileri sayesinde var.",
+  "trait": "Meraklı ve yerinde duramayan",
+  "likes": "Uçurtmalar ve mis kokulu çamlar",
+  "fact": "Ziyaret ettiği her adada farklı bir şarkı ıslıkla çalar."
+ },
+ "thunderpuff": {
+  "story": "Thunderpuff korkutucu görünür, ama gök gürültüleri sadece onun gülme şeklidir. Küçükken kendi şimşeklerinden korkardı; şimdi hava karardığında gökyüzü fenerlerini yakmak için onları kullanır.",
+  "trait": "Gürültücü ama şefkatli",
+  "likes": "Fener ağaçları ve fıkralar",
+  "fact": "Her gök gürültüsü tam bir kahkaha kadar sürer."
+ },
+ "misty": {
+  "story": "Misty, gökyüzü vadilerinde sessizce süzülür ve korumak istediği şeyleri saklar. Unutulmuş pek çok hazine hâlâ onun örtüsünün altında güvende. Sırları çok sever, ama sadece iyi olanları.",
+  "trait": "Gizemli ve nazik",
+  "likes": "Dev mantarlar ve sabahın sessizliği",
+  "fact": "Saydam olabilir, ama kıkırdaması onu her zaman ele verir."
+ },
+ "sizzle": {
+  "story": "Sizzle, sıcak akımların dosdoğru göğe yükseldiği Altın Çöl'den gelir. Hep biraz sıcaklar ve minik patileriyle kendini yelpazeler. Onun için kırk derecelik bir gün mükemmel bir gündür.",
+  "trait": "Enerjik ve sabırsız",
+  "likes": "Çiçek açmış kaktüsler ve ılık kum",
+  "fact": "Ona üflersen taze ekmek kokulu bir buhar çıkarır."
+ },
+ "twinkle": {
+  "story": "Twinkle, yıldızlarla saklambaç oynarken bir takımyıldızdan düştü. Bir daha yukarı çıkmadı, ama her gece yıldızlar ona göz kırpar. O da biraz daha parlak ışıldayarak karşılık verir.",
+  "trait": "Hayalperest ve ışıltılı",
+  "likes": "Işıldayan çiçekler ve aysız geceler",
+  "fact": "Uçları, duyduğu dileklere göre renk değiştirir."
+ },
+ "prism": {
+  "story": "Prism, bir sağanakla bir güneş ışını yanlışlıkla karşılaştığında doğdu. O günden beri yanında hep bir gökkuşağı taşır ve üzgün olanlara hediye eder. Hayali, bütün gökyüzünü boyamak.",
+  "trait": "Cömert ve canlı",
+  "likes": "Çift gökkuşakları ve yeni renkler",
+  "fact": "Bir fincan çayın içinde bile gökkuşağı yapabilir."
+ },
+ "sleet": {
+  "story": "Sleet, yağmur mu yoksa kar mı olduğuna karar veremez, bu yüzden ikisinden de biraz yapar. Diğer Cloudling'ler onunla dalga geçer, ama adaların çocukları çıtır çıtır buz tanelerine bayılır.",
+  "trait": "Kararsız ama sevimli",
+  "likes": "Donmuş su birikintileri ve şerbetler",
+  "fact": "Ruh hâli sıcaklıkla değişir: sıfırın altında çok ciddileşir."
+ },
+ "squall": {
+  "story": "Squall, herkese sığınmalarını söylemek için fırtınaların önünde koşar. Yağmur ve rüzgâr bir araya gelince çok hızlanır. Gökyüzünün gayriresmî postacısıdır: haberler, yapraklar ve arada bir uçup giden bir şapka getirir.",
+  "trait": "Hızlı ve sorumluluk sahibi",
+  "likes": "Rüzgâra karşı koşmak ve renkli şemsiyeler",
+  "fact": "Şimdiye kadar üç yüzden fazla şapkayı sahibine geri götürdü."
+ },
+ "rumble": {
+  "story": "Rumble sürekli homurdanır, ama bu sevecen bir dedenin homurtusudur. Yağmur ve gök gürültüsü ona yaprakları titreten derin bir ses verir. Gökyüzünün en güzel hikâyelerini anlatır, özellikle de korkutucu olanları.",
+  "trait": "Huysuz ama altın kalpli",
+  "likes": "Karanlıkta hikâyeler ve sıcak çikolata",
+  "fact": "Her fırtınadan önce karnı bir çalar saat gibi guruldar."
+ },
+ "dewdrop": {
+  "story": "Dewdrop herkesten önce uyanır ve her yaprağa bir çiy damlası bırakır. Sisin içinde sessizce çalışır ve güneş doğmadan gider. Pek çoğu çiyin kendiliğinden oluştuğunu sanır.",
+  "trait": "Erkenci ve alçakgönüllü",
+  "likes": "Parıldayan örümcek ağları ve tan vakti",
+  "fact": "Bıraktığı her damla, yakından bakarsan minicik bir gökkuşağını yansıtır."
+ },
+ "glint": {
+  "story": "Glint, güneşin karı ışıldattığı yerde yaşar. Biraz kendini beğenmiştir ve her buz parçasında kendine hayranlıkla bakar. Yine de yansımaları, zirveler arasında kaybolan yolculara yol gösterir.",
+  "trait": "Kendini beğenmiş ve parlak",
+  "likes": "Ayna gibi su ve açık günler",
+  "fact": "Tek bir yansımayla yaramaz bir kuşun gözünü kamaştırabilir."
+ },
+ "zephyr": {
+  "story": "Zephyr, baharın ılık esintisidir. Estiği her yerde çiçekler açar ve kelebekler uyanır. Hiç acelesi yoktur: yavaş yolculuk eder, sık sık durur ve herkesi adıyla selamlar.",
+  "trait": "Sakin ve sevecen",
+  "likes": "Piknikler ve kelebekler",
+  "fact": "Tanıştığı her kelebeğin adını hatırlar."
+ },
+ "haze": {
+  "story": "Haze, yaz öğleden sonralarının altın rengi pusudur. Her şeyi yumuşak ve uykulu yapar; ona uzun süre bakan esnemeye başlar. Öğle uykusunu sevenlerin en sevdiği Cloudling'dir.",
+  "trait": "Tembel ve rahatlatıcı",
+  "likes": "Hamaklar ve uzun öğleden sonralar",
+  "fact": "Rekor öğle uykusu tam üç gün sürdü."
+ },
+ "blizz": {
+  "story": "Blizz, kocaman kalpli küçük bir kar fırtınasıdır. Döner ve karı havaya kaldırır, sonra hangi şekilleri çizdiğini görmek için birden durur. Buzlu Zirveler'in en güzel kardan adamları onun eseridir.",
+  "trait": "Canlı ve sanatçı ruhlu",
+  "likes": "Kardan adamlar ve piruetler",
+  "fact": "Başı dönmeden arka arkaya otuz piruet atabilir."
+ },
+ "frostfog": {
+  "story": "Frostfog, en soğuk gecelerde zirveleri sarar ve camlara buz çiçekleri çizer. Az konuşur, o da fısıltıyla. Süslemeleri ilk güneş ışığına kadar kalır.",
+  "trait": "Sessiz ve zarif",
+  "likes": "Camlardaki desenler ve tavşankanı çay",
+  "fact": "Hiçbir zaman birbirinin aynısı iki buz çiçeği çizmedi."
+ },
+ "drift": {
+  "story": "Drift, nereye gittiğini hiç sormadan rüzgârla sürüklenir. Herkesten daha çok ada gördü ve sisin içindeki gizli kestirmeleri bilir. Kaybolursan onu takip etmen yeter.",
+  "trait": "Maceracı ve bilge",
+  "likes": "Haritalar ve amaçsız yolculuklar",
+  "fact": "Sis damlacıklarıyla yazılmış bir seyahat günlüğü tutar."
+ },
+ "scorch": {
+  "story": "Scorch, Altın Çöl'ün üzerinde tam öğle vakti doğdu. Güneşteki bir taş kadar sıcaktır ve gölgeye dayanamaz. Kimin güneşte daha uzun kalacağını görmek için başkalarına meydan okumayı sever.",
+  "trait": "İnatçı ve rekabetçi",
+  "likes": "Yarışmalar ve öğle vakti",
+  "fact": "Sadece bakarak yumurta pişirebilir, ama acıdığı için hiç yapmadı."
+ },
+ "steamy": {
+  "story": "Steamy, yağmur kızgın kuma düştüğünde kaplıcalardan yükselir. Yumuşak, nemli ve çay kokuludur. Diğer Cloudling'ler patilerini ısıtmak için ona gelir.",
+  "trait": "Sıcakkanlı ve huzurlu",
+  "likes": "Sıcak banyolar ve demlikler",
+  "fact": "Mutlu olduğunda tıpkı bir çaydanlık gibi ıslık çalar."
+ },
+ "dune": {
+  "story": "Dune, kumu havaya kaldırır ve altın dalgalar hâlinde dans ettirir. Her gece çölü yeniden çizer, bu yüzden her sabah yeni bir manzara getirir. Kâşifler ondan hem nefret eder hem de onu sever.",
+  "trait": "Yaratıcı ve yaramaz",
+  "likes": "Kum tepesi yontmak ve turuncu gün batımları",
+  "fact": "Kum tepelerinin altına sabırlı olanlar için küçük hazineler saklar."
+ },
+ "mirage": {
+  "story": "Mirage, yolculara en çok istedikleri şeyi gösterir: bir göl, bir ağaç, bir ev. Bunu kötülükten yapmaz: sadece bir rüya hediye etmek ister. Ama dikkat, damlaları sahtedir!",
+  "trait": "İllüzyonist ve romantik",
+  "likes": "Hayal kurmak ve masum şakalar",
+  "fact": "Bir keresinde koca bir şato ortaya çıkardı, ama sadece üç saniye sürdü."
+ },
+ "thaw": {
+  "story": "Thaw, kıştan sonraki ilk sıcaklıktır. Buzu damla damla eritir ve karın altında uyuyan çiçekleri özgür bırakır. Her bahar herkes onu sabırsızlıkla bekler.",
+  "trait": "Sabırlı ve umutlu",
+  "likes": "Kardelenler ve yeniden akmaya başlayan dereler",
+  "fact": "Tek bir kar dağını eritmesi yaklaşık bir ay sürer."
+ },
+ "moonrain": {
+  "story": "Moonrain yalnızca dolunay gecelerinde yağar. Damlaları gümüş rengidir ve çimenleri yıldızlarla kaplıymış gibi parlatır. Onu gören bir dilek tutar.",
+  "trait": "Romantik ve hüzünlü",
+  "likes": "Dolunay ve serenatlar",
+  "fact": "Damlalarını yakalarsan bütün gece parlamaya devam ederler."
+ },
+ "comet": {
+  "story": "Comet hep koşar ve arkasında ışıltılı bir iz bırakır. Gökyüzünü bir uçtan öbür uca sayamayacağı kadar çok geçti. Sadece nefeslenmek için durur.",
+  "trait": "Atılgan ve cesur",
+  "likes": "Hız ve upuzun izler",
+  "fact": "İzi gökyüzünde tam yedi saniye kalır."
+ },
+ "nebula": {
+  "story": "Nebula, bulutların arasında kaybolmuş küçük bir galaksi parçasıdır. İçinde renkler ve yıldız tozu döner. Ona uzun süre bakarsan bütün evreni görüyormuş gibi olursun.",
+  "trait": "Derin ve düşünceli",
+  "likes": "Zor sorular ve mor renk",
+  "fact": "İçinde üç minik yıldız doğdu ve hâlâ orada yaşıyorlar."
+ },
+ "frostar": {
+  "story": "Frostar, kara düşüp donan bir kayan yıldızdır. Artık soğuk, mavi bir ışıkla parlar. O geldiğinden beri Buzlu Zirveler'in geceleri daha güzel.",
+  "trait": "Zarif ve sakin",
+  "likes": "Berrak buz ve dingin geceler",
+  "fact": "Işığı, üzerine konduğu karı asla eritmez."
+ },
+ "flare": {
+  "story": "Flare, bir yaz fırtınası sırasında patlayan bir güneş parıltısıdır. Yoğun, hızlı ve görmezden gelinmesi imkânsızdır. O geldiğinde gökyüzü, bir anlığına da olsa gündüz gibi aydınlanır.",
+  "trait": "Patlayıcı ve cömert",
+  "likes": "Havai fişekler ve sürprizler",
+  "fact": "Bütün bir adayı tam bir saniyeliğine aydınlatabilir."
+ },
+ "hailstone": {
+  "story": "Hailstone'un sert bir buz kabuğu ve karnında bir gök gürültüsü var. Huysuz görünür, ama adaları yaramaz kuşlardan kusursuz bir nişancılıkla dolu taneleri atarak korur.",
+  "trait": "Dışı sert, içi yumuşak",
+  "likes": "Hedef atışı ve fırtınalı günler",
+  "fact": "Gözleri kapalıyken bile hiçbir hedefi ıskalamadı."
+ },
+ "cyclone": {
+  "story": "Cyclone o kadar güçlü döner ki küçük bir adayı havaya kaldırabilir. Neyse ki naziktir ve gücünü fırtınaların dağıttığı Cloudling'leri evlerine götürmek için kullanır.",
+  "trait": "Güçlü ve koruyucu",
+  "likes": "Fırıl fırıl dönmek ve arkadaşlarını kurtarmak",
+  "fact": "Merkezinde her zaman tam bir sükûnet vardır: en küçük Cloudling'ler orada uyur."
+ },
+ "sparkorb": {
+  "story": "Sparkorb, kıvılcımlarla dolu bir sis topudur. Sisli gecelerde sihirli bir fener gibi dolaşır ve yolculara yol gösterir. Nereden geldiğini kimse bilmez.",
+  "trait": "Esrarengiz ve yardımsever",
+  "likes": "Sisli geceler ve bilmeceler",
+  "fact": "Kıvılcımları gıdıklar ama yakmaz."
+ },
+ "ember": {
+  "story": "Ember, çöle düşen bir yıldırımın yaktığı, hiç sönmeyen bir közdür. Soğuk geceleri ısıtır ve yalnız olanlara arkadaşlık eder. Küçüktür ama enerji doludur.",
+  "trait": "Ateşli ve sadık",
+  "likes": "Kamp ateşleri ve uyku öncesi masalları",
+  "fact": "Kızınca maviye döner, ama bu neredeyse hiç olmaz."
+ },
+ "nova": {
+  "story": "Nova, genç bir yıldızın ışık patlamasından doğdu. Diğer bütün Cloudling'lerden daha parlak ışıldar ve bunu çok iyi bilir. Ama ışığını bitkiler daha hızlı büyüsün diye kullandığı için herkes onu affeder.",
+  "trait": "Işıl ışıl ve biraz gururlu",
+  "likes": "İlgi odağı olmak ve ayçiçekleri",
+  "fact": "Gündüz onu görmek zordur, çünkü güneş kadar parlar."
+ },
+ "pulsar": {
+  "story": "Pulsar bir kalp gibi atar, kusursuz bir ritimle yanıp söner. Gökyüzü denizcileri onu saat olarak kullanır. Fırtınalarda bile tek bir atışı kaçırmaz.",
+  "trait": "Dakik ve güvenilir",
+  "likes": "Ritimli müzik ve saatler",
+  "fact": "Dakikada tam altmış kez atar, ne bir fazla ne bir eksik."
+ },
+ "solstice": {
+  "story": "Solstice yalnızca yılın en uzun günlerinde ve en uzun gecelerinde görünür. Zamanın ve mevsimlerin sırlarını bilir. Gökyüzünün yaşlıları her büyük karardan önce ona danışır.",
+  "trait": "Bilge ve ağırbaşlı",
+  "likes": "Takvimler ve yaz şenlikleri",
+  "fact": "Gökyüzüne bakmadan saatin kaç olduğunu her zaman bilir."
+ },
+ "downpour": {
+  "story": "Downpour, sağanakların kralıdır. Geldiğinde öyle çok yağar ki adalar birkaç dakikada göle döner. Ama gökyüzü bitkilerinin bu kadar yeşil olması da onun sayesindedir.",
+  "trait": "Coşkulu ve yüce gönüllü",
+  "likes": "Büyük fırtınalar ve taşkın nehirler",
+  "fact": "Tek bir sağanakta bin sulama kabını doldurabilir."
+ },
+ "blaze": {
+  "story": "Blaze minyatür bir güneştir. Geçtiği her yerde kış birden sona erer. Sıcak, gururlu ve cömerttir: kimse üşümesin diye en soğuk adaları ısıtır.",
+  "trait": "Gururlu ve sıcakkanlı",
+  "likes": "Sonsuz yaz ve meydan okumalar",
+  "fact": "Bir ayçiçeğini tek bir dakikada açtırabilir."
+ },
+ "glacier": {
+  "story": "Glacier, Buzlu Zirveler kadar yaşlıdır. Çok yavaş hareket eder ve bin yıl önce gökyüzünde olan her şeyi hatırlar. Az konuşur, ama her sözü altın değerindedir.",
+  "trait": "Kadim ve sabırlı",
+  "likes": "Zirvelerin sessizliği ve eski hikâyeler",
+  "fact": "Günde sadece bir adım atar, ama asla durmaz."
+ },
+ "gale": {
+  "story": "Gale, var olan en güçlü rüzgârdır. Tek bir nefeste bir sıcak hava balonunu gökyüzünün öbür ucuna iter. Gücünü uçan gemilerin yelkenlerini şişirmek için kullanır.",
+  "trait": "Özgür ve güçlü",
+  "likes": "Şişkin yelkenler ve baş döndürücü yükseklikler",
+  "fact": "Bir keresinde gökyüzünün etrafını tek bir öğleden sonrada dolaştı."
+ },
+ "tempest": {
+  "story": "Tempest, bütün büyük fırtınaların kalbidir. Şimşekler ve gök gürültüleri onun etrafında bir orkestranın müzisyenleri gibi dans eder. Uzaktan korkutur, ama yakından gökyüzünün en zarif şefidir.",
+  "trait": "Gösterişli ve tutkulu",
+  "likes": "Gök gürültüsü konserleri ve büyük finaller",
+  "fact": "Her fırtınasının bir şarkı gibi farklı bir ritmi vardır."
+ },
+ "veil": {
+  "story": "Veil, en yoğun ve en gizemli sistir. Arkasında kimsenin görmediği bir ada olduğu söylenir. Ne doğrular ne yalanlar: sadece gülümser.",
+  "trait": "Ketum ve büyüleyici",
+  "likes": "Gizemler ve kapalı kapılar",
+  "fact": "Kimse onun gözlerini arka arkaya iki kez görmeyi başaramadı."
+ },
+ "inferno": {
+  "story": "Inferno, ağustosta öğle vakti çöl gibi yanar. Bütün Cloudling'lerin en sıcağıdır, ama ateşini kontrol etmeyi öğrendi. Şimdi onu gökyüzünün en güzel keklerini pişirmek için kullanır.",
+  "trait": "Yoğun ama kontrollü",
+  "likes": "Baharatlar ve fırından yeni çıkmış kekler",
+  "fact": "En sevdiği fırın... kendisidir."
+ },
+ "galaxy": {
+  "story": "Galaxy, içinde koca bir yıldızlı gökyüzü taşır. Uyuduğunda yıldızlar bir müzik kutusu gibi yavaşça döner. Pek çoğu takımyıldızları onun yarattığına inanır.",
+  "trait": "Uçsuz bucaksız ve dingin",
+  "likes": "Açık geceler ve müzik kutuları",
+  "fact": "İçinde tam 1001 yıldız var."
+ },
+ "aurora": {
+  "story": "Aurora, dört efsanevi Cloudling'den biridir. Kuzey gecelerinde yeşil ve pembe ışıktan tüllerle dans eder. Efsaneye göre onu dans ederken gören kişinin yılı şansla dolu geçer.",
+  "trait": "Zarif ve büyülü",
+  "likes": "Dans etmek ve kutup geceleri",
+  "fact": "Dansı bin yılda bir kez bile aynı şekilde tekrarlanmadı."
+ },
+ "stardust": {
+  "story": "Stardust, yıldız tozundan ve uzak gök gürültülerinden yapılmıştır. Efsanevidir, çünkü nerede doğduğunu kimse bilmez: bir kıvılcım parıltısıyla belirir ve kaybolur. Arkasında her zaman bir hediye bırakır.",
+  "trait": "Yakalanması zor ve cömert",
+  "likes": "Sürprizler ve saklı hediyeler",
+  "fact": "Tozunun her zerresi minicik bir yıldızdır."
+ },
+ "halo": {
+  "story": "Halo, yağmurdan sonra güneşin etrafındaki ışık halkasıdır. Efsanevi ve çok naziktir: konduğu yerde bitkiler güçlenir ve Cloudling'ler barışır. Her zaman uyum getirir.",
+  "trait": "Barışçıl ve ışıltılı",
+  "likes": "Huzur ve yağmur sonrası ışık",
+  "fact": "Halo yanlarından geçerse tartışan iki Cloudling hemen susar."
+ },
+ "celestia": {
+  "story": "Celestia, efsanevi Cloudling'lerin kraliçesidir. Güneşin sıcaklığını ve yıldızların ışığını bir araya getirir. Gökyüzündeki ilk yıldızı tek bir iç çekişle yaktığı söylenir.",
+  "trait": "Görkemli ve koruyucu",
+  "likes": "Yeni doğmuş yıldızlar ve cesur çobanlar",
+  "fact": "Hiç tanışmadıkları dahil bütün Cloudling'leri korur."
+ },
+ "petalpuff": {
+  "story": "Petalpuff, Çiçek Esintisi ile gelir ve başında hiç solmayan bir çiçek taşır. Geçtiği her yere pembe yapraklar saçar. O geçtikten sonra Pofuduk Çayırlar günlerce mis gibi kokar.",
+  "trait": "Tatlı ve mis kokulu",
+  "likes": "Çiçek açmış kiraz ağaçları ve bahar piknikleri",
+  "fact": "Çiçeği her mevsim renk değiştirir."
+ },
+ "bloomwhirl": {
+  "story": "Bloomwhirl döner ve çiçekleri sarmal hâlinde açtırır. Doğuştan bir dansçıdır ve dönmeyi hiç bırakmaz. Kelebekler onu bir geçit töreni gibi takip eder.",
+  "trait": "Neşeli ve yorulmak bilmez",
+  "likes": "Dans etmek ve çiçek taçları",
+  "fact": "Bir keresinde tek bir piruetle bütün bir çayırı çiçeklendirdi."
+ },
+ "sakuraine": {
+  "story": "Sakuraine, gökyüzünün en nadir yaprak yağmurudur. Yılda sadece bir hafta görünür, sonra kaybolur. Onu görenler baharın en güzel anı olduğunu söyler.",
+  "trait": "Zarif ve gelip geçici",
+  "likes": "Kısa süren anlar ve şiir",
+  "fact": "Her yaprağında nazik bir söz yazılıdır, ama onu sadece rüzgâr okuyabilir."
+ },
+ "glowdrop": {
+  "story": "Glowdrop, bir fenerin ışığını içmiş bir yağmur damlasıdır. Artık bütün gece parlar. Fener Gecesi'nde en küçük Cloudling'lere evlerinin yolunu gösterir.",
+  "trait": "Düşünceli ve ışıltılı",
+  "likes": "Kâğıt fenerler ve şenlik geceleri",
+  "fact": "Ağladığında ışık yağar."
+ },
+ "lanternfly": {
+  "story": "Lanternfly, sıcacık bir fenerle dev bir ateş böceği gibi uçuşur. Diğer fenerleri tek bir dokunuşla yakar. O olmasa Fener Gecesi karanlıkta kalırdı.",
+  "trait": "Şenlikli ve zeki",
+  "likes": "Şenlikler ve ışık yakmak",
+  "fact": "Tek bir gecede on binden fazla fener yaktı."
+ },
+ "moonlit": {
+  "story": "Moonlit, sise sarılmış ay ışığıdır. Yalnızca ışıkların en güzel olduğu Fener Gecesi'nde görünür. Sessiz ve büyülüdür, uyanıkken görülen bir rüya gibi.",
+  "trait": "Hayalperest ve sakin",
+  "likes": "Ay ve ninniler",
+  "fact": "Onun yanında uyuyanlar her zaman güzel rüyalar görür."
+ },
+ "mittenpuff": {
+  "story": "Mittenpuff yazın bile üşür, bu yüzden hep kulaklık takar. Ayaz Panayırı ile gelir ve herkese yün eldiven dağıtır. Zirvelerin en tatlı, en yumuşak Cloudling'idir.",
+  "trait": "Yumuşacık ve üşüngeç",
+  "likes": "Yün ve sıcak çikolata",
+  "fact": "47 çift kulaklıktan oluşan bir koleksiyonu var."
+ },
+ "sleetling": {
+  "story": "Sleetling, buz üzerinde bir paten şampiyonu gibi kayar. Ayaz Panayırı'nda bütün paten yarışlarını kazanır. Sırrı mı? Patilerinin altında biraz rüzgâr.",
+  "trait": "Sporcu ve eğlenceli",
+  "likes": "Paten kaymak ve buz yarışları",
+  "fact": "Yere dokunmadan üçlü atlayış yapabilir."
+ },
+ "icecrown": {
+  "story": "Icecrown buzdan bir taç takar ve kalbinde bir gök gürültüsü taşır. Ayaz Panayırı'nın kralıdır ve onu bütün zirveleri parlatan bir şimşekle açar. İyilikle hüküm sürer.",
+  "trait": "Görkemli ve adil",
+  "likes": "Törenler ve buz şatoları",
+  "fact": "Tacı çöl güneşinde bile asla erimez."
+ },
+ "pumpkinpuff": {
+  "story": "Pumpkinpuff başında bir bal kabağı taşır ve turta kokar. Hasat Ayı ile gelir ve gökyüzü tarlalarının meyvelerini toplamaya yardım eder. Her zaman açtır.",
+  "trait": "Obur ve çalışkan",
+  "likes": "Bal kabağı turtası ve hasat",
+  "fact": "Bal kabağı her yemek yediğinde biraz büyür."
+ },
+ "haywhirl": {
+  "story": "Haywhirl samanı havaya kaldırır ve altın sarmallar hâlinde dans ettirir. Altın Çöl'ün tarlalarında saniyeler içinde kusursuz saman yığınları yapar. Şarkı söyleyerek çalışır.",
+  "trait": "Yorulmak bilmez ve neşeli",
+  "likes": "Saman ve tarla şarkıları",
+  "fact": "Bir keresinde deniz feneri kadar yüksek bir saman yığını yaptı."
+ },
+ "goldenhay": {
+  "story": "Goldenhay, hasadın bereketidir. Geçtiği her yerde tarlalar altın rengine döner ve bitkiler iki kat meyve verir. Yalnızca Hasat Ayı dolunay olduğunda görünür.",
+  "trait": "Cömert ve güneş gibi",
+  "likes": "Altın tarlalar ve hasat şenlikleri",
+  "fact": "Tek bir gülümsemesi bir elmayı olgunlaştırır."
+ },
+ "shellsplash": {
+  "story": "Shellsplash, Fırtına Lagünü'nün dalgaları arasında yaşar ve başında bir deniz kabuğu taşır. Kabuğunun içinde denizi dinler ve duyduğu hikâyeleri herkese anlatır.",
+  "trait": "Oyuncu ve meraklı",
+  "likes": "Deniz kabukları ve su sıçratmak",
+  "fact": "Kabuğunun içinde kimsenin görmediği bir deniz duyulur."
+ },
+ "tidewisp": {
+  "story": "Tidewisp, şafakta denizden yükselen sistir. Gelgitleri takip eder ve suyun ne zaman yükseleceğini her zaman bilir. Gökyüzü balıkçıları yola çıkmadan önce onu dinler.",
+  "trait": "Bilge ve sakin",
+  "likes": "Gelgitler ve denizin tuzu",
+  "fact": "Gelgit tahminlerinde hiç yanılmadı."
+ },
+ "pearlstorm": {
+  "story": "Pearlstorm, inci yağdıran bir deniz fırtınasıdır. Gelgit Şenliği'nde lagünü parlak hazinelerle doldurur. İncileri kadar nadir ve değerlidir.",
+  "trait": "Değerli ve coşkulu",
+  "likes": "İnciler ve yüksek dalgalar",
+  "fact": "Her incisinin içinde minicik bir şimşek saklıdır."
+ },
+ "ribbonpuff": {
+  "story": "Ribbonpuff renkli bir fiyonk takar ve uçurtmaların yanında uçar. Uçurtma Haftası'nda kimse uçurtmasını kaybetmesin diye herkesin ipini bağlar. Gökyüzünün en düzenlisidir.",
+  "trait": "Düzenli ve nazik",
+  "likes": "Fiyonklar ve renkli uçurtmalar",
+  "fact": "52 farklı düğüm atmayı bilir."
+ },
+ "kitetail": {
+  "story": "Kitetail'in güneşte parlayan uzun bir uçurtma kuyruğu var. Gökkuşağı Takımadaları'nın üzerinde akrobasi yapar ve herkes onu izlemek için durur. Alkışlara bayılır.",
+  "trait": "Akrobat ve kendini beğenmiş",
+  "likes": "Akrobasi ve alkışlar",
+  "fact": "Kuyruğu vücudundan on kat uzundur."
+ },
+ "prismkite": {
+  "story": "Prismkite, yıldız ışığından yapılmış bir uçurtmadır. Uçurtma Haftası'nda gece gökyüzüne ışıltılı şekiller çizer. Canlı uçurtmaların en nadiridir.",
+  "trait": "Sanatçı ve özgür",
+  "likes": "Gökyüzüne çizmek ve yıldızlı geceler",
+  "fact": "Artık onun adını taşıyan yeni bir takımyıldız çizdi."
+ },
+ "cinderpuff": {
+  "story": "Cinderpuff kırmızı bir atkı takar ve arkasında sıcak közlerden bir iz bırakır. Köz Günleri ile gelir ve çöl gecelerini ısıtır. Küçüktür ama çok cesurdur.",
+  "trait": "Cesur ve sıcakkanlı",
+  "likes": "Atkılar ve çölde kamp ateşleri",
+  "fact": "Atkısı dumandan dokunmuştur."
+ },
+ "sparkscarf": {
+  "story": "Sparkscarf her hareketinde kıvılcım saçar. Atkısı havai fişek gibi çıtırdar. Köz Günleri'nde çölün en büyük ateşlerini yakar.",
+  "trait": "Elektrikli ve cüretkâr",
+  "likes": "Kıvılcımlar ve şenlik geceleri",
+  "fact": "Bir keresinde tek bir hapşırıkla üç ateş yaktı."
+ },
+ "phoenixcloud": {
+  "story": "Phoenixcloud her yıl küllerinden, öncekinden daha parlak olarak yeniden doğar. Köz Günleri'nin simgesidir ve arayanlara umut getirir. Kanatları yakmayan alevlerdir.",
+  "trait": "Gururlu ve ölümsüz",
+  "likes": "Yeni başlangıçlar ve ateş renkli gün batımları",
+  "fact": "Her yeniden doğuşunda bir ateş tüyü daha kazanır."
+ },
+ "leafpuff": {
+  "story": "Leafpuff başında bir yaprak taşır ve Yosun Sisleri'nde saklanır. Öyle iyi kamufle olur ki bazen kendi kendine kaybolur. Yağmurdan sonraki orman gibi kokar.",
+  "trait": "Utangaç ve dalgın",
+  "likes": "Yosun ve saklambaç",
+  "fact": "Gökyüzü saklambaç şampiyonasını kazandı, ama ödülünü vermek için kimse onu bulamadı."
+ },
+ "mossdrift": {
+  "story": "Mossdrift, konduğu her yerde yosun yetiştirir. Onun sayesinde kayalar yastık gibi yumuşar. Yosun Sisleri'nde yorgun Cloudling'ler için yumuşacık yataklar hazırlar.",
+  "trait": "Yumuşak ve düşünceli",
+  "likes": "Yosun yastıklar ve ılık güneş",
+  "fact": "Sırtında küçük bir bahçe büyür."
+ },
+ "elderleaf": {
+  "story": "Elderleaf, Yosun Sisleri'nin bilgesidir. Çok eski bir yaprak taşır ve gökyüzündeki her bitkinin adını bilir. Yaprakların fısıltısı gibi alçak sesle konuşur.",
+  "trait": "Bilge ve kadim",
+  "likes": "Nadir bitkiler ve orman hikâyeleri",
+  "fact": "Yaprağı bin yaşından büyük ve hâlâ yeşil."
+ },
+ "pebblefrost": {
+  "story": "Pebblefrost, Ayaz Adası'nın tepesinden aşağıya kadar yuvarlanan ve bir an bile gülümsemeyi bırakmayan bir kartopundan doğdu. Uzun zaman önce bir çobanın kaybettiği yün bereyi takar ve geri vermeye hiç niyeti yoktur.",
+  "trait": "Neşeli ve inatçı",
+  "likes": "Yokuş aşağı yuvarlanmak ve yün bereler",
+  "fact": "Taze karda her yuvarlandığında biraz daha toparlanır."
+ },
+ "icicle": {
+  "story": "Icicle bütün gece iglonun çatısının kenarında asılı durur ve şafakta kristal çiçekleri sulamak için aşağı iner. İncecik, sessizdir ve güldüğünde ışıldar.",
+  "trait": "Narin ve kibar",
+  "likes": "Kristal çiçekler ve sabah kırağısı",
+  "fact": "Mutlu olduğunda minik bir çan gibi hafifçe çınlar."
+ },
+ "auroracub": {
+  "story": "Auroracub kutup ışıklarının altında uyuyakaldı ve yeşil ile pembe parlayarak uyandı. O günden beri geceleri Ayaz Adası'nın çobanlarını takip edip eve giden yollarını aydınlatır.",
+  "trait": "Uykucu ve sadık",
+  "likes": "Kutup ışıkları ve sıcak battaniyeler",
+  "fact": "Renkleri rüyalarına göre değişir."
+ },
+ "yetipuff": {
+  "story": "Yetipuff, Ayaz Adası'nın koruyucusudur: kocaman, pofuduk ve çok utangaç. Yolcular yalnızca karda küçük bulut şeklindeki ayak izlerini görür.",
+  "trait": "Yumuşak kalpli utangaç dev",
+  "likes": "Sessizlik, sıcak kakao ve kardan kaleler",
+  "fact": "Kimse onu aynı kışta iki kez görmedi."
+ },
+ "sandsnug": {
+  "story": "Sandsnug sıcak kumu o kadar sever ki gözlerine kadar gömülür ve bütün öğleden sonra orada uyur. Kum Tepesi Vahası'nın develeri hep dikkatle etrafından dolaşır.",
+  "trait": "Tembel ve sevimli",
+  "likes": "Sıcak kum ve uzun şekerlemeler",
+  "fact": "Tek bir kum tanesini kımıldatmadan altı saat uyuyabilir."
+ },
+ "sunbloom": {
+  "story": "Sunbloom, vahanın çölle buluştuğu yerde büyür. Her sabah bir çiçek gibi açılır ve akşama kadar güneşi takip etmek için döner.",
+  "trait": "Güler yüzlü ve sabırlı",
+  "likes": "Gün doğumları ve palmiye gölgesi",
+  "fact": "Bir kum fırtınası yaklaşırken yaprakları kendiliğinden kapanır."
+ },
+ "oasis": {
+  "story": "Oasis sırtında küçük bir tatlı su gölcüğü taşır. Susamış yolcular ve yorgun bitkiler ona gelir, o da her damlayı gülümseyerek paylaşır.",
+  "trait": "Cömert ve sakin",
+  "likes": "Serin su ve minnettar bitkiler",
+  "fact": "Ne kadar çok kişi içerse içsin gölcüğü hiç kurumaz."
+ },
+ "sphinxy": {
+  "story": "Sphinxy en yüksek kum tepesinde oturur ve geçen herkese bilmece sorar. Bilen bir altın tohum alır; bilemeyen ise yeni bir bilmece.",
+  "trait": "Bilge ve oyunbaz",
+  "likes": "Bilmeceler ve altın rengi gün batımları",
+  "fact": "1001 bilmece bilir ve hiçbirini tekrarlamadı."
+ },
+ "bubbles": {
+  "story": "Bubbles, Gelgit Mercan Adası'na çarpan bir dalganın köpüğünden doğdu. Deniz kabuğundan deniz kabuğuna süzülür, neşeyle patlar ve balıkları güldürür.",
+  "trait": "Köpüklü ve şakacı",
+  "likes": "Dalgalar ve sabun köpükleri",
+  "fact": "Üflediği her baloncuk farklı bir nota çalar."
+ },
+ "sailpuff": {
+  "story": "Sailpuff, adanın limanındaki küçük teknelerin yelkenlerini şişirir. O olmasa bulut balıkçıları eve kürek çekerek dönmek zorunda kalırdı.",
+  "trait": "Yardımsever ve maceracı",
+  "likes": "Yelkenliler ve deniz esintisi",
+  "fact": "Sadece rüzgârla altı çeşit denizci düğümü atabilir."
+ },
+ "coralina": {
+  "story": "Coralina, Gelgit Mercan Adası'nın pembe mercanları arasında yaşar ve orada saklanan minik balıklara göz kulak olur. Sular çekildiğinde korkmasınlar diye onlara şarkı söyler.",
+  "trait": "Şefkatli ve zarif",
+  "likes": "Mercanlar ve ninniler",
+  "fact": "Şarkısı su altında kilometrelerce öteden duyulur."
+ },
+ "leviathan": {
+  "story": "Leviathan adanın çevresindeki derin bulut denizinde yüzer. Yalnızca fırtınalı gecelerde, bir gemi kadar büyük hâliyle yüzeye çıkar ve kaybolan tekneleri limana götürür.",
+  "trait": "Güçlü ve nazik",
+  "likes": "Derin sular ve fırtınalar",
+  "fact": "Nefesi dalgaları maviye boyar."
+ },
+ "sparkle": {
+  "story": "Sparkle, Yıldız Adası'na düşüp kalmaya karar vermiş bir parça yıldız ışığıdır. Mantardan mantara zıplar ve onları tek tek yakar.",
+  "trait": "Parlak ve zıpır",
+  "likes": "Parlayan mantarlar ve kayan yıldızlar",
+  "fact": "Heyecanlandığında daha hızlı ışıldar."
+ },
+ "boltbun": {
+  "story": "Boltbun'un minik şimşeklerle çıtırdayan uzun kulakları var. Yıldız Adası'nın en hızlı koşucusudur ve kayan yıldızlarla yarışmaya bayılır.",
+  "trait": "Hızlı ve yaramaz",
+  "likes": "Yarışlar ve gök gürültüsü",
+  "fact": "Kulaklarıyla bir feneri bir saniyede şarj eder."
+ },
+ "orbit": {
+  "story": "Orbit, küçük bir ay gibi gece gündüz Yıldız Adası'nın havada süzülen kayalarının etrafında döner. Böylece adayı yerinde tuttuğunu söyler ve kimse kontrol etmek istemez.",
+  "trait": "Görevine bağlı ve hayalperest",
+  "likes": "Yuvarlak yollar ve gezegenler",
+  "fact": "Bir kez bile düz bir çizgide uçmadı."
+ },
+ "eclipse": {
+  "story": "Eclipse yalnızca güneş ile ay Yıldız Adası'nın üzerinde buluştuğunda görünür. Birkaç dakika boyunca gökyüzü kararır ve hilali her şeyden parlak ışıldar.",
+  "trait": "Gizemli ve nadir",
+  "likes": "Karanlık, sessizlik ve ay",
+  "fact": "Bazı çobanlar onu bir kez görebilmek için koca bir yıl bekler."
+ },
+ "quillby": {
+  "story": "Quillby, Gökyüzü Günlüğü'nün ruhudur. Hiçbir şey unutulmasın diye her uçuşu, her hasadı ve her yeni arkadaşı bulutlardan yapılmış kitabına yazar.",
+  "trait": "Dikkatli ve nazik",
+  "likes": "Yazmak, mühürler ve güzel hikâyeler",
+  "fact": "Kalemi hiç mürekkepsiz kalmaz, çünkü yıldız ışığıyla yazar."
+ },
+ "compassa": {
+  "story": "Compassa en yoğun siste bile yolu her zaman bilir. İlk çobanları uçan adalara o götürdü ve şimdi Günlüğün en sadık okurlarını bekliyor.",
+  "trait": "Cesur ve güvenilir",
+  "likes": "Haritalar, yolculuklar ve gün doğumları",
+  "fact": "İğnesi kuzeyi değil, en yakın arkadaşı gösterir."
+ }
 }

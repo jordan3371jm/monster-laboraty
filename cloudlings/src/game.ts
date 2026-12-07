@@ -8,7 +8,7 @@ import { Island, VISITOR_SPOTS } from './island/island'
 import { portrait } from './creatures/cloudling'
 import {
   SPECIES, RARITIES, MUTATIONS, EVENTS, ELEMENT_COLOR, splitKey, addCloudling, removeCloudling, fuse, plantFor, unlockedBiomes, xpNeed,
-  plotCost, upgradeCost, MAX_PLOTS, MAX_UPGRADE, BIOMES, type Biome, plotsForLevel, upgradeCap, hurryCost, releaseValue, KEEP, byId, EVENT_SPECIES,
+  plotCost, upgradeCost, MAX_PLOTS, MAX_UPGRADE, BIOMES, type Biome, plotsForLevel, upgradeCap, hurryCost, releaseValue, KEEP, byId, EVENT_SPECIES, ISLE_SPECIES, JOURNAL_SPECIES,
 } from './creatures/species'
 import { bulletin, startDay, commitLogin, missionProgress, claimable, hatchEgg, LOGIN_REWARDS, type LoginReward } from './meta/daily'
 import { currentWeather, forecast, weatherAt, slotOf, type Weather } from './meta/weather'
@@ -18,8 +18,9 @@ import {
   DECOR, checkAchievements, ACHIEVEMENTS, chestReady, market, formsCount, formReward, formsClaimable, FORMS_TOTAL, FORM_STEP,
 } from './meta/progress'
 import { currentEvent, tintedSky, eventProgress, noteEventCatch, EVENT_REWARD } from './meta/events'
+import { refreshJournal, chapterView, claimTask, mileReward, mileReady, journalReady, stamps, isOpen, chapterOpenDay, MILES, STAMPS_TOTAL, CHAPTER_COUNT, type MileReward } from './meta/journal'
 import { shareCard } from './ui/share'
-import { ISLES, isleById, ownedIsles, readyOn, travel, buyIsle, ISLE_BOOST } from './meta/isles'
+import { ISLES, isleById, ownedIsles, readyOn, travel, buyIsle, ISLE_BOOST, isleFind, isleSpecies } from './meta/isles'
 import { loreOf, loadLore } from './ui/lore'
 import { audio } from './audio/audio'
 import { h, btn, icon } from './ui/dom'
@@ -46,7 +47,7 @@ const COSMETICS: { id: string; kind: 'glider' | 'island'; color: string }[] = [
 /** the icon in the header of each panel */
 const HEAD_ICON: Record<string, string> = {
   sky: 'wing', album: 'book', shop: 'shop', report: 'report', nest: 'egg', settings: 'gear', pause: 'pause', event: 'star',
-  results: 'trophy', rank: 'trophy', isles: 'island', lore: 'book', reveal: 'star', login: 'gift', balloon: 'gift', weather: 'sun', away: 'home', down: 'wing', msg: 'heart',
+  results: 'trophy', rank: 'trophy', journal: 'journal', mile: 'stamp', isles: 'island', lore: 'book', reveal: 'star', login: 'gift', balloon: 'gift', weather: 'sun', away: 'home', down: 'wing', msg: 'heart',
 }
 /** the leaderboard of each mode (Calm has none) */
 const LB_OF: Record<string, string> = { classic: 'best_flight', rush: 'rush_score', flock: 'flock_score', endless: 'endless_distance' }
@@ -93,7 +94,7 @@ export class Game {
   private elScore!: HTMLSpanElement; private elCombo!: HTMLDivElement; private elComboN!: HTMLSpanElement; private elComboM!: HTMLSpanElement; private elComboBar!: HTMLDivElement
   private elDash!: HTMLButtonElement; private elHint!: HTMLDivElement; private elModal!: HTMLDivElement; private elStats!: HTMLDivElement
   private elBottom!: HTMLDivElement
-  private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement
+  private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
   private visitorBtns: HTMLButtonElement[] = []; private balloonBtn!: HTMLButtonElement
@@ -228,6 +229,11 @@ export class Game {
       if (!returning) { this.toast(t('newWeather', { w: t('w_' + this.weather.id) }), WEATHER_ICON[this.weather.id]); if (this.weather.special) audio.sfx('wow') }
     }
     if (s.daily.day !== utcDay()) { this.pendingLogin = startDay(s); rollChallengeDay(s); saveManager.touch() }
+    const opened = refreshJournal(s)
+    if (opened.length) {
+      saveManager.touch()
+      if (s.tut >= 4 && opened.some((c) => c > 0)) { this.toast(t('jNewChapter', { n: Math.max(...opened) + 1 }), 'journal'); platform.track('journal_chapter', { vol: s.journal.vol, ch: Math.max(...opened) + 1 }) }
+    }
     if (this.mode !== 'island') return
     const v = updateVisitors(s, now(), (x) => weatherAt(slotOf(x)))
     if (v.arrived || v.leftGifts) { this.island.sync(); saveManager.touch() }
@@ -296,6 +302,7 @@ export class Game {
         btn('side-btn sb-album', () => this.openAlbum(), icon('book'), h('span', 'lbl', t('album'))),
         this.elNestBtn,
         btn('side-btn sb-shop', () => this.openShop(), icon('shop'), h('span', 'lbl', t('shop'))),
+        btn('side-btn sb-journal', () => this.openJournal(), icon('journal'), h('span', 'lbl', t('journal')), this.elJBadge = h('span', 'badge')),
         btn('side-btn sb-rank', () => this.openRank(), icon('trophy'), h('span', 'lbl', t('leaderboard'))),
       ),
       this.elBottom = h('div', 'bottom', this.elTray, this.elFlyBtn),
@@ -379,6 +386,7 @@ export class Game {
       const c = claimable(s) + (chestReady(s) ? 1 : 0) + (ep.done && !ep.claimed ? 1 : 0)
       this.elBadge.style.display = c ? '' : 'none'; this.elBadge.textContent = String(c)
       this.elNestBadge.style.display = s.nest && s.nest.remaining <= 0 ? '' : 'none'; this.elNestBadge.textContent = '!'
+      this.elJBadge.style.display = journalReady(s) ? '' : 'none'; this.elJBadge.textContent = '!'
       if (this.popPlot >= 0) this.showPop(this.popPlot)
       this.updateTopChips()
       this.updateIsleNav()
@@ -765,6 +773,7 @@ export class Game {
     }
     s.drops += drops
     const fresh = noteEventCatch(s, Object.keys(r.caught))
+    s.stats.evCaught += fresh.length
     if (fresh.length) this.toast(t('eventCaught', { n: eventProgress(s).caught.length, b: eventProgress(s).total }), 'star')
     missionProgress(s, 'fly', Math.round(r.distance)); missionProgress(s, 'drops', r.dropCount); missionProgress(s, 'stars', r.stars)
     const wasTutorial = s.flights === 0
@@ -871,6 +880,19 @@ export class Game {
       s.drops += def.yield
       s.stats.harvests++
       missionProgress(s, 'harvest', 1)
+      // away from Meadow Isle a plant can hide one of the island's own Cloudlings
+      if (s.isle !== 'meadow') {
+        s.stats.isleHarv++
+        const found = isleFind(s.isle, p.cloud)
+        if (found) {
+          s.stats.isleFinds++
+          const isNew = addCloudling(s, found)
+          this.renderTray()
+          audio.sfx('wow')
+          this.enqueue(() => this.reveal(found, isNew))
+          platform.track('isle_find', { isle: s.isle, id: splitKey(found).sp.id })
+        }
+      }
       const pos = this.island.plotScreen(i)
       this.float('+' + def.yield, pos.x, pos.y)
       audio.sfx('harvest')
@@ -1022,7 +1044,7 @@ export class Game {
   private openAlbum(scroll = -1) {
     const s = this.save
     let body: HTMLElement | null = null
-    const known = [...SPECIES, ...EVENT_SPECIES].filter((x) => s.album[x.id]).map((x) => x.id)
+    const known = [...SPECIES, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES].filter((x) => s.album[x.id]).map((x) => x.id)
     const found = SPECIES.filter((x) => s.album[x.id]).length
     const extras = Object.entries(s.inv).filter(([, n]) => n > KEEP)
     const extraValue = extras.reduce((a, [k, n]) => a + (n - KEEP) * releaseValue(k), 0)
@@ -1035,7 +1057,7 @@ export class Game {
     const cell = (sp: typeof SPECIES[number]) => {
       const seen = s.album[sp.id]
       if (!seen) return h('div', `cell unknown r-${sp.rarity}`, icon('cloud'), h('span', 'chip-name', '???'),
-        h('span', 'rar', sp.event ? t('ev_' + sp.event) : sp.rarity === 'common' || sp.rarity === 'legendary' ? t('rar_' + sp.rarity) : sp.el.map((e) => t('el_' + e)).join(' + ')))
+        h('span', 'rar', sp.event ? t('ev_' + sp.event) : sp.isle ? t('rar_' + sp.rarity) : sp.journal ? t('journalVol', { n: sp.journal }) : sp.rarity === 'common' || sp.rarity === 'legendary' ? t('rar_' + sp.rarity) : sp.el.map((e) => t('el_' + e)).join(' + ')))
       const img = h('img'); img.src = portrait(seen.includes('') ? sp.id : `${sp.id}:${seen[0]}`); img.draggable = false
       return btn(`cell r-${sp.rarity}`, () => this.openLore(sp.id, known, body?.scrollTop ?? 0), img, h('span', 'chip-name', sp.name),
         h('span', 'rar', sp.event ? t('ev_' + sp.event) : sp.el[0] === sp.el[1] ? t('el_' + sp.el[0]) : sp.el.map((e) => t('el_' + e)).join(' + ')),
@@ -1062,6 +1084,14 @@ export class Game {
       h('h3', '', t('albumEvents') + ` ${EVENT_SPECIES.filter((x) => s.album[x.id]).length} / ${EVENT_SPECIES.length}`),
       h('p', 'muted small', t('albumEventsInfo')),
       h('div', 'album-grid', ...EVENT_SPECIES.map(cell)),
+      h('h3', '', t('albumIsles') + ` ${ISLE_SPECIES.filter((x) => s.album[x.id]).length} / ${ISLE_SPECIES.length}`),
+      h('p', 'muted small', t('albumIslesInfo')),
+      ...ISLES.filter((x) => isleSpecies(x.id).length).map((x) => h('div', 'album-isle',
+        h('div', 'album-isle-name', icon('island'), h('span', '', t('isle_' + x.id))),
+        h('div', 'album-grid', ...isleSpecies(x.id).map(cell)))),
+      h('h3', '', t('albumJournal') + ` ${JOURNAL_SPECIES.filter((x) => s.album[x.id]).length} / ${JOURNAL_SPECIES.length}`),
+      h('p', 'muted small', t('albumJournalInfo')),
+      h('div', 'album-grid', ...JOURNAL_SPECIES.map(cell)),
       release,
       h('h3', '', t('trophies') + ` ${s.ach.length} / ${ACHIEVEMENTS.length}`),
       h('div', 'trophies', ...ACHIEVEMENTS.map((a) => h('div', 'trophy' + (s.ach.includes(a.id) ? ' on' : ''), icon('trophy'), h('div', 'm-text', h('span', '', t('ach_' + a.id)), h('span', 'muted', t('achd_' + a.id))), h('span', 'rw', icon('drop'), String(a.reward))))),
@@ -1088,8 +1118,9 @@ export class Game {
     const weight = Math.round((height * (3 + ((hsh >> 5) % 5)) / 4) * (mut === 'giant' ? 3 : 1))
     const els = [...new Set(sp.el)]
     const ev = sp.event ? EVENTS.find((e) => e.id === sp.event) : undefined
-    const home = ev ? t('biome_' + ev.sky) : BIOMES.filter((b) => els.some((e) => b.elements.includes(e))).map((b) => t('biome_' + b.id)).join(', ') || '-'
-    const how = ev ? t('loreHowEvent', { e: t('ev_' + ev.id) })
+    const home = sp.isle ? t('isle_' + sp.isle) : sp.journal ? t('journal') : ev ? t('biome_' + ev.sky) : BIOMES.filter((b) => els.some((e) => b.elements.includes(e))).map((b) => t('biome_' + b.id)).join(', ') || '-'
+    const how = sp.isle ? t('loreHowIsle', { i: t('isle_' + sp.isle) }) : sp.journal ? t('loreHowJournal', { n: sp.journal })
+      : ev ? t('loreHowEvent', { e: t('ev_' + ev.id) })
       : sp.rarity === 'common' ? t('loreHowFly')
       : sp.rarity === 'legendary' ? t('loreHowLegend')
       : t('loreHowFuse', { a: t('el_' + sp.el[0]), b: t('el_' + sp.el[1]) })
@@ -1283,7 +1314,7 @@ export class Game {
         return h('div', 'mission' + (m.claimed ? ' claimed' : ''),
           h('div', 'm-text', h('span', '', t('m_' + m.type, { n: m.target, el: m.el ? t('el_' + m.el) : '' })), h('div', 'bar thin', fill), h('span', 'muted', `${Math.floor(m.progress)} / ${m.target}`)),
           m.claimed ? icon('check', 'ok') : done ? btn('primary small', () => {
-            m.claimed = true; s.drops += m.reward; audio.sfx('harvest'); saveManager.touch(); render()
+            m.claimed = true; s.drops += m.reward; s.stats.missions++; audio.sfx('harvest'); saveManager.touch(); render()
             platform.track('mission_claimed', { type: m.type })
           }, icon('drop'), h('span', '', '+' + m.reward))
             : h('span', 'rw', icon('drop'), String(m.reward)))
@@ -1339,6 +1370,75 @@ export class Game {
       lb.append(h('h3', '', t('worldRank')), tabs, list)
       show(lbModes[0])
     } else lb.append(h('p', 'muted small center', t('rankLocal')))
+  }
+
+  // ------------------------------------------------------------------ Sky Journal
+  private openJournal(scroll = -1) {
+    const s = this.save, j = s.journal, day = utcDay()
+    refreshJournal(s)
+    let body: HTMLElement | null = null
+    const again = () => { const y = body?.scrollTop ?? 0; this.closeModal(); this.openJournal(y) }
+    const got = stamps(s)
+    // stamps bar with the four milestones
+    const fill = h('div', 'bar-fill prog'); fill.style.transform = `scaleX(${got / STAMPS_TOTAL})`
+    const marks = h('div', 'j-marks', ...MILES.map((m, k) => {
+      const x = h('span', 'j-mark' + (k < j.miles ? ' taken' : got >= m ? ' ready' : ''), icon(k === MILES.length - 1 ? 'star' : 'gift'))
+      x.style.left = (m / STAMPS_TOTAL) * 100 + '%'
+      return x
+    }))
+    const rw = j.miles < MILES.length ? mileReward(s, j.miles) : null
+    const rwText = (r: MileReward) => 'egg' in r && 'drops' in r ? `+${r.drops} + ${t('rareEgg')}` : 'egg' in r ? t('rareEgg') : 'charm' in r ? t('jCharm') : t('jPrize', { n: splitKey(r.cloud).sp.name })
+    const mileRow = rw ? h('div', 'chest-row' + (mileReady(s) ? ' ready' : ''), icon(j.miles === MILES.length - 1 ? 'star' : 'gift', 'chest-ic'),
+      h('div', 'm-text', h('span', '', t('jMile', { n: MILES[j.miles] })), h('span', 'muted', rwText(rw))),
+      mileReady(s) ? btn('primary small', () => this.takeMile(rw), icon('gift'), h('span', '', t('collect'))) : null)
+      : h('div', 'chest-row done', icon('check', 'chest-ic'), h('div', 'm-text', h('span', '', t('jVolDone')), h('span', 'muted', t('jNextVol'))))
+    const chapters: HTMLElement[] = []
+    for (let ch = 0; ch < CHAPTER_COUNT; ch++) {
+      const title = h('div', 'j-title', h('span', 'j-num', String(ch + 1)), h('span', '', t('jch_' + ch)))
+      if (!isOpen(s, ch, day)) {
+        const d = chapterOpenDay(s, ch) - day
+        chapters.push(h('div', 'j-chapter locked', title, h('span', 'muted small', icon('lock'), d === 1 ? t('jOpensTomorrow') : t('jOpensIn', { d }))))
+        continue
+      }
+      const tasks = chapterView(s, ch)
+      const left = tasks.filter((x) => !x.claimed).length
+      chapters.push(h('div', 'j-chapter' + (left ? '' : ' done'), title,
+        ...tasks.map((x) => {
+          const f = h('div', 'bar-fill prog'); f.style.transform = `scaleX(${x.progress / x.n})`
+          return h('div', 'mission' + (x.claimed ? ' claimed' : ''),
+            h('div', 'm-text', h('span', '', t('jt_' + x.c, { n: x.n })), h('div', 'bar thin', f), h('span', 'muted', `${Math.floor(x.progress)} / ${x.n}`)),
+            x.claimed ? icon('stamp', 'ok') : x.done ? btn('primary small', () => {
+              const d = claimTask(s, x.ch, x.i)
+              if (!d) return
+              audio.sfx('harvest'); this.toast(t('jStamp') + '  +' + d, 'stamp')
+              platform.track('journal_task', { vol: j.vol, ch: x.ch, c: x.c })
+              saveManager.touch(); again()
+            }, icon('stamp'), h('span', '', '+' + x.reward)) : h('span', 'rw', icon('drop'), String(x.reward)))
+        })))
+    }
+    const card = this.modal('journal', t('journalVol', { n: j.vol }), [
+      h('p', 'muted', t('jInfo')),
+      h('div', 'j-stamps', h('div', 'j-count', icon('stamp'), h('span', '', `${got} / ${STAMPS_TOTAL}`)), h('div', 'j-track', h('div', 'bar', fill), marks)),
+      mileRow,
+      ...chapters,
+    ])
+    body = card.querySelector('.card-body')
+    if (scroll >= 0 && body) body.scrollTop = scroll
+  }
+  private takeMile(r: MileReward) {
+    const s = this.save, j = s.journal
+    if (!mileReady(s)) return
+    j.miles++
+    if (j.miles >= MILES.length) j.endDay = utcDay()
+    platform.track('journal_milestone', { vol: j.vol, k: j.miles })
+    audio.sfx('gift')
+    this.closeModal()
+    const back = () => this.openJournal()
+    if ('drops' in r) { s.drops += r.drops; this.toast('+' + r.drops, 'drop') }
+    if ('egg' in r) this.grantEgg('rare', back)
+    else if ('charm' in r) { s.charm = true; this.toast(t('jCharmGot'), 'star'); back() }
+    else { const isNew = addCloudling(s, r.cloud); this.renderTray(); this.enqueue(() => this.reveal(r.cloud, isNew, back)) }
+    saveManager.touch(); saveManager.flush()
   }
 
   // ------------------------------------------------------------------ islands
@@ -1403,7 +1503,8 @@ export class Game {
         h('div', 'm-text',
           h('span', 'isle-title', t('isle_' + d.id)),
           h('span', 'isle-desc', t('isled_' + d.id)),
-          h('span', 'isle-sub', sub + (plots ? ' · ' + t('isleBeds', { n: plots.length, r: readyOn(plots) }) : ''))),
+          h('span', 'isle-sub', sub + (plots ? ' · ' + t('isleBeds', { n: plots.length, r: readyOn(plots) }) : '')),
+          isleSpecies(d.id).length ? h('span', 'isle-sub', icon('cloud'), t('isleClouds', { a: isleSpecies(d.id).filter((x) => s.album[x.id]).length, b: isleSpecies(d.id).length })) : null),
         action)
       el.style.background = `linear-gradient(135deg, ${d.card[0]}, ${d.card[1]})`
       if (d.id === 'star') el.classList.add('dark')

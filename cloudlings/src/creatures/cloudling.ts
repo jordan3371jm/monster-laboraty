@@ -95,6 +95,31 @@ function eventDeco(kind: string, out: THREE.BufferGeometry[]) {
     case 'leaf':
       out.push(part(G.ball1, '#5fbf6a', { p: [0.1, 0.66, 0], s: [0.2, 0.05, 0.11], r: [0, 0, 0.4] }), part(G.cyl, '#3f8f4a', { p: [-0.04, 0.58, 0], s: [0.02, 0.1, 0.02] }))
       break
+    // ---- island Cloudlings
+    case 'snowcap': // knitted cap with a pompom
+      out.push(part(G.ball1, '#5f8fe0', { p: [0, 0.5, -0.02], s: [0.36, 0.2, 0.34] }), part(G.torus, '#ffffff', { p: [0, 0.38, 0], s: [0.36, 0.36, 0.3], r: [Math.PI / 2, 0, 0] }))
+      out.push(part(G.ball0, '#ffffff', { p: [0, 0.72, 0], s: 0.09 }))
+      break
+    case 'sunhat': // wide straw hat
+      out.push(part(G.cyl, '#f0d08a', { p: [0, 0.46, 0], s: [0.5, 0.02, 0.5] }), part(G.ball1, '#f0d08a', { p: [0, 0.52, 0], s: [0.24, 0.14, 0.24] }))
+      out.push(part(G.cyl, '#e8644f', { p: [0, 0.5, 0], s: [0.25, 0.035, 0.25] }))
+      break
+    case 'starfish':
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + Math.PI / 2; out.push(part(G.cone, '#ff9a6b', { p: [0.36 + Math.cos(a) * 0.07, 0.44 + Math.sin(a) * 0.07, 0.2], s: [0.05, 0.11, 0.03], r: [0, 0, a - Math.PI / 2] })) }
+      out.push(part(G.ball0, '#ffb98f', { p: [0.36, 0.44, 0.22], s: 0.05 }))
+      break
+    case 'moon': // a little crescent moon floating above the head
+      for (let i = 0; i < 6; i++) { const a = -1.1 + (i / 5) * 2.2; out.push(part(G.ball0, '#fff3a0', { p: [Math.sin(a) * 0.16, 0.82 + Math.cos(a) * 0.16, 0], s: 0.06 - Math.abs(a) * 0.012 })) }
+      break
+    // ---- Sky Journal prizes
+    case 'quill': // a feather pen behind the ear
+      out.push(part(G.cone, '#ffffff', { p: [0.4, 0.46, 0], s: [0.07, 0.34, 0.04], r: [0, 0, -0.6] }), part(G.cyl, '#3f4fa0', { p: [0.27, 0.27, 0], s: [0.02, 0.1, 0.02], r: [0, 0, -0.6] }))
+      out.push(part(G.box, '#3f4fa0', { p: [-0.44, -0.4, 0.2], s: [0.16, 0.2, 0.06], r: [0, 0, 0.2] }))
+      break
+    case 'compass':
+      out.push(part(G.cyl, '#d9a640', { p: [0, -0.36, 0.44], s: [0.14, 0.03, 0.14], r: [Math.PI / 2, 0, 0] }), part(G.cyl, '#fffaf0', { p: [0, -0.36, 0.47], s: [0.11, 0.01, 0.11], r: [Math.PI / 2, 0, 0] }))
+      out.push(part(G.cone, '#e8464f', { p: [0, -0.31, 0.49], s: [0.025, 0.06, 0.01] }))
+      break
   }
 }
 

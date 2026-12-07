@@ -1,6 +1,6 @@
 // Sky islands: the player starts on Meadow Isle and can buy more islands. Each island has its own garden beds,
 // its own look and makes the plants of two elements grow faster.
-import { plantFor, splitKey, type Element } from '../creatures/species'
+import { plantFor, splitKey, makeKey, rollMutation, ISLE_SPECIES, type Element } from '../creatures/species'
 import type { Save, Plot } from '../save/saveManager'
 import { decorGrowth } from './progress'
 import { growthFor, type Weather } from './weather'
@@ -63,4 +63,22 @@ export function buyIsle(s: Save, id: string): boolean {
   s.drops -= d.cost
   s.isles[id] = Array.from({ length: ISLE_START_PLOTS }, () => ({ cloud: null, progress: 0 }))
   return true
+}
+
+// ---------------------------------------------------------------- island Cloudlings
+/** chance to find one of the island's own Cloudlings when harvesting a boosted plant there (and any other plant) */
+export const ISLE_FIND = 0.07
+export const ISLE_FIND_OTHER = 0.02
+const FIND_WEIGHT: Record<string, number> = { uncommon: 6, rare: 3, epic: 1 }
+export const isleSpecies = (isle: string) => ISLE_SPECIES.filter((x) => x.isle === isle)
+
+/** After a harvest on an island: maybe a Cloudling of that island comes out of the plant (key) or nothing. */
+export function isleFind(isle: string, plant: string, rng = Math.random): string | null {
+  const pool = isleSpecies(isle)
+  if (!pool.length) return null
+  const boosted = isleById(isle).boost.includes(splitKey(plant).sp.el[0])
+  if (rng() >= (boosted ? ISLE_FIND : ISLE_FIND_OTHER)) return null
+  let r = rng() * pool.reduce((a, x) => a + FIND_WEIGHT[x.rarity], 0)
+  const sp = pool.find((x) => (r -= FIND_WEIGHT[x.rarity]) < 0) ?? pool[0]
+  return makeKey(sp.id, rollMutation(rng))
 }
