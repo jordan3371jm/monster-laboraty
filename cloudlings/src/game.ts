@@ -143,7 +143,8 @@ export class Game {
     platform.onAudio((a) => audio.set({ platformOn: a }))
     if (platform.isAdOpen) { this.platformPaused = true; audio.set({ paused: true }) }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { saveManager.flush(); if (this.mode === 'flight' && this.flight.state === 'fly') this.pause(true) }
+      // the flight is not paused when the player looks at another page: it goes on from where it was as soon as they are back
+      if (document.hidden) { saveManager.flush(); this.input.reset() }
       else this.tickSecond(true)
     })
     window.addEventListener('resize', () => this.resize())
@@ -180,7 +181,8 @@ export class Game {
     requestAnimationFrame((x) => this.loop(x))
     const dt = Math.min(0.05, (ts - this.last) / 1000 || 0)
     this.last = ts
-    if (this.platformPaused || document.hidden) return
+    // only an ad stops the game; the platform's pause signal (other window, lost focus) just mutes the sound
+    if ((this.platformPaused && platform.isAdOpen) || document.hidden) return
     // another window, tab or an ad was in front: the island kept living in the meantime
     const real = Date.now(), gap = (real - this.lastReal) / 1000
     this.lastReal = real
