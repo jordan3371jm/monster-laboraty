@@ -475,6 +475,6 @@ body {
 .album-isle-name { display: flex; align-items: center; gap: 6px; font-weight: 800; margin: 6px 2px; color: #5a6a9a; }
 .isle-sub .ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 3px; }
 /* long words (German, Russian) break with a hyphen instead of being cut */
-.side-btn .lbl { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.side-btn .lbl { hyphens: manual; overflow-wrap: normal; word-break: normal; }
 .portrait .side { gap: 6px; }
 .portrait .side-btn { font-size: 0.64em; }

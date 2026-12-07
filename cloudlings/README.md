@@ -151,7 +151,13 @@ Correzioni:
 ## Versione 2.7: Diario del Cielo, Cloudlings delle isole
 
 - **Diario del Cielo** (`src/meta/journal.ts`, pulsante laterale): una stagione personale di 8 capitoli, uno nuovo ogni settimana. Ogni capitolo ha 5 imprese (voli, catture, raccolti, visitatori, missioni, fusioni, raccolti sulle isole, 3 stelle, Cloudlings delle isole, evento della settimana, gocce d'oro, medaglie d'oro). Ogni impresa dà gocce e un timbro; a 10, 20, 30 e 40 timbri: uovo raro, amuleto mutazione, gocce + uovo raro e infine un Cloudling che si trova solo qui (Quillby nel volume 1, Compassa nel volume 2; i volumi dopo danno nuove forme). Le imprese contano dal giorno in cui il capitolo si apre; i capitoli aperti restano aperti. Il giorno dopo il 40° timbro parte un nuovo volume con obiettivi più grandi del 50%. Salvataggio: `journal`; i salvataggi vecchi iniziano il volume 1 il giorno dell'aggiornamento.
-- **Cloudlings delle isole** (`data/isles-species.json`): 16 nuove specie, 4 per ogni isola dopo l'Isola Prato (2 non comuni, 1 rara, 1 epica, ognuna con il suo accessorio: berretto, cappello di paglia, stella marina, falce di luna). Si trovano solo raccogliendo le piante su quell'isola: 7% di probabilità con le piante favorite dall'isola, 2% con le altre. Nella Cloudpedia hanno una sezione per isola; nel pannello Isole si vede quanti ne hai trovati.
+- **Cloudlings delle isole** (`data/isles-species.json`): 16 nuove specie, 4 per ogni isola dopo l'Isola Prato (2 non comuni, 1 rara, 1 epica, ognuna con il suo accessorio: berretto, cappello di paglia, stella marina, falce di luna). Si trovano solo raccogliendo le piante su quell'isola: 5% di probabilità con le piante favorite dall'isola, 1,5% con le altre; dopo 150 raccolti su un'isola senza una specie nuova, il raccolto successivo ne porta una sicura (`isleDry` nel salvataggio). Nella Cloudpedia hanno una sezione per isola; nel pannello Isole si vede quanti ne hai trovati.
 - Storie dei 18 nuovi Cloudlings in tutte le 8 lingue.
-- **Il volo non si ferma più** quando apri un'altra pagina o finestra: niente schermata di pausa, riprende appena torni. Solo una pubblicità ferma il gioco.
-- Simulazione (`npx tsx tools/sim/days-sim.ts 60 3 2 casual`): il volume 1 del Diario si completa verso il giorno 50-55, i Cloudlings delle isole verso il giorno 55-60.
+- **Il gioco non si ferma più** quando apri un'altra pagina, scheda o finestra: un timer in un worker (non rallentato dal browser come quelli della pagina) fa andare avanti il volo, l'isola e il nido anche mentre la pagina è nascosta. Solo una pubblicità ferma il gioco.
+- Simulazione (`npx tsx tools/sim/days-sim.ts 60 3 2 casual`): il volume 1 del Diario si completa verso il giorno 50-55, i Cloudlings delle isole tra il giorno 40 e 55.
+
+### 2.7.1 (playtest)
+
+- Corsa contro il tempo: alla fine del tempo le gocce valgono x1,5 come un atterraggio (prima rendeva circa il 45% in meno al minuto del volo classico, ora circa il 15% in meno).
+- Cloudlings delle isole: garanzia dopo 150 raccolti (vedi sopra); prima l'ultima specie poteva mancare per oltre 2 mesi.
+- Pulsanti laterali su telefono: le parole lunghe si rimpiccioliscono invece di spezzarsi a metà; in tedesco Himmels-bericht e Himmels-tagebuch vanno a capo nel punto giusto.

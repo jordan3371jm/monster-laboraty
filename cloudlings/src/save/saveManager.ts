@@ -63,6 +63,8 @@ export interface Save {
   isles: Record<string, Plot[]>
   // v2.7
   /** Sky Journal: volume, day it started, counters at each chapter's opening, tasks taken ('ch:i'), milestones taken */
+  /** harvests on each island since its last new Cloudling (see isleFind) */
+  isleDry: Record<string, number>
   journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
 }
 
@@ -81,6 +83,7 @@ export function freshSave(): Save {
     chest: -1, bought: [], charm: false,
     evWeek: { week: -1, caught: [], claimed: false }, formsClaimed: 0, owned: [], skin: '', theme: '', lbBest: {},
     isle: 'meadow', isles: { meadow: plots },
+    isleDry: {},
     journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }
 }
@@ -102,6 +105,7 @@ function migrate(raw: unknown): Save {
   s.evWeek = { ...base.evWeek, ...(r.evWeek || {}) }
   s.lbBest = { ...(r.lbBest || {}) }
   // v2.7: the Sky Journal of an older save starts on the day of the update
+  if (!s.isleDry || typeof s.isleDry !== 'object' || Array.isArray(s.isleDry)) s.isleDry = {}
   s.journal = { ...base.journal, ...(r.journal || {}) }
   if (!s.journal.base || typeof s.journal.base !== 'object') s.journal.base = {}
   if (!Array.isArray(s.journal.done)) s.journal.done = []

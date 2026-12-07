@@ -299,6 +299,15 @@ export class Game {
     this.ui.classList.toggle('portrait', w / hh < 0.8)
     this.ui.classList.toggle('narrow', w < 520)
     this.hidePop()
+    requestAnimationFrame(() => this.fitLabels())
+    void document.fonts?.ready.then(() => this.fitLabels())
+  }
+  /** A long word (Cloudpedia, Leaderboard, Fusionsnest) is shrunk to fit its button instead of being cut in two. */
+  private fitLabels() {
+    for (const el of this.ui.querySelectorAll<HTMLElement>('.side-btn .lbl')) {
+      el.style.fontSize = ''
+      for (let k = 0.95; k >= 0.7 && el.scrollWidth > el.clientWidth; k -= 0.05) el.style.fontSize = k + 'em'
+    }
   }
 
   // ------------------------------------------------------------------ ui skeleton
@@ -742,7 +751,8 @@ export class Game {
     this.flight.giveUp()
     const mode = this.challengeRun ? 'classic' : r.mode
     const rescue = mode === 'flock' ? r.delivered * 8 : 0
-    const base = Math.round(r.drops * (r.landed && mode !== 'rush' ? 1.5 : 1)) + rescue
+    // a finished rush (the clock ran out) pays like a landing
+    const base = Math.round(r.drops * (r.landed || mode === 'rush' ? 1.5 : 1)) + rescue
     const dropsEl = h('span', 'big-num', String(base))
     const keys = Object.entries(r.caught)
     const bestKey = this.challengeRun ? 'challenge' : bestKeyOf(mode, r.biome)
@@ -913,7 +923,7 @@ export class Game {
       // away from Meadow Isle a plant can hide one of the island's own Cloudlings
       if (s.isle !== 'meadow') {
         s.stats.isleHarv++
-        const found = isleFind(s.isle, p.cloud)
+        const found = isleFind(s, s.isle, p.cloud)
         if (found) {
           s.stats.isleFinds++
           const isNew = addCloudling(s, found)
@@ -1662,7 +1672,7 @@ export class Game {
         s.lang = code
         await setLang(code)
         saveManager.touch(); saveManager.flush()
-        this.rebuildUi()
+        this.rebuildUi(); requestAnimationFrame(() => this.fitLabels())
       }, name))),
     ])
   }

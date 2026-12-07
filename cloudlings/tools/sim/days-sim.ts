@@ -79,7 +79,7 @@ function flight(challenge = false, mode: FlightMode = 'classic') {
   while (formsClaimable(s)) { const rw = formReward(s.formsClaimed); s.formsClaimed++; earn('forms', rw.drops); if (rw.egg) addCloudling(s, hatchEgg('rare')) }
   if (challenge) { s.challenge.tries++; for (const i of earnMedals(s, r.score)) { earn('challenge', MEDAL_REWARD[i].drops); s.stats.medals++; if (i === 2) s.stats.gold++; const e = (MEDAL_REWARD[i] as any).egg; if (e) addCloudling(s, hatchEgg(e)) } }
   else {
-    const got = Math.round(r.drops * (r.landed && r.mode !== 'rush' ? 1.5 : 1)) + (r.mode === 'flock' ? r.delivered * 8 : 0)
+    const got = Math.round(r.drops * (r.landed || r.mode === 'rush' ? 1.5 : 1)) + (r.mode === 'flock' ? r.delivered * 8 : 0)
     earn('flight_' + r.mode, got)
     const pm = (perMode[r.mode] ||= { n: 0, secs: 0, drops: 0, stars: 0 }); pm.n++; pm.secs += t; pm.drops += got; pm.stars += r.stars
     const key = r.mode === 'classic' ? r.biome : r.mode + ':' + r.biome
@@ -106,7 +106,7 @@ function session(day: number, k: number) {
   let ready = 0
   for (const [isle, plots] of Object.entries(s.isles)) for (const p of plots) if (p.cloud && p.progress >= plantFor(p.cloud).seconds) {
     const d = plantFor(p.cloud); earn('harvest', d.yield); addXp(d.xp); p.progress = 0; s.stats.harvests++; ready++; missionProgress(s, 'harvest', 1)
-    if (isle !== 'meadow') { s.stats.isleHarv++; const f = isleFind(isle, p.cloud, rng); if (f) { s.stats.isleFinds++; addCloudling(s, f); isleFinds++ } }
+    if (isle !== 'meadow') { s.stats.isleHarv++; const f = isleFind(s, isle, p.cloud, rng); if (f) { s.stats.isleFinds++; addCloudling(s, f); isleFinds++ } }
   }
   if (ready) found.push(`${ready} plants`)
   if (s.nest && s.nest.remaining <= 0) { addCloudling(s, s.nest.result); found.push('hatch ' + splitKey(s.nest.result).sp.rarity); s.nest = null; addXp(10) }
@@ -195,4 +195,5 @@ console.log('events completed:', evDone, '| forms:', s.formsClaimed * 15, '+ | e
 const allBought = s.plots.length >= 12 && s.decor.length >= DECOR.length && s.up.energy >= 8 && s.up.magnet >= 8 && s.up.dash >= 8
 console.log('everything bought:', allBought, '| skies open:', unlockedBiomes(s.level).length, '| save problems:', problems.length ? '\n  ' + problems.slice(0, 20).join('\n  ') : 'none')
 console.log('market spending:', JSON.stringify(spent), '| drops at end:', s.drops)
+console.log('isle species missing:', ISLE_SPECIES.filter((x) => !s.album[x.id]).map((x) => x.id + '(' + x.rarity + ',' + x.isle + ')').join(' '), '| ach', s.ach.length, '| decor', s.decor.length + '/' + DECOR.length, '| isles', Object.keys(s.isles).join(','))
 console.log('mutations seen:', Object.values(s.album).flat().filter((m) => m).length, '| rarities:', ['common', 'uncommon', 'rare', 'epic', 'legendary'].map((r) => r + ' ' + SPECIES.filter((x) => x.rarity === r && s.album[x.id]).length + '/' + SPECIES.filter((x) => x.rarity === r).length).join(', '))

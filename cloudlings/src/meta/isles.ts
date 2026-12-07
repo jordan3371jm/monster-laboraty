@@ -67,18 +67,31 @@ export function buyIsle(s: Save, id: string): boolean {
 
 // ---------------------------------------------------------------- island Cloudlings
 /** chance to find one of the island's own Cloudlings when harvesting a boosted plant there (and any other plant) */
-export const ISLE_FIND = 0.07
-export const ISLE_FIND_OTHER = 0.02
+export const ISLE_FIND = 0.05
+export const ISLE_FIND_OTHER = 0.015
 const FIND_WEIGHT: Record<string, number> = { uncommon: 6, rare: 3, epic: 1 }
 export const isleSpecies = (isle: string) => ISLE_SPECIES.filter((x) => x.isle === isle)
 
 /** After a harvest on an island: maybe a Cloudling of that island comes out of the plant (key) or nothing. */
-export function isleFind(isle: string, plant: string, rng = Math.random): string | null {
+/** after this many harvests on an island without a new Cloudling of its own, the next harvest brings one for sure */
+export const ISLE_DRY_MAX = 150
+/** After a harvest on an island: maybe a Cloudling of that island comes out of the plant (key) or nothing. */
+export function isleFind(s: Save, isle: string, plant: string, rng = Math.random): string | null {
   const pool = isleSpecies(isle)
   if (!pool.length) return null
-  const boosted = isleById(isle).boost.includes(splitKey(plant).sp.el[0])
-  if (rng() >= (boosted ? ISLE_FIND : ISLE_FIND_OTHER)) return null
-  let r = rng() * pool.reduce((a, x) => a + FIND_WEIGHT[x.rarity], 0)
-  const sp = pool.find((x) => (r -= FIND_WEIGHT[x.rarity]) < 0) ?? pool[0]
+  const missing = pool.filter((x) => !s.album[x.id])
+  const dry = (s.isleDry[isle] = (s.isleDry[isle] || 0) + 1)
+  const pick = (list: typeof pool) => {
+    let r = rng() * list.reduce((a, x) => a + FIND_WEIGHT[x.rarity], 0)
+    return list.find((x) => (r -= FIND_WEIGHT[x.rarity]) < 0) ?? list[0]
+  }
+  let sp: (typeof pool)[number]
+  if (missing.length && dry >= ISLE_DRY_MAX) sp = pick(missing)
+  else {
+    const boosted = isleById(isle).boost.includes(splitKey(plant).sp.el[0])
+    if (rng() >= (boosted ? ISLE_FIND : ISLE_FIND_OTHER)) return null
+    sp = pick(pool)
+  }
+  if (!s.album[sp.id]) s.isleDry[isle] = 0
   return makeKey(sp.id, rollMutation(rng))
 }
