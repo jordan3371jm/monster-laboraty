@@ -2,6 +2,7 @@ import {$} from '../core/dom.js';
 import {S} from '../core/state.js';
 import {E} from '../data/config.js';
 import {elOf,squad} from '../game/combat.js';
+import {xmas} from '../core/util.js';
 
 // ---- Effetti grafici: sfondo animato, scia delle fusioni, onde d'urto, proiettili in battaglia, monete che volano al contatore ----
 // Solo estetica: nessuna logica di gioco passa di qui. Con «riduci animazioni» quasi tutto viene saltato.
@@ -15,9 +16,10 @@ let W=0,H=0,dpr=1,P=[],lastW=0;
 function size(){if(!cx)return;dpr=Math.min(1.5,window.devicePixelRatio||1);W=app.clientWidth;H=app.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
 // Bolle e braci disegnate una volta sola per colore (sprite) e poi solo copiate: niente gradienti nuovi a ogni fotogramma
 const SPR={};
-function sprite(h,ember){const k=h+(ember?'e':'');if(SPR[k])return SPR[k];const c=document.createElement('canvas'),r=32;c.width=c.height=r*2;const g=c.getContext('2d');
- const gr=ember?g.createRadialGradient(r,r,0,r,r,r):g.createRadialGradient(r*.65,r*.65,r*.1,r,r,r);
- if(ember){gr.addColorStop(0,'hsla('+h+',100%,75%,.95)');gr.addColorStop(.35,'hsla('+h+',100%,55%,.5)');gr.addColorStop(1,'hsla('+h+',100%,50%,0)')}
+function sprite(h,ember,snow){const k=h+(ember?'e':'')+(snow?'s':'');if(SPR[k])return SPR[k];const c=document.createElement('canvas'),r=32;c.width=c.height=r*2;const g=c.getContext('2d');
+ const gr=ember||snow?g.createRadialGradient(r,r,0,r,r,r):g.createRadialGradient(r*.65,r*.65,r*.1,r,r,r);
+ if(snow){gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(235,245,255,.75)');gr.addColorStop(1,'rgba(220,235,255,0)')}
+ else if(ember){gr.addColorStop(0,'hsla('+h+',100%,75%,.95)');gr.addColorStop(.35,'hsla('+h+',100%,55%,.5)');gr.addColorStop(1,'hsla('+h+',100%,50%,0)')}
  else{gr.addColorStop(0,'hsla('+h+',90%,80%,.55)');gr.addColorStop(.7,'hsla('+h+',80%,55%,.12)');gr.addColorStop(1,'hsla('+h+',80%,60%,.35)')}
  g.fillStyle=gr;g.beginPath();g.arc(r,r,r,0,6.283);g.fill();return SPR[k]=c}
 function seed(w){P=[];const n=w===2?60:34;for(let i=0;i<n;i++)P.push(part(w,true))}
@@ -34,7 +36,11 @@ function frame(t){requestAnimationFrame(frame);if(!cx||document.hidden||t-t0<33)
   else{p.y-=p.v*dt;p.ph+=dt*(w===3?2:1);const x=p.x+Math.sin(p.ph)*(w===3?10:6);
    if(p.y<-20)Object.assign(p,part(w,false));
    const r=w===3?p.r*(2.2+.6*Math.sin(p.ph*3)):p.r;cx.drawImage(sprite(p.h,w===3),x-r,p.y-r,r*2,r*2)}}
- if(w===2&&Math.random()<dt*.25)shoot1()}
+ if(w===2&&Math.random()<dt*.25)shoot1();
+ if(SNOW){if(!SN.length)for(let i=0;i<55;i++)SN.push(flake(true));const fs=sprite(0,false,1); // neve di Natale sopra lo sfondo di ogni mondo
+  for(const f of SN){f.y+=f.v*dt;f.ph+=dt*f.s;if(f.y>H+10)Object.assign(f,flake(false));const x=f.x+Math.sin(f.ph)*14;cx.globalAlpha=f.a;cx.drawImage(fs,x-f.r,f.y-f.r,f.r*2,f.r*2)}cx.globalAlpha=1}}
+const SNOW=xmas(),SN=[];
+const flake=any=>({x:Math.random()*W,y:any?Math.random()*H:-10,r:Math.random()*3+1.8,v:Math.random()*22+14,ph:Math.random()*6.28,s:Math.random()+.5,a:Math.random()*.5+.45});
 let star=null;
 function shoot1(){if(star)return;const s=document.createElement('i');s.className='comet';s.style.left=(Math.random()*70+10)+'%';s.style.top=(Math.random()*30)+'%';app.appendChild(s);star=s;setTimeout(()=>{s.remove();star=null},1300)}
 if(cx&&typeof requestAnimationFrame==='function'){size();if(!calm())requestAnimationFrame(frame);addEventListener('resize',()=>{dirty=true});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{dirty=true}).observe(app)}

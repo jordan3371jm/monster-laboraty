@@ -13,7 +13,7 @@ tx:{
  m_merge:"Fusionne {n} monstres",m_win:"Gagne {n} niveaux",m_spawn:"Invoque {n} œufs",m_upg:"Achète {n} améliorations",
  colT:"📖 Collection",found:"Monstres découverts",rew:"Récompense",newm:"Nouveau monstre !",mall:"✨ Tout fusionner",nomerge:"Aucune paire à fusionner",
  t_fast:"⚡ Rapide",t_armor:"🛡️ Blindé",t_heal:"💚 Se régénère",t_boss:"BOSS",enr:"🔥 Enragé !",
- tut0:"1/2 · Touche « Invoquer un œuf » pour créer un monstre",tut1:"2/2 · Touche deux monstres identiques pour les fusionner",tut2:"3/3 · Va au Combat et affronte les ennemis !",tutEnd:"Bravo, tu sais jouer ! 🎉",
+ tut0:"1/2 · Touche « Invoquer un œuf » pour créer un monstre",tut1:"2/2 · Touche deux monstres identiques pour les fusionner",tut2:"3/3 · Va au Combat et affronte les ennemis !",tutEnd:"Bravo, tu sais jouer ! 🎉",xmas:"Cadeau de Noël !",
  trb:"🏆 Trophées",trT:"🏆 Trophées",trNew:"Nouveau trophée",
  tf_mg:"Fusionne {n} monstres",tf_sp:"Invoque {n} œufs",tf_st:"Atteins le niveau {n}",tf_lt:"Gagne {n} pièces au total",tf_tm:"Découvre le monstre n° {n}",tf_ev:"Attrape {n} événements",tf_pr:"Fais {n} invocations obscures",tf_dy:"Série de {n} jours",tf_ch:"Ouvre {n} coffres",
  sqT:"👥 Équipe",sqD:"Choisis jusqu'à 4 monstres pour combattre. Éléments : 🔥 bat 🌿, 🌿 bat 💧, 💧 bat 🔥 (+50 % avec l'avantage, -30 % sans).",sqAv:"Monstres du labo",sqAuto:"Auto (les plus forts)",sqMan:"Manuel",sqAutoL:"Auto",

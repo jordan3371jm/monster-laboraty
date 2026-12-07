@@ -6,4 +6,6 @@ function fmt(n,d){if(n<1000)return d&&n<10?n.toFixed(1):Math.floor(n)+'';if(!isF
 const hueOf=t=>t*27+[0,140,300][Math.min(2,Math.floor((t-1)/WS))]||0; // tinta della vasca: cambia per ogni mondo
 // Icona di un nemico: emoji così com'è, oppure '@nome' → immagine del mostro disegnato
 const ico=x=>typeof x==='string'&&x[0]==='@'?'<img class="mimg" src="m/'+x.slice(1)+'.webp" alt="" draggable="false">':x;
-export {fmt,hueOf,ico};
+// Periodo natalizio (1 dicembre – 6 gennaio, ora locale): neve sullo sfondo e regali 🎁 tra gli eventi casuali
+const xmas=(d=new Date())=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+export {fmt,hueOf,ico,xmas};
