@@ -27,7 +27,12 @@ export interface FlightOpts {
   /** 1 on the first Lost Flock flights, 0 after five: fewer birds and storms, a hit scatters one Cloudling */
   flockEase?: number
   weather?: Weather
+  /** the Weather Cloudling of the current weather (it only flies while that weather lasts) */
+  weatherSpecies?: Species
+  /** the Guardian of this sky: after a combo of GUARDIAN_COMBO it may come down (chance guardianChance) */
+  guardian?: string; guardianChance?: number
 }
+export const GUARDIAN_COMBO = 60
 export type FlightMode = 'classic' | 'rush' | 'flock' | 'endless' | 'zen'
 /** Calm flight: Cloudlings to gather for 2 and 3 stars */
 export const ZEN_GOAL = [8, 15]
@@ -170,6 +175,7 @@ export class Flight {
   private mirageMat = new THREE.MeshBasicMaterial({ color: '#ffb870', transparent: true, opacity: 0.5, depthWrite: false })
   private aurora = auroraRibbons()
   /** sky signature timers */
+  private guardianTried = false
   private sandT = 0; private rushT = 0; private propRow = 0; private stars = new Map<number, number>(); private starSet = 0
   mode: FlightMode = 'classic'
   private dropAcc = 0
@@ -238,7 +244,7 @@ export class Flight {
     this.sandT = 0; this.rushT = 0; this.propRow = 0; this.stars.clear(); this.visited.clear()
     this.parts.clear()
     this.nextRow = o.tutorial ? 30 : 45; this.rowsSinceRing = 0; this.nextWow = 26 + this.rng() * 8; this.wowCount = 0
-    this.goalSpawned = false; this.landT = 0
+    this.goalSpawned = false; this.landT = 0; this.guardianTried = false
     this.trailLeft = o.tutorial ? 5 : 0
     this.setBiome(o.biome)
     this.glider.rotation.set(0, 0, 0)
@@ -331,6 +337,8 @@ export class Flight {
     for (const ob of this.o.otherBiomes) for (const el of ob.elements) tab.push([BASE[el].id, 1])
     const fusion = SPECIES.find((s) => s.rarity !== 'legendary' && s.el.length === 2 && s.el.includes(b.elements[0]) && s.el.includes(b.elements[1]) && s.el[0] !== s.el[1])
     if (fusion) tab.push([fusion.id, 0.8 * (this.o.weather?.rare ?? 1) * (b.rare ?? 1)])
+    const ws = this.o.weatherSpecies
+    if (ws && !this.o.tutorial) tab.push([ws.id, ({ uncommon: 1.1, rare: 0.9, epic: 1.4 } as Record<string, number>)[ws.rarity] ?? 0.5])
     if (!this.o.tutorial) for (const s of this.o.event ?? []) tab.push([s.id, (({ uncommon: 2.4, rare: 0.8, epic: 0.28 } as Record<string, number>)[s.rarity] ?? 0.5) * (this.o.eventBoost ?? 1)])
     let r = this.rng() * tab.reduce((a, c) => a + c[1], 0)
     for (const [id, w] of tab) if ((r -= w) <= 0) return id
@@ -891,6 +899,16 @@ export class Flight {
     const before = comboMult(this.combo)
     this.combo++; this.comboT = 1.1
     this.result.bestCombo = Math.max(this.result.bestCombo, this.combo)
+    if (this.o.guardian && !this.guardianTried && this.combo >= GUARDIAN_COMBO && this.state === 'fly') {
+      this.guardianTried = true
+      if (this.rng() < (this.o.guardianChance ?? 0.3)) {
+        // the Guardian of this sky comes down right ahead, big and easy to catch
+        const key = makeKey(this.o.guardian, rollMutation(this.rng, '', this.o.weather?.mut ?? 1, this.o.weather?.favour ?? ''))
+        this.add('cloud', makeCloudling(key, 1.3), this.px * 0.5, THREE.MathUtils.clamp(this.py, FY0 + 1, FY1 - 1), -95, 1.4, { key })
+        for (let i = 0; i < 12; i++) this.spawnDrop(this.px * 0.5 + Math.sin(i) * 1.5, this.py + Math.cos(i) * 1.2, -80 - i * 1.4)
+        this.ev.onWow('guardian')
+      }
+    }
     const after = comboMult(this.combo)
     if (after > before) { this.ev.onPop('combo', x, y, z, after); this.ev.onSfx('combo', 1 + after * 0.12) }
   }

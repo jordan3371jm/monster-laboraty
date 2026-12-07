@@ -201,7 +201,7 @@
  "ach_combo_150": "Комбо 150",
  "achd_combo_150": "Набери комбо 150",
  "ach_species_30": "Облакопедия собрана",
- "achd_species_30": "Открой все виды",
+ "achd_species_30": "Открой первых 48 Cloudlings",
  "hurry": "Вылупить сейчас",
  "marketTitle": "Рынок дня",
  "marketInfo": "Новые предложения каждый день. Каждое можно купить один раз.",
@@ -400,5 +400,18 @@
  "albumJournalInfo": "Награда за 40 печатей в Небесном дневнике.",
  "loreHowIsle": "Собирай урожай на острове «{i}»",
  "loreHowJournal": "Награда Небесного дневника, том {n}",
- "isleClouds": "Cloudlings {a} / {b}"
+ "isleClouds": "Cloudlings {a} / {b}",
+ "albumWeather": "Погодные Cloudlings",
+ "albumWeatherInfo": "С {n} уровня острова у каждой погоды свой Cloudling: он летает, только пока держится эта погода. Смотри прогноз и возвращайся вовремя!",
+ "albumGuardians": "Стражи небес",
+ "albumGuardiansInfo": "С {n} уровня острова Страж неба может спуститься, когда ты наберёшь там комбо {c}. У каждого неба свой Страж.",
+ "loreHomeAll": "Все небеса",
+ "loreHowWeather": "Летай в погоду: {w}",
+ "loreHowGuardian": "Набери комбо {c} в небе «{b}»",
+ "fxCloud": "Cloudling: {n}",
+ "sp_guardian": "Спускается Страж!",
+ "ach_weather_all": "Наблюдатель погоды",
+ "achd_weather_all": "Найди всех 12 погодных Cloudlings",
+ "ach_guardians_all": "Друг Стражей",
+ "achd_guardians_all": "Встреть Стражей всех 6 небес"
 }

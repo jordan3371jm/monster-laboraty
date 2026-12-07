@@ -538,5 +538,113 @@
   "trait": "Cesur ve güvenilir",
   "likes": "Haritalar, yolculuklar ve gün doğumları",
   "fact": "İğnesi kuzeyi değil, en yakın arkadaşı gösterir."
+ },
+ "cirrus": {
+  "story": "Cirrus o kadar yüksekte yaşar ki yalnızca gökyüzünün tamamen açık olduğu günlerde aşağı iner. Diğer Cloudlinglere gökyüzünün güvenli olduğunu söylemek için uçurtmasını uçurur.",
+  "trait": "Sakin ve ileri görüşlü",
+  "likes": "Uçurtmalar, mavi gökyüzü ve uzak manzaralar",
+  "fact": "Yüz bulut uzaktaki bir adayı görebilir."
+ },
+ "puddles": {
+  "story": "Puddles bütün hafta güzel bir sağanak bekler. Yağmur başlayınca sarı şemsiyesini açar; kuru kalmak için değil, sesini sevdiği için.",
+  "trait": "Neşeli ve şapırtılı",
+  "likes": "Su birikintileri, yağmur botları ve tıpırdayan yağmur",
+  "fact": "Şemsiyeyle de şemsiyesiz de hiç kuru kalmadı."
+ },
+ "sunbeam": {
+  "story": "Sunbeam güneş tam ve parlakken ortaya çıkar. Bütün gün güneş gözlüğünü takar ve herkesi göz kırparak selamlar.",
+  "trait": "Havalı ve sıcakkanlı",
+  "likes": "Güneş gözlükleri, ılık taşlar ve limonata",
+  "fact": "Gözlüğü sadece tarz için: güneşe doğrudan bakabilir."
+ },
+ "pinwheel": {
+  "story": "Pinwheel her hafif esintiye biner ve renkli fırıldağını döndürür. Rüzgâr ne kadar hızlıysa o kadar mutlu mırıldanır.",
+  "trait": "Oyuncu ve kıpır kıpır",
+  "likes": "Dönen şeyler ve hafif rüzgârlar",
+  "fact": "Fırıldağı uyurken bile hiç durmaz."
+ },
+ "snowglobe": {
+  "story": "Snowglobe ilk karla birlikte gelir, başının üstünde kocaman bir kar tanesi taşır. Dokunduğu her tane minicik, parıldayan bir yıldıza dönüşür.",
+  "trait": "Sessiz ve hayalperest",
+  "likes": "Kar taneleri, sessizlik ve sıcak eldivenler",
+  "fact": "Kar tanelerinin hiçbiri birbirine benzemedi."
+ },
+ "boomer": {
+  "story": "Boomer fırtınaları her şeyden çok sever. Paratoneri her kıvılcımı yakalar ve gök gürültüsünden daha yüksek sesle güler.",
+  "trait": "Gürültücü ve korkusuz",
+  "likes": "Gök gürültüsü, büyük davullar ve dramatik gökyüzleri",
+  "fact": "Şimşekle gök gürültüsü arasındaki saniyeleri sayar ve hiç yanılmaz."
+ },
+ "wisp": {
+  "story": "Wisp yalnızca siste görünür, yuvarlak gözlüklerinin arkasından bakar. Bulutların arasındaki her gizli yolu bilir.",
+  "trait": "Utangaç ve bilge",
+  "likes": "Eski haritalar, sis ve sessiz kütüphaneler",
+  "fact": "Karanlıkta kitap okuyabilir ama sisi tercih eder."
+ },
+ "shimmer": {
+  "story": "Shimmer en sıcak günlerde gelir ve kâğıt yelpazesiyle serinler. Geçtiği yerde hava bir serap gibi titrer.",
+  "trait": "Ağırkanlı ve güneşli",
+  "likes": "Gölge, soğuk içecekler ve tembel öğleden sonralar",
+  "fact": "Koca bir vahayı ortaya çıkarabilir, ama yalnızca bir dakikalığına."
+ },
+ "wishling": {
+  "story": "Wishling yalnızca yıldız yağmuru sırasında gökten düşer, elinde kendi dilek yıldızı vardır. Onu yakalayan çobanlar dileklerinin gerçekleştiğini söyler.",
+  "trait": "Umutlu ve nazik",
+  "likes": "Dilekler, kayan yıldızlar ve geç geceler",
+  "fact": "Duyduğu her dileği minicik bir yıldıza yazıp saklar."
+ },
+ "goldie": {
+  "story": "Goldie yalnızca altın saatte, bütün gökyüzü bal gibi parladığında ortaya çıkar. Altın paralar etrafında küçük aylar gibi döner.",
+  "trait": "Cömert ve parıltılı",
+  "likes": "Parlayan şeyler ve onları paylaşmak",
+  "fact": "Hiç para harcamadı: hepsini hediye eder."
+ },
+ "borealis": {
+  "story": "Borealis yalnızca kutup ışıkları gökyüzünü aydınlatınca dans eder. Yeşil ve mor ışıktan bir kurdeleye sarılır.",
+  "trait": "Zarif ve gizemli",
+  "likes": "Dans, kutup ışıkları ve soğuk geceler",
+  "fact": "Kurdelesi ruh haline göre renk değiştirir."
+ },
+ "spectra": {
+  "story": "Spectra bir gökkuşağının bir buluta dokunduğu yerde doğar. Sırtında minik bir gökkuşağı taşır ve arkasında renkli izler bırakır.",
+  "trait": "Neşeli ve parlak",
+  "likes": "Bütün renkler bir arada",
+  "fact": "Aynı anda yedi renkte görülen tek Cloudling odur."
+ },
+ "verdantus": {
+  "story": "Verdantus ilk bahardan beri Pofuduk Çayırlar'ı korur. Yalnızca büyük bir ritimle uçan çobanlar onun ziyaretini kazanır.",
+  "trait": "Yumuşak ve sabırlı",
+  "likes": "Çiçekli çayırlar ve bahar yağmuru",
+  "fact": "Geçtiğinde Çayırlar'daki her çiçek ona doğru eğilir."
+ },
+ "summitus": {
+  "story": "Summitus Buzlu Zirveler'i en yüksek tepeden korur. Yalnızca uzun ve kusursuz uçan çobanlara iner.",
+  "trait": "Gururlu ve sağlam",
+  "likes": "Dağ zirveleri ve taze kar",
+  "fact": "Buzda bir kez bile kaymadı."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm Fırtına Lagünü'nün bulutlarının derinliklerinde uyur. Onu yalnızca uzun bir yakalama zinciri uyandırabilir.",
+  "trait": "Vahşi ve sadık",
+  "likes": "Şimşekler, dalgalar ve cesur pilotlar",
+  "fact": "Kükremesi her fırtınadan önce duyduğun gürlemedir."
+ },
+ "solarion": {
+  "story": "Solarion Altın Çöl'ü sıcak ve parlak tutar. Kavurucu sıcakta kombolarını sürdürebilen çobanlara görünür.",
+  "trait": "Sıcakkanlı ve asil",
+  "likes": "Gün batımları, altın kum ve uzun günler",
+  "fact": "Tacı öğle vakti çöl güneşinden daha sıcaktır."
+ },
+ "polaris": {
+  "story": "Polaris yolcuları Kutup Işığı Gecesi boyunca yönlendirir. Yalnızca bir yıldız kadar istikrarlı uçanlara iner.",
+  "trait": "Bilge ve dingin",
+  "likes": "Takımyıldızlar ve sakin geceler",
+  "fact": "Gökyüzü denizcileri yollarını hâlâ onun ışığıyla bulur."
+ },
+ "isleheart": {
+  "story": "Isleheart, bütün gökyüzlerinin buluştuğu Gökkuşağı Takımadaları'nın kalbidir. Yalnızca en usta çobanları karşılar.",
+  "trait": "Sıcak kalpli ve cesur",
+  "likes": "Bütün adalar ve bütün dostlar",
+  "fact": "Her gökyüzündeki her Cloudling'in adını bilir."
  }
 }

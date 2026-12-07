@@ -201,7 +201,7 @@
  "ach_combo_150": "Combo 150",
  "achd_combo_150": "Llega a un combo de 150",
  "ach_species_30": "Nubepedia completa",
- "achd_species_30": "Descubre todas las especies",
+ "achd_species_30": "Descubre los primeros 48 Cloudlings",
  "hurry": "Abrir ya",
  "marketTitle": "Mercado de hoy",
  "marketInfo": "Ofertas nuevas cada día. Cada una se compra una vez.",
@@ -400,5 +400,18 @@
  "albumJournalInfo": "El premio por 40 sellos en el Diario del Cielo.",
  "loreHowIsle": "Cosecha las plantas de {i}",
  "loreHowJournal": "Premio del Diario del Cielo, volumen {n}",
- "isleClouds": "Cloudlings {a} / {b}"
+ "isleClouds": "Cloudlings {a} / {b}",
+ "albumWeather": "Cloudlings del tiempo",
+ "albumWeatherInfo": "Desde el nivel {n} de la isla, cada tiempo trae su propio Cloudling: solo vuela mientras dura ese tiempo. ¡Mira el pronóstico y vuelve en el momento justo!",
+ "albumGuardians": "Guardianes de los cielos",
+ "albumGuardiansInfo": "Desde el nivel {n} de la isla, el Guardián de un cielo puede bajar cuando allí alcanzas un combo de {c}. Cada cielo tiene el suyo.",
+ "loreHomeAll": "Todos los cielos",
+ "loreHowWeather": "Vuela durante: {w}",
+ "loreHowGuardian": "Consigue un combo de {c} en {b}",
+ "fxCloud": "Cloudling: {n}",
+ "sp_guardian": "¡Baja un Guardián!",
+ "ach_weather_all": "Observador del tiempo",
+ "achd_weather_all": "Encuentra los 12 Cloudlings del tiempo",
+ "ach_guardians_all": "Amigo de los Guardianes",
+ "achd_guardians_all": "Conoce a los Guardianes de los 6 cielos"
 }

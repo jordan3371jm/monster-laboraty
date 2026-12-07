@@ -1,6 +1,6 @@
 // Daily challenge, sky balloon, achievements and decorations.
 import { seeded, utcDay, now } from '../core/time'
-import { BIOMES, SPECIES, MUTATIONS, type Biome } from '../creatures/species'
+import { BIOMES, SPECIES, MUTATIONS, COLLECTION, WEATHER_SPECIES, GUARDIAN_SPECIES, type Biome } from '../creatures/species'
 import decorData from '../../data/decor.json'
 import type { Save } from '../save/saveManager'
 
@@ -65,6 +65,8 @@ export const ACHIEVEMENTS: Ach[] = [
   { id: 'modes_all', reward: 250, test: (s) => ['rush', 'flock', 'endless', 'zen'].every((m) => Object.keys(s.bests).some((k) => k.startsWith(m + ':'))) },
   { id: 'skies_6', reward: 400, test: (s) => BIOMES.every((b) => Object.keys(s.bests).some((k) => k === b.id || k.endsWith(':' + b.id))), egg: 'rare' },
   { id: 'species_30', reward: 1000, test: (s) => albumCount(s) >= SPECIES.length, egg: 'rare' },
+  { id: 'weather_all', reward: 1500, test: (s) => WEATHER_SPECIES.every((x) => s.album[x.id]), egg: 'rare' },
+  { id: 'guardians_all', reward: 2500, test: (s) => GUARDIAN_SPECIES.every((x) => s.album[x.id]), egg: 'rare' },
 ]
 /** Newly reached achievements (marked as unlocked in the save). */
 export function checkAchievements(s: Save): Ach[] {
@@ -107,9 +109,9 @@ export function market(s: Save, day = utcDay()): Offer[] {
 
 // ---------------------------------------------------------------- collection of forms (species x mutation)
 /** every Cloudpedia species in its normal form and in each mutation */
-export const FORMS_TOTAL = SPECIES.length * (1 + MUTATIONS.length)
+export const FORMS_TOTAL = COLLECTION.length * (1 + MUTATIONS.length)
 export const FORM_STEP = 15
-export const formsCount = (s: Save) => SPECIES.reduce((a, x) => a + (s.album[x.id]?.length ?? 0), 0)
+export const formsCount = (s: Save) => COLLECTION.reduce((a, x) => a + (s.album[x.id]?.length ?? 0), 0)
 /** reward of the k-th milestone (k from 0): drops, and a rare egg every fourth */
 export const formReward = (k: number) => ({ drops: 250 + k * 120, egg: k % 4 === 3 })
 export const formsClaimable = (s: Save) => Math.floor(formsCount(s) / FORM_STEP) > s.formsClaimed

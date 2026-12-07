@@ -64,7 +64,8 @@ function accent(el: Element, side: number, out: THREE.BufferGeometry[]) {
 }
 
 /** the accessory that marks the Cloudlings of a weekly event */
-function eventDeco(kind: string, out: THREE.BufferGeometry[]) {
+function eventDeco(deco: string, out: THREE.BufferGeometry[]) {
+  const [kind, tint = '#ffd23f'] = deco.split(':')
   switch (kind) {
     case 'flower':
       for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; out.push(part(G.ball0, '#ff8fc4', { p: [-0.4 + Math.cos(a) * 0.1, 0.4 + Math.sin(a) * 0.1, 0.24], s: 0.07 })) }
@@ -111,6 +112,53 @@ function eventDeco(kind: string, out: THREE.BufferGeometry[]) {
     case 'moon': // a little crescent moon floating above the head
       for (let i = 0; i < 6; i++) { const a = -1.1 + (i / 5) * 2.2; out.push(part(G.ball0, '#fff3a0', { p: [Math.sin(a) * 0.16, 0.82 + Math.cos(a) * 0.16, 0], s: 0.06 - Math.abs(a) * 0.012 })) }
       break
+    // ---- Weather Cloudlings
+    case 'kite': // a little kite on a string
+      out.push(part(G.box, '#ff6f61', { p: [0.52, 0.72, -0.1], s: [0.16, 0.16, 0.02], r: [0, 0, 0.785] }), part(G.box, '#ffd23f', { p: [0.52, 0.72, -0.08], s: [0.03, 0.22, 0.02], r: [0, 0, 0.785] }))
+      out.push(part(G.cyl, '#ffffff', { p: [0.42, 0.42, -0.06], s: [0.008, 0.26, 0.008], r: [0, 0, 0.4] }))
+      break
+    case 'umbrella':
+      out.push(part(G.ball1, '#ffd23f', { p: [0.28, 0.62, 0], s: [0.34, 0.14, 0.34] }), part(G.cyl, '#8a5a3c', { p: [0.28, 0.4, 0], s: [0.02, 0.24, 0.02] }))
+      break
+    case 'shades': // sunglasses
+      for (const x of [-0.16, 0.16]) out.push(part(G.cyl, '#2b2d4a', { p: [x, 0.06, 0.47], s: [0.1, 0.02, 0.08], r: [Math.PI / 2, 0, 0] }))
+      out.push(part(G.box, '#2b2d4a', { p: [0, 0.08, 0.47], s: [0.14, 0.02, 0.02] }))
+      break
+    case 'pinwheel':
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; out.push(part(G.cone, ['#ff6f9f', '#4fc9a4', '#ffd23f', '#58a6f0'][i], { p: [0.42 + Math.cos(a) * 0.08, 0.62 + Math.sin(a) * 0.08, 0.1], s: [0.06, 0.12, 0.02], r: [0, 0, a] })) }
+      out.push(part(G.cyl, '#8a5a3c', { p: [0.42, 0.42, 0.1], s: [0.015, 0.2, 0.015] }))
+      break
+    case 'flake': // a big snowflake floating above
+      for (let i = 0; i < 3; i++) out.push(part(G.box, '#ffffff', { p: [0, 0.8, 0], s: [0.03, 0.3, 0.03], r: [0, 0, (i / 3) * Math.PI] }))
+      out.push(part(G.ball0, '#bfe8ff', { p: [0, 0.8, 0.02], s: 0.05 }))
+      break
+    case 'rod': // a lightning-rod antenna
+      out.push(part(G.cyl, '#b0b4c8', { p: [0, 0.66, 0], s: [0.02, 0.24, 0.02] }), part(G.ball0, '#ffe066', { p: [0, 0.92, 0], s: 0.07 }))
+      break
+    case 'specs': // round spectacles
+      for (const x of [-0.16, 0.16]) out.push(part(G.torus, '#8a6a4a', { p: [x, 0.05, 0.46], s: [0.11, 0.11, 0.06] }))
+      break
+    case 'fan': // a paper hand fan
+      for (let i = 0; i < 5; i++) out.push(part(G.box, i % 2 ? '#ff7a45' : '#fff1d6', { p: [0.46, -0.34, 0.24], s: [0.04, 0.22, 0.01], r: [0, 0, -0.6 + i * 0.3] }))
+      break
+    case 'wishstar': // a wishing star above the head
+      out.push(part(starGeo, '#fff3a0', { p: [0, 0.86, 0], s: 0.2 }))
+      for (let i = 0; i < 3; i++) out.push(part(G.ball0, '#fff3a0', { p: [0.18 + i * 0.1, 0.76 - i * 0.06, -0.05], s: 0.03 - i * 0.006 }))
+      break
+    case 'coins': // a ring of gold coins
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; out.push(part(G.cyl, '#ffcf40', { p: [Math.cos(a) * 0.32, 0.72, Math.sin(a) * 0.32], s: [0.07, 0.015, 0.07], r: [Math.PI / 2, a, 0] })) }
+      break
+    case 'ribbon': // an aurora ribbon waving around
+      for (let i = 0; i < 7; i++) out.push(part(G.ball1, ['#7af5c8', '#8fd9ff', '#c9a8ff'][i % 3], { p: [-0.48 + i * 0.16, 0.66 + Math.sin(i) * 0.08, -0.05], s: [0.09, 0.05, 0.04] }))
+      break
+    case 'rainbow': // a tiny rainbow arc
+      ;['#ff6f61', '#ffb829', '#ffe066', '#5fbf6a', '#58a6f0', '#8a6fe8'].forEach((c, k) => { for (let i = 0; i < 7; i++) { const a = -1.3 + (i / 6) * 2.6, r = 0.36 - k * 0.035; out.push(part(G.ball0, c, { p: [Math.sin(a) * r, 0.5 + Math.cos(a) * r, -0.12], s: 0.03 })) } })
+      break
+    // ---- Sky Guardians: a crown in the colour of their sky
+    case 'crown':
+      out.push(part(G.cyl, tint, { p: [0, 0.6, 0], s: [0.24, 0.07, 0.24] }))
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; out.push(part(G.cone, tint, { p: [Math.cos(a) * 0.2, 0.7, Math.sin(a) * 0.2], s: [0.05, 0.11, 0.05] }), part(G.ball0, '#ffffff', { p: [Math.cos(a) * 0.2, 0.79, Math.sin(a) * 0.2], s: 0.025 })) }
+      break
     // ---- Sky Journal prizes
     case 'quill': // a feather pen behind the ear
       out.push(part(G.cone, '#ffffff', { p: [0.4, 0.46, 0], s: [0.07, 0.34, 0.04], r: [0, 0, -0.6] }), part(G.cyl, '#3f4fa0', { p: [0.27, 0.27, 0], s: [0.02, 0.1, 0.02], r: [0, 0, -0.6] }))
@@ -153,7 +201,7 @@ export function cloudlingGeometry(key: string): THREE.BufferGeometry {
   els.forEach((e, i) => accent(e, els.length === 1 ? 0 : i === 0 ? -1 : 1, p))
   if (sp.el[0] === sp.el[1]) p.push(part(G.octa, ELEMENT_COLOR[sp.el[0]], { p: [0, 0.78, 0], s: [0.1, 0.16, 0.1] }))
   if (sp.deco) eventDeco(sp.deco, p)
-  if (sp.rarity === 'legendary')
+  if (sp.rarity === 'legendary' && !sp.guardian)
     for (let i = 0; i < 3; i++) p.push(part(G.octa, '#fff3a0', { p: [(i - 1) * 0.24, 0.74 + (i === 1 ? 0.1 : 0), 0], s: [0.07, 0.12, 0.07] }))
   g = merge(p)
   cache.set(key, g)

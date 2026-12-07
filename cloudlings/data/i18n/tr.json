@@ -201,7 +201,7 @@
  "ach_combo_150": "Kombo 150",
  "achd_combo_150": "150'lik komboya ulaş",
  "ach_species_30": "Bulutpedi tamam",
- "achd_species_30": "Tüm türleri keşfet",
+ "achd_species_30": "İlk 48 Cloudlingi keşfet",
  "hurry": "Hemen çıkar",
  "marketTitle": "Bugünün pazarı",
  "marketInfo": "Her gün yeni teklifler. Her biri bir kez alınabilir.",
@@ -400,5 +400,18 @@
  "albumJournalInfo": "Gökyüzü Günlüğü'ndeki 40 mührün ödülü.",
  "loreHowIsle": "{i} üzerindeki bitkileri hasat et",
  "loreHowJournal": "Gökyüzü Günlüğü ödülü, cilt {n}",
- "isleClouds": "Cloudling'ler {a} / {b}"
+ "isleClouds": "Cloudling'ler {a} / {b}",
+ "albumWeather": "Hava Cloudlingleri",
+ "albumWeatherInfo": "Ada seviyesi {n}'den itibaren her havanın kendi Cloudling'i var: yalnızca o hava sürerken uçar. Tahmine bak ve doğru zamanda geri gel!",
+ "albumGuardians": "Gökyüzü Muhafızları",
+ "albumGuardiansInfo": "Ada seviyesi {n}'den itibaren, bir gökyüzünde {c} kombo yaptığında oranın Muhafızı aşağı inebilir. Her gökyüzünün kendi Muhafızı var.",
+ "loreHomeAll": "Tüm gökyüzleri",
+ "loreHowWeather": "Hava şuyken uç: {w}",
+ "loreHowGuardian": "{b} gökyüzünde {c} kombo yap",
+ "fxCloud": "Cloudling: {n}",
+ "sp_guardian": "Bir Muhafız iniyor!",
+ "ach_weather_all": "Hava gözlemcisi",
+ "achd_weather_all": "12 Hava Cloudlingini de bul",
+ "ach_guardians_all": "Muhafızların dostu",
+ "achd_guardians_all": "6 gökyüzünün Muhafızlarıyla tanış"
 }

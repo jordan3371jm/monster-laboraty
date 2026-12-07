@@ -538,5 +538,113 @@
   "trait": "Coraggiosa e affidabile",
   "likes": "Le mappe, i viaggi e le albe",
   "fact": "Il suo ago non punta a nord, ma verso l'amico più vicino."
+ },
+ "cirrus": {
+  "story": "Cirrus vive così in alto che scende solo nei giorni di cielo perfettamente sereno. Fa volare il suo aquilone per dire agli altri Cloudlings che il cielo è sicuro.",
+  "trait": "Calmo e lungimirante",
+  "likes": "Gli aquiloni, il cielo azzurro e i panorami",
+  "fact": "Riesce a vedere un'isola da cento nuvole di distanza."
+ },
+ "puddles": {
+  "story": "Puddles aspetta tutta la settimana un bell'acquazzone. Quando inizia a piovere apre il suo ombrello giallo, non per restare asciutto, ma perché gli piace il rumore.",
+  "trait": "Allegro e pasticcione",
+  "likes": "Le pozzanghere, gli stivali e la pioggia che tamburella",
+  "fact": "Non è mai rimasto asciutto, con o senza ombrello."
+ },
+ "sunbeam": {
+  "story": "Sunbeam esce quando il sole è pieno e splendente. Porta gli occhiali da sole tutto il giorno e saluta tutti con un occhiolino.",
+  "trait": "Simpatico e alla moda",
+  "likes": "Gli occhiali da sole, i sassi caldi e la limonata",
+  "fact": "I suoi occhiali sono solo per stile: può guardare il sole senza problemi."
+ },
+ "pinwheel": {
+  "story": "Pinwheel cavalca ogni brezza leggera facendo girare la sua girandola colorata. Più il vento è veloce, più canticchia felice.",
+  "trait": "Giocherellone e irrequieto",
+  "likes": "Le cose che girano e le folate gentili",
+  "fact": "La sua girandola non si ferma mai, nemmeno mentre dorme."
+ },
+ "snowglobe": {
+  "story": "Snowglobe arriva con la prima nevicata, portando un grande fiocco di neve sopra la testa. Ogni fiocco che tocca diventa una minuscola stella scintillante.",
+  "trait": "Silenzioso e sognatore",
+  "likes": "I fiocchi di neve, il silenzio e le muffole calde",
+  "fact": "Nessuno dei suoi fiocchi di neve è mai stato uguale a un altro."
+ },
+ "boomer": {
+  "story": "Boomer ama i temporali più di ogni altra cosa. Il suo parafulmine cattura ogni scintilla e ride più forte del tuono.",
+  "trait": "Rumoroso e senza paura",
+  "likes": "I tuoni, i tamburi e i cieli drammatici",
+  "fact": "Conta i secondi tra lampo e tuono e non sbaglia mai."
+ },
+ "wisp": {
+  "story": "Wisp si mostra solo nella nebbia, scrutando attraverso i suoi occhialini rotondi. Conosce ogni sentiero nascosto tra le nuvole.",
+  "trait": "Timido e saggio",
+  "likes": "Le vecchie mappe, la nebbia e le biblioteche silenziose",
+  "fact": "Sa leggere un libro al buio, ma preferisce la nebbia."
+ },
+ "shimmer": {
+  "story": "Shimmer arriva nei giorni più caldi, sventolandosi con un ventaglio di carta. Dove passa, l'aria tremola come un miraggio.",
+  "trait": "Lento e solare",
+  "likes": "L'ombra, le bibite fresche e i pomeriggi pigri",
+  "fact": "Sa far apparire un'intera oasi, ma solo per un minuto."
+ },
+ "wishling": {
+  "story": "Wishling cade dal cielo solo durante una pioggia di stelle, stringendo una stella dei desideri tutta sua. I pastori che lo catturano dicono che i loro desideri si avverano.",
+  "trait": "Speranzoso e gentile",
+  "likes": "I desideri, le stelle cadenti e le notti tarde",
+  "fact": "Conserva ogni desiderio che sente, scritto su una minuscola stella."
+ },
+ "goldie": {
+  "story": "Goldie esce solo nell'ora d'oro, quando tutto il cielo brilla come il miele. Le monete d'oro gli girano intorno come piccole lune.",
+  "trait": "Generoso e scintillante",
+  "likes": "Le cose che luccicano e dividerle con gli amici",
+  "fact": "Non ha mai speso una moneta: le regala tutte."
+ },
+ "borealis": {
+  "story": "Borealis danza solo quando l'aurora illumina il cielo. Si avvolge in un nastro di luce verde e viola.",
+  "trait": "Elegante e misterioso",
+  "likes": "La danza, l'aurora boreale e le notti fredde",
+  "fact": "Il suo nastro cambia colore a seconda dell'umore."
+ },
+ "spectra": {
+  "story": "Spectra nasce dove un arcobaleno tocca una nuvola. Porta un piccolo arcobaleno sulla schiena e lascia scie colorate dietro di sé.",
+  "trait": "Gioioso e luminoso",
+  "likes": "Tutti i colori insieme",
+  "fact": "È l'unico Cloudling che si vede in sette colori nello stesso momento."
+ },
+ "verdantus": {
+  "story": "Verdantus veglia sui Prati Soffici fin dalla primissima primavera. Solo i pastori che volano con un gran ritmo ricevono la sua visita.",
+  "trait": "Gentile e paziente",
+  "likes": "I prati in fiore e la pioggia di primavera",
+  "fact": "Ogni fiore dei Prati si inchina verso di lui quando passa."
+ },
+ "summitus": {
+  "story": "Summitus protegge le Vette Gelate dalla cima più alta. Scende solo dai pastori che fanno un volo lungo e senza errori.",
+  "trait": "Fiero e saldo",
+  "likes": "Le cime delle montagne e la neve fresca",
+  "fact": "Non è mai scivolato sul ghiaccio, nemmeno una volta."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm dorme nel profondo delle nuvole della Laguna Tempesta. Solo una lunga catena di catture riesce a svegliarlo.",
+  "trait": "Selvaggio e leale",
+  "likes": "I fulmini, le onde e i piloti coraggiosi",
+  "fact": "Il suo ruggito è il brontolio che senti prima di ogni temporale."
+ },
+ "solarion": {
+  "story": "Solarion tiene caldo e luminoso il Deserto d'Oro. Appare ai pastori che riescono a mantenere la combo sotto il sole cocente.",
+  "trait": "Caloroso e nobile",
+  "likes": "I tramonti, la sabbia dorata e le giornate lunghe",
+  "fact": "La sua corona è più calda del sole del deserto a mezzogiorno."
+ },
+ "polaris": {
+  "story": "Polaris guida i viaggiatori attraverso la Notte Aurora. Scende solo da chi vola con la costanza di una stella.",
+  "trait": "Saggio e sereno",
+  "likes": "Le costellazioni e le notti tranquille",
+  "fact": "I marinai del cielo trovano ancora la strada grazie alla sua luce."
+ },
+ "isleheart": {
+  "story": "Isleheart è il cuore dell'Arcipelago Arcobaleno, il luogo dove tutti i cieli si incontrano. Accoglie solo i pastori più abili.",
+  "trait": "Generoso e coraggioso",
+  "likes": "Tutte le isole e tutti gli amici",
+  "fact": "Conosce il nome di ogni Cloudling di ogni cielo."
  }
 }

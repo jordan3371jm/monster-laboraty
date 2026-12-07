@@ -1,0 +1,222 @@
+{
+ "weather": [
+  {
+   "id": "cirrus",
+   "name": "Cirrus",
+   "el": [
+    "wind",
+    "sun"
+   ],
+   "rarity": "uncommon",
+   "color": "#cfeaff",
+   "weather": "clear",
+   "deco": "kite"
+  },
+  {
+   "id": "puddles",
+   "name": "Puddles",
+   "el": [
+    "rain",
+    "fog"
+   ],
+   "rarity": "uncommon",
+   "color": "#8ec5ff",
+   "weather": "shower",
+   "deco": "umbrella"
+  },
+  {
+   "id": "sunbeam",
+   "name": "Sunbeam",
+   "el": [
+    "sun",
+    "wind"
+   ],
+   "rarity": "uncommon",
+   "color": "#ffe27a",
+   "weather": "sunny",
+   "deco": "shades"
+  },
+  {
+   "id": "pinwheel",
+   "name": "Pinwheel",
+   "el": [
+    "wind",
+    "rain"
+   ],
+   "rarity": "uncommon",
+   "color": "#a8f0d2",
+   "weather": "breezy",
+   "deco": "pinwheel"
+  },
+  {
+   "id": "snowglobe",
+   "name": "Snowglobe",
+   "el": [
+    "snow",
+    "star"
+   ],
+   "rarity": "rare",
+   "color": "#e6f4ff",
+   "weather": "snowfall",
+   "deco": "flake"
+  },
+  {
+   "id": "boomer",
+   "name": "Boomer",
+   "el": [
+    "thunder",
+    "rain"
+   ],
+   "rarity": "rare",
+   "color": "#9a92e0",
+   "weather": "storm",
+   "deco": "rod"
+  },
+  {
+   "id": "wisp",
+   "name": "Wisp",
+   "el": [
+    "fog",
+    "star"
+   ],
+   "rarity": "rare",
+   "color": "#cfd3ea",
+   "weather": "mist",
+   "deco": "specs"
+  },
+  {
+   "id": "shimmer",
+   "name": "Shimmer",
+   "el": [
+    "heat",
+    "sun"
+   ],
+   "rarity": "rare",
+   "color": "#ffb27a",
+   "weather": "heatwave",
+   "deco": "fan"
+  },
+  {
+   "id": "wishling",
+   "name": "Wishling",
+   "el": [
+    "star",
+    "fog"
+   ],
+   "rarity": "epic",
+   "color": "#d9ccff",
+   "weather": "starfall",
+   "deco": "wishstar"
+  },
+  {
+   "id": "goldie",
+   "name": "Goldie",
+   "el": [
+    "sun",
+    "star"
+   ],
+   "rarity": "epic",
+   "color": "#ffd966",
+   "weather": "golden",
+   "deco": "coins"
+  },
+  {
+   "id": "borealis",
+   "name": "Borealis",
+   "el": [
+    "snow",
+    "star"
+   ],
+   "rarity": "epic",
+   "color": "#a8f5d8",
+   "weather": "aurora",
+   "deco": "ribbon"
+  },
+  {
+   "id": "spectra",
+   "name": "Spectra",
+   "el": [
+    "rain",
+    "sun"
+   ],
+   "rarity": "epic",
+   "color": "#ffc6e6",
+   "weather": "rainbow",
+   "deco": "rainbow"
+  }
+ ],
+ "guardians": [
+  {
+   "id": "verdantus",
+   "name": "Verdantus",
+   "el": [
+    "rain",
+    "sun"
+   ],
+   "rarity": "legendary",
+   "color": "#b8f0a0",
+   "guardian": "meadows",
+   "deco": "crown:#4caf50"
+  },
+  {
+   "id": "summitus",
+   "name": "Summitus",
+   "el": [
+    "snow",
+    "wind"
+   ],
+   "rarity": "legendary",
+   "color": "#e0f0ff",
+   "guardian": "peaks",
+   "deco": "crown:#5f8fe0"
+  },
+  {
+   "id": "stormwyrm",
+   "name": "Stormwyrm",
+   "el": [
+    "thunder",
+    "fog"
+   ],
+   "rarity": "legendary",
+   "color": "#8fa8d8",
+   "guardian": "lagoon",
+   "deco": "crown:#7a6fd6"
+  },
+  {
+   "id": "solarion",
+   "name": "Solarion",
+   "el": [
+    "heat",
+    "sun"
+   ],
+   "rarity": "legendary",
+   "color": "#ffc77a",
+   "guardian": "desert",
+   "deco": "crown:#ff7a45"
+  },
+  {
+   "id": "polaris",
+   "name": "Polaris",
+   "el": [
+    "star",
+    "snow"
+   ],
+   "rarity": "legendary",
+   "color": "#c8f0ff",
+   "guardian": "aurora",
+   "deco": "crown:#3fc6d9"
+  },
+  {
+   "id": "isleheart",
+   "name": "Isleheart",
+   "el": [
+    "rain",
+    "star"
+   ],
+   "rarity": "legendary",
+   "color": "#ffd0e8",
+   "guardian": "archipelago",
+   "deco": "crown:#ff6f9f"
+  }
+ ]
+}

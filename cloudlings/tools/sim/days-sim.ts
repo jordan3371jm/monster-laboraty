@@ -11,7 +11,7 @@ import { formsClaimable, formReward } from '../../src/meta/progress'
 import { BotInput, SKILLS } from './bot'
 import { growAll, buyIsle, isleFind, ISLES, isleById } from '../../src/meta/isles'
 import { refreshJournal, chapterView, claimTask, mileReady, mileReward, MILES, CHAPTER_COUNT } from '../../src/meta/journal'
-import { ISLE_SPECIES, JOURNAL_SPECIES } from '../../src/creatures/species'
+import { ISLE_SPECIES, JOURNAL_SPECIES, WEATHER_SPECIES, GUARDIAN_SPECIES, WEATHER_CL_LEVEL, GUARDIAN_LEVEL, GUARDIAN_CHANCE, weatherSpecies, guardianOf } from '../../src/creatures/species'
 import { seeded, utcDay } from '../../src/core/time'
 import { freshSave, type Save } from '../../src/save/saveManager'
 import {
@@ -63,7 +63,9 @@ function flight(challenge = false, mode: FlightMode = 'classic') {
       inSeason: s.flights < 2 ? [] : b.inSeason, rare: b.rare, goal: 1300 + 120 * Math.min(s.flights, 14),
       maxEnergy: 100 + 15 * s.up.energy, magnet: 1.7 + 0.22 * s.up.magnet, dashCooldown: 5 - 0.35 * s.up.dash, lowQuality: true,
       weather: s.flights === 0 ? undefined : w, ease: s.flights < 3 ? 1 : s.flights < 6 ? 0.5 : 0, mode: s.flights < 2 ? 'classic' : mode, starScale: 1 + 0.03 * (s.up.energy + s.up.magnet + s.up.dash), flockEase: Math.max(0, 1 - s.stats.flock / 5),
-      event: s.flights >= 2 ? currentEvent(SIMT).ev.species : undefined, eventBoost: biome.id === currentEvent(SIMT).sky.id ? 1.6 : 1 } as any)
+      event: s.flights >= 2 ? currentEvent(SIMT).ev.species : undefined, eventBoost: biome.id === currentEvent(SIMT).sky.id ? 1.6 : 1,
+      weatherSpecies: s.level >= WEATHER_CL_LEVEL ? weatherSpecies(w.id) : undefined,
+      guardian: s.level >= GUARDIAN_LEVEL && mode !== 'zen' ? guardianOf(biome.id)?.id : undefined, guardianChance: GUARDIAN_CHANCE } as any)
   }
   let t = 0
   while (t < 900) { input.think(fl as any, 1 / 60); fl.update(1 / 60); t += 1 / 60; if (fl.state === 'down' || fl.state === 'done' || (fl.state === 'landing' && (fl as any).landT > 1.5)) break }
@@ -184,7 +186,7 @@ for (let day = 1; day <= DAYS; day++) {
     found.push(`[${f.join(', ') || 'nothing new'}]`)
   }
   const album = Object.keys(s.album).length
-  log.push(`day ${String(day).padStart(2)} lvl ${String(s.level).padStart(2)} album ${String(album).padStart(2)}/${SPECIES.length} drops ${String(s.drops).padStart(5)} plots ${s.plots.length} decor ${s.decor.length} up ${s.up.energy}/${s.up.magnet}/${s.up.dash} inv ${Object.values(s.inv).reduce((a, b) => a + b, 0)} ach ${s.ach.length} | isles ${Object.keys(s.isles).length} isleCl ${ISLE_SPECIES.filter((x) => s.album[x.id]).length}/16 journal v${s.journal.vol} stamps ${s.journal.done.length}/40 | on return: ${found.join(' ')}`)
+  log.push(`day ${String(day).padStart(2)} lvl ${String(s.level).padStart(2)} album ${String(album).padStart(2)}/${SPECIES.length} drops ${String(s.drops).padStart(5)} plots ${s.plots.length} decor ${s.decor.length} up ${s.up.energy}/${s.up.magnet}/${s.up.dash} inv ${Object.values(s.inv).reduce((a, b) => a + b, 0)} ach ${s.ach.length} | isles ${Object.keys(s.isles).length} isleCl ${ISLE_SPECIES.filter((x) => s.album[x.id]).length}/16 journal v${s.journal.vol} stamps ${s.journal.done.length}/40 | wCl ${WEATHER_SPECIES.filter((x) => s.album[x.id]).length}/12 guard ${GUARDIAN_SPECIES.filter((x) => s.album[x.id]).length}/6 | on return: ${found.join(' ')}`)
 }
 console.log(`=== ${DAYS} days, ${SPD} sessions/day, ${FPS} flights/session, ${skill.name} ===`)
 console.log(log.join('\n'))
@@ -195,5 +197,6 @@ console.log('events completed:', evDone, '| forms:', s.formsClaimed * 15, '+ | e
 const allBought = s.plots.length >= 12 && s.decor.length >= DECOR.length && s.up.energy >= 8 && s.up.magnet >= 8 && s.up.dash >= 8
 console.log('everything bought:', allBought, '| skies open:', unlockedBiomes(s.level).length, '| save problems:', problems.length ? '\n  ' + problems.slice(0, 20).join('\n  ') : 'none')
 console.log('market spending:', JSON.stringify(spent), '| drops at end:', s.drops)
+console.log('weather missing:', WEATHER_SPECIES.filter((x) => !s.album[x.id]).map((x) => x.id + '(' + x.weather + ')').join(' '), '| guardians missing:', GUARDIAN_SPECIES.filter((x) => !s.album[x.id]).map((x) => x.id).join(' '))
 console.log('isle species missing:', ISLE_SPECIES.filter((x) => !s.album[x.id]).map((x) => x.id + '(' + x.rarity + ',' + x.isle + ')').join(' '), '| ach', s.ach.length, '| decor', s.decor.length + '/' + DECOR.length, '| isles', Object.keys(s.isles).join(','))
 console.log('mutations seen:', Object.values(s.album).flat().filter((m) => m).length, '| rarities:', ['common', 'uncommon', 'rare', 'epic', 'legendary'].map((r) => r + ' ' + SPECIES.filter((x) => x.rarity === r && s.album[x.id]).length + '/' + SPECIES.filter((x) => x.rarity === r).length).join(', '))

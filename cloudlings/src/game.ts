@@ -2,13 +2,14 @@ import * as THREE from 'three'
 import { platform } from './platform/bridge'
 import { saveManager, type Save } from './save/saveManager'
 import { secondsAway, OFFLINE_CAP_S, fmtTime, utcDay, now } from './core/time'
-import { Flight, starLine, ENDLESS_STARS, FLOCK_SIZE, RUSH_SECONDS, ZEN_GOAL, type FlightResult, type FlightMode } from './flight/flight'
+import { Flight, starLine, ENDLESS_STARS, FLOCK_SIZE, RUSH_SECONDS, ZEN_GOAL, GUARDIAN_COMBO, type FlightResult, type FlightMode } from './flight/flight'
 import { FlightInput } from './flight/input'
 import { Island, VISITOR_SPOTS } from './island/island'
 import { portrait } from './creatures/cloudling'
 import {
   SPECIES, RARITIES, MUTATIONS, EVENTS, ELEMENT_COLOR, splitKey, addCloudling, removeCloudling, fuse, plantFor, unlockedBiomes, xpNeed,
   plotCost, upgradeCost, MAX_PLOTS, MAX_UPGRADE, BIOMES, type Biome, plotsForLevel, upgradeCap, hurryCost, releaseValue, KEEP, byId, EVENT_SPECIES, ISLE_SPECIES, JOURNAL_SPECIES,
+  COLLECTION, WEATHER_SPECIES, GUARDIAN_SPECIES, WEATHER_CL_LEVEL, GUARDIAN_LEVEL, GUARDIAN_CHANCE, weatherSpecies, guardianOf,
 } from './creatures/species'
 import { bulletin, startDay, commitLogin, missionProgress, claimable, hatchEgg, LOGIN_REWARDS, type LoginReward } from './meta/daily'
 import { currentWeather, forecast, weatherAt, slotOf, type Weather } from './meta/weather'
@@ -720,6 +721,8 @@ export class Game {
         starScale: 1 + 0.03 * (s.up.energy + s.up.magnet + s.up.dash),
         flockEase: Math.max(0, 1 - s.stats.flock / 5),
         ease: s.flights < 3 ? 1 : s.flights < 6 ? 0.5 : 0,
+        weatherSpecies: s.level >= WEATHER_CL_LEVEL ? weatherSpecies(this.weather.id) : undefined,
+        guardian: s.level >= GUARDIAN_LEVEL && this.flightMode !== 'zen' ? guardianOf(biome.id)?.id : undefined, guardianChance: GUARDIAN_CHANCE,
       })
     }
     this.setMode('flight')
@@ -1049,6 +1052,8 @@ export class Game {
       if (w.drops > 1) out.push(t('fxDrops', { n: Math.round((w.drops - 1) * 100) }))
       if (w.rare > 1) out.push(t('fxRare'))
       if (w.id === 'breezy') out.push(t('fxDash'))
+      const wc = weatherSpecies(w.id)
+      if (wc && this.save.level >= WEATHER_CL_LEVEL) out.push(t('fxCloud', { n: this.save.album[wc.id] ? wc.name : '???' }))
       return out.length ? out : [t('fxNone')]
     }
     const row = (w: Weather, when: string, now_ = false) => h('div', 'w-row' + (now_ ? ' now' : '') + (w.special ? ' special' : ''),
@@ -1084,8 +1089,8 @@ export class Game {
   private openAlbum(scroll = -1) {
     const s = this.save
     let body: HTMLElement | null = null
-    const known = [...SPECIES, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES].filter((x) => s.album[x.id]).map((x) => x.id)
-    const found = SPECIES.filter((x) => s.album[x.id]).length
+    const known = [...COLLECTION, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES].filter((x) => s.album[x.id]).map((x) => x.id)
+    const found = COLLECTION.filter((x) => s.album[x.id]).length
     const extras = Object.entries(s.inv).filter(([, n]) => n > KEEP)
     const extraValue = extras.reduce((a, [k, n]) => a + (n - KEEP) * releaseValue(k), 0)
     const release = extras.length ? btn('ghost', () => {
@@ -1097,7 +1102,7 @@ export class Game {
     const cell = (sp: typeof SPECIES[number]) => {
       const seen = s.album[sp.id]
       if (!seen) return h('div', `cell unknown r-${sp.rarity}`, icon('cloud'), h('span', 'chip-name', '???'),
-        h('span', 'rar', sp.event ? t('ev_' + sp.event) : sp.isle ? t('rar_' + sp.rarity) : sp.journal ? t('journalVol', { n: sp.journal }) : sp.rarity === 'common' || sp.rarity === 'legendary' ? t('rar_' + sp.rarity) : sp.el.map((e) => t('el_' + e)).join(' + ')))
+        h('span', 'rar', sp.weather ? t('w_' + sp.weather) : sp.guardian ? t('biome_' + sp.guardian) : sp.event ? t('ev_' + sp.event) : sp.isle ? t('rar_' + sp.rarity) : sp.journal ? t('journalVol', { n: sp.journal }) : sp.rarity === 'common' || sp.rarity === 'legendary' ? t('rar_' + sp.rarity) : sp.el.map((e) => t('el_' + e)).join(' + ')))
       const img = h('img'); img.src = portrait(seen.includes('') ? sp.id : `${sp.id}:${seen[0]}`); img.draggable = false
       return btn(`cell r-${sp.rarity}`, () => this.openLore(sp.id, known, body?.scrollTop ?? 0), img, h('span', 'chip-name', sp.name),
         h('span', 'rar', sp.event ? t('ev_' + sp.event) : sp.el[0] === sp.el[1] ? t('el_' + sp.el[0]) : sp.el.map((e) => t('el_' + e)).join(' + ')),
@@ -1118,9 +1123,15 @@ export class Game {
     const card = this.modal('album', t('album'), [
       formsRow,
       known.length ? h('p', 'lore-hint', icon('book'), h('span', '', t('loreTap'))) : null,
-      h('p', 'muted', t('discovered', { a: found, b: SPECIES.length })),
-      h('div', 'bar thin album-bar', (() => { const f = h('div', 'bar-fill prog'); f.style.transform = `scaleX(${found / SPECIES.length})`; return f })()),
+      h('p', 'muted', t('discovered', { a: found, b: COLLECTION.length })),
+      h('div', 'bar thin album-bar', (() => { const f = h('div', 'bar-fill prog'); f.style.transform = `scaleX(${found / COLLECTION.length})`; return f })()),
       h('div', 'album-grid', ...SPECIES.map(cell)),
+      h('h3', '', t('albumWeather') + ` ${WEATHER_SPECIES.filter((x) => s.album[x.id]).length} / ${WEATHER_SPECIES.length}`),
+      h('p', 'muted small', t('albumWeatherInfo', { n: WEATHER_CL_LEVEL })),
+      h('div', 'album-grid', ...WEATHER_SPECIES.map(cell)),
+      h('h3', '', t('albumGuardians') + ` ${GUARDIAN_SPECIES.filter((x) => s.album[x.id]).length} / ${GUARDIAN_SPECIES.length}`),
+      h('p', 'muted small', t('albumGuardiansInfo', { n: GUARDIAN_LEVEL, c: GUARDIAN_COMBO })),
+      h('div', 'album-grid', ...GUARDIAN_SPECIES.map(cell)),
       h('h3', '', t('albumEvents') + ` ${EVENT_SPECIES.filter((x) => s.album[x.id]).length} / ${EVENT_SPECIES.length}`),
       h('p', 'muted small', t('albumEventsInfo')),
       h('div', 'album-grid', ...EVENT_SPECIES.map(cell)),
@@ -1158,8 +1169,9 @@ export class Game {
     const weight = Math.round((height * (3 + ((hsh >> 5) % 5)) / 4) * (mut === 'giant' ? 3 : 1))
     const els = [...new Set(sp.el)]
     const ev = sp.event ? EVENTS.find((e) => e.id === sp.event) : undefined
-    const home = sp.isle ? t('isle_' + sp.isle) : sp.journal ? t('journal') : ev ? t('biome_' + ev.sky) : BIOMES.filter((b) => els.some((e) => b.elements.includes(e))).map((b) => t('biome_' + b.id)).join(', ') || '-'
-    const how = sp.isle ? t('loreHowIsle', { i: t('isle_' + sp.isle) }) : sp.journal ? t('loreHowJournal', { n: sp.journal })
+    const home = sp.guardian ? t('biome_' + sp.guardian) : sp.weather ? t('loreHomeAll') : sp.isle ? t('isle_' + sp.isle) : sp.journal ? t('journal') : ev ? t('biome_' + ev.sky) : BIOMES.filter((b) => els.some((e) => b.elements.includes(e))).map((b) => t('biome_' + b.id)).join(', ') || '-'
+    const how = sp.weather ? t('loreHowWeather', { w: t('w_' + sp.weather) }) : sp.guardian ? t('loreHowGuardian', { c: GUARDIAN_COMBO, b: t('biome_' + sp.guardian) })
+      : sp.isle ? t('loreHowIsle', { i: t('isle_' + sp.isle) }) : sp.journal ? t('loreHowJournal', { n: sp.journal })
       : ev ? t('loreHowEvent', { e: t('ev_' + ev.id) })
       : sp.rarity === 'common' ? t('loreHowFly')
       : sp.rarity === 'legendary' ? t('loreHowLegend')

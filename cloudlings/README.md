@@ -161,3 +161,12 @@ Correzioni:
 - Corsa contro il tempo: alla fine del tempo le gocce valgono x1,5 come un atterraggio (prima rendeva circa il 45% in meno al minuto del volo classico, ora circa il 15% in meno).
 - Cloudlings delle isole: garanzia dopo 150 raccolti (vedi sopra); prima l'ultima specie poteva mancare per oltre 2 mesi.
 - Pulsanti laterali su telefono: le parole lunghe si rimpiccioliscono invece di spezzarsi a metà; in tedesco Himmels-bericht e Himmels-tagebuch vanno a capo nel punto giusto.
+
+## Versione 2.8: Cloudlings del tempo e Guardiani dei cieli
+
+La collezione principale della Cloudpedia passa da 48 a 66 Cloudlings (`data/sky-species.json`, storie in tutte le 8 lingue in `data/lore`).
+
+- **12 Cloudlings del tempo**, uno per ogni meteo (4 non comuni, 4 rari, 4 epici per i meteo speciali). Dal livello 3 dell'isola volano solo mentre c'è il loro meteo (fasce di 2 ore uguali per tutti): il pannello Meteo mostra quale Cloudling porta ogni meteo delle previsioni.
+- **6 Guardiani dei cieli** leggendari, uno per cielo, con una corona del colore del loro cielo. Dal livello 6, la prima volta che in un volo arrivi a una combo di 60 c'è il 15% di probabilità che il Guardiano di quel cielo scenda davanti a te (non in modalità calma né nella sfida del giorno).
+- Le forme (specie x mutazione) e le ricompense ogni 15 forme contano anche i nuovi Cloudlings. Due nuovi trofei: tutti i Cloudlings del tempo, tutti i Guardiani. Il mercato non li vende.
+- Simulazione (`npx tsx tools/sim/days-sim.ts 70 3 2 casual`, 6 giocatori): i 12 Cloudlings del tempo si completano tra il giorno 22 e il 70, i 6 Guardiani tra il 21 e il 46.

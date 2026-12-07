@@ -2,6 +2,7 @@ import data from '../../data/species.json'
 import plants from '../../data/plants.json'
 import eventsData from '../../data/events.json'
 import islesData from '../../data/isles-species.json'
+import skyData from '../../data/sky-species.json'
 import type { Save } from '../save/saveManager'
 
 export type Element = 'rain' | 'sun' | 'snow' | 'wind' | 'thunder' | 'fog' | 'heat' | 'star'
@@ -12,7 +13,11 @@ export interface Species { id: string; name: string; el: Element[]; rarity: Rari
   /** Cloudlings of a sky island: found only by harvesting the island's boosted plants there */
   isle?: string
   /** the prize of the n-th volume of the Sky Journal */
-  journal?: number }
+  journal?: number
+  /** Weather Cloudlings: they fly only while this weather is in the sky */
+  weather?: string
+  /** Sky Guardians: one per sky, they show up after a long combo there */
+  guardian?: string }
 export type Hazard = 'storm' | 'hail' | 'bird' | 'gust' | 'pillar' | 'bolt' | 'updraft' | 'mirage' | 'meteor'
 /** A sky the player can fly in: its own Cloudlings, hazards, scenery and signature event. */
 export interface Biome {
@@ -32,7 +37,17 @@ export const EVENT_SPECIES = EVENTS.flatMap((e) => e.species)
 /** 16 island Cloudlings (4 per island after Meadow Isle) and the Sky Journal prizes */
 export const ISLE_SPECIES = islesData.isles as Species[]
 export const JOURNAL_SPECIES = islesData.journal as Species[]
-export const ALL_SPECIES = [...SPECIES, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES]
+/** 12 Weather Cloudlings (one per weather) and 6 Sky Guardians (one per sky): part of the main Cloudpedia */
+export const WEATHER_SPECIES = skyData.weather as Species[]
+export const GUARDIAN_SPECIES = skyData.guardians as Species[]
+/** the main collection of the Cloudpedia: the 48 first Cloudlings, then the weather ones and the guardians */
+export const COLLECTION = [...SPECIES, ...WEATHER_SPECIES, ...GUARDIAN_SPECIES]
+/** island level from which the Weather Cloudlings fly, and from which the Guardians may come down */
+export const WEATHER_CL_LEVEL = 3, GUARDIAN_LEVEL = 6
+export const GUARDIAN_CHANCE = 0.15
+export const weatherSpecies = (weatherId: string) => WEATHER_SPECIES.find((x) => x.weather === weatherId)
+export const guardianOf = (biomeId: string) => GUARDIAN_SPECIES.find((x) => x.guardian === biomeId)
+export const ALL_SPECIES = [...COLLECTION, ...EVENT_SPECIES, ...ISLE_SPECIES, ...JOURNAL_SPECIES]
 export const BIOMES = data.biomes as Biome[]
 export const ELEMENTS = data.elements as Element[]
 export const MUTATIONS = data.mutations as string[]

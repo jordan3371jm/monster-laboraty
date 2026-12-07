@@ -201,7 +201,7 @@
  "ach_combo_150": "Kombo 150",
  "achd_combo_150": "Erreiche eine 150er-Kombo",
  "ach_species_30": "Wolkenpedia komplett",
- "achd_species_30": "Entdecke alle Arten",
+ "achd_species_30": "Entdecke die ersten 48 Cloudlings",
  "hurry": "Jetzt schlüpfen",
  "marketTitle": "Heutiger Markt",
  "marketInfo": "Jeden Tag neue Angebote. Jedes kann einmal gekauft werden.",
@@ -400,5 +400,18 @@
  "albumJournalInfo": "Der Preis für 40 Stempel im Himmelstagebuch.",
  "loreHowIsle": "Ernte die Pflanzen auf {i}",
  "loreHowJournal": "Preis des Himmelstagebuchs, Band {n}",
- "isleClouds": "Cloudlings {a} / {b}"
+ "isleClouds": "Cloudlings {a} / {b}",
+ "albumWeather": "Wetter-Cloudlings",
+ "albumWeatherInfo": "Ab Inselstufe {n} bringt jedes Wetter seinen eigenen Cloudling: Er fliegt nur, solange dieses Wetter herrscht. Schau in die Vorhersage und komm zur richtigen Zeit zurück!",
+ "albumGuardians": "Himmelswächter",
+ "albumGuardiansInfo": "Ab Inselstufe {n} kann der Wächter eines Himmels herabkommen, wenn du dort eine Kombo von {c} schaffst. Jeder Himmel hat seinen eigenen.",
+ "loreHomeAll": "Alle Himmel",
+ "loreHowWeather": "Flieg bei: {w}",
+ "loreHowGuardian": "Schaffe eine Kombo von {c} in {b}",
+ "fxCloud": "Cloudling: {n}",
+ "sp_guardian": "Ein Wächter kommt herab!",
+ "ach_weather_all": "Wetterbeobachter",
+ "achd_weather_all": "Finde alle 12 Wetter-Cloudlings",
+ "ach_guardians_all": "Freund der Wächter",
+ "achd_guardians_all": "Triff die Wächter aller 6 Himmel"
 }

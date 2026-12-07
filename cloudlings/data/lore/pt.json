@@ -538,5 +538,113 @@
   "trait": "Corajosa e de confiança",
   "likes": "Mapas, viagens e o nascer do sol",
   "fact": "A sua agulha não aponta para norte, mas para o amigo mais próximo."
+ },
+ "cirrus": {
+  "story": "Cirrus vive tão alto que só desce nos dias de céu totalmente limpo. Ele empina sua pipa para avisar os outros Cloudlings que o céu está seguro.",
+  "trait": "Calmo e atento",
+  "likes": "Pipas, céu azul e paisagens distantes",
+  "fact": "Consegue ver uma ilha a cem nuvens de distância."
+ },
+ "puddles": {
+  "story": "Puddles espera a semana toda por um bom aguaceiro. Quando começa a chover, abre seu guarda-chuva amarelo, não para ficar seco, mas porque gosta do barulho.",
+  "trait": "Alegre e bagunceiro",
+  "likes": "Poças, galochas e a chuva batucando",
+  "fact": "Nunca ficou seco, com ou sem guarda-chuva."
+ },
+ "sunbeam": {
+  "story": "Sunbeam aparece quando o sol está forte e brilhante. Usa óculos escuros o dia todo e cumprimenta todo mundo com uma piscadela.",
+  "trait": "Descolado e amigável",
+  "likes": "Óculos escuros, pedras quentinhas e limonada",
+  "fact": "Os óculos são só estilo: ele consegue olhar direto para o sol."
+ },
+ "pinwheel": {
+  "story": "Pinwheel cavalga toda brisa leve girando seu cata-vento colorido. Quanto mais rápido o vento, mais feliz ele cantarola.",
+  "trait": "Brincalhão e agitado",
+  "likes": "Coisas que giram e rajadas suaves",
+  "fact": "O cata-vento nunca para, nem quando ele dorme."
+ },
+ "snowglobe": {
+  "story": "Snowglobe chega com a primeira nevada, levando um grande floco de neve sobre a cabeça. Cada floco que toca vira uma estrelinha brilhante.",
+  "trait": "Quieto e sonhador",
+  "likes": "Flocos de neve, silêncio e luvas quentinhas",
+  "fact": "Nenhum dos seus flocos de neve jamais foi igual a outro."
+ },
+ "boomer": {
+  "story": "Boomer ama tempestades mais do que tudo. Seu para-raios pega cada faísca e ele ri mais alto que o trovão.",
+  "trait": "Barulhento e destemido",
+  "likes": "Trovões, tambores e céus dramáticos",
+  "fact": "Conta os segundos entre o relâmpago e o trovão e nunca erra."
+ },
+ "wisp": {
+  "story": "Wisp só aparece na neblina, espiando pelos seus oclinhos redondos. Conhece cada caminho escondido entre as nuvens.",
+  "trait": "Tímido e sábio",
+  "likes": "Mapas antigos, neblina e bibliotecas silenciosas",
+  "fact": "Consegue ler um livro no escuro, mas prefere a neblina."
+ },
+ "shimmer": {
+  "story": "Shimmer chega nos dias mais quentes, abanando-se com um leque de papel. Por onde passa, o ar treme como uma miragem.",
+  "trait": "Lento e ensolarado",
+  "likes": "Sombra, bebidas geladas e tardes preguiçosas",
+  "fact": "Consegue fazer aparecer um oásis inteiro, mas só por um minuto."
+ },
+ "wishling": {
+  "story": "Wishling cai do céu só durante uma chuva de estrelas, segurando sua própria estrela dos desejos. Os pastores que o pegam dizem que seus desejos se realizam.",
+  "trait": "Esperançoso e gentil",
+  "likes": "Desejos, estrelas cadentes e noites longas",
+  "fact": "Guarda cada desejo que ouve, escrito numa estrela minúscula."
+ },
+ "goldie": {
+  "story": "Goldie só sai na hora dourada, quando o céu inteiro brilha como mel. Moedas de ouro giram ao seu redor como pequenas luas.",
+  "trait": "Generoso e brilhante",
+  "likes": "Coisas que brilham e dividir com os amigos",
+  "fact": "Nunca gastou uma moeda: dá todas de presente."
+ },
+ "borealis": {
+  "story": "Borealis só dança quando a aurora ilumina o céu. Ele se enrola numa fita de luz verde e violeta.",
+  "trait": "Elegante e misterioso",
+  "likes": "Dança, aurora boreal e noites frias",
+  "fact": "A fita muda de cor conforme o humor dele."
+ },
+ "spectra": {
+  "story": "Spectra nasce onde um arco-íris toca uma nuvem. Carrega um pequeno arco-íris nas costas e deixa rastros coloridos por onde passa.",
+  "trait": "Alegre e luminoso",
+  "likes": "Todas as cores de uma vez",
+  "fact": "É o único Cloudling que aparece em sete cores ao mesmo tempo."
+ },
+ "verdantus": {
+  "story": "Verdantus cuida dos Prados Fofos desde a primeiríssima primavera. Só os pastores que voam com muito ritmo recebem sua visita.",
+  "trait": "Gentil e paciente",
+  "likes": "Campos floridos e chuva de primavera",
+  "fact": "Todas as flores dos Prados se inclinam para ele quando ele passa."
+ },
+ "summitus": {
+  "story": "Summitus protege os Picos Gelados do cume mais alto. Só desce para pastores que fazem um voo longo e perfeito.",
+  "trait": "Orgulhoso e firme",
+  "likes": "Topos de montanha e neve fresca",
+  "fact": "Nunca escorregou no gelo, nem uma vez."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm dorme no fundo das nuvens da Lagoa Tempestade. Só uma longa sequência de capturas consegue acordá-lo.",
+  "trait": "Selvagem e leal",
+  "likes": "Raios, ondas e pilotos corajosos",
+  "fact": "Seu rugido é o ronco que você ouve antes de cada tempestade."
+ },
+ "solarion": {
+  "story": "Solarion mantém o Deserto Dourado quente e brilhante. Aparece para os pastores que mantêm o combo sob o sol escaldante.",
+  "trait": "Caloroso e nobre",
+  "likes": "Pores do sol, areia dourada e dias longos",
+  "fact": "Sua coroa é mais quente que o sol do deserto ao meio-dia."
+ },
+ "polaris": {
+  "story": "Polaris guia os viajantes pela Noite Aurora. Só desce para quem voa com a constância de uma estrela.",
+  "trait": "Sábio e sereno",
+  "likes": "Constelações e noites tranquilas",
+  "fact": "Os marinheiros do céu ainda se orientam pela sua luz."
+ },
+ "isleheart": {
+  "story": "Isleheart é o coração do Arquipélago Arco-íris, o lugar onde todos os céus se encontram. Só recebe os pastores mais habilidosos.",
+  "trait": "Carinhoso e corajoso",
+  "likes": "Todas as ilhas e todos os amigos",
+  "fact": "Sabe o nome de cada Cloudling de cada céu."
  }
 }

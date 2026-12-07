@@ -538,5 +538,113 @@
   "trait": "Courageuse et digne de confiance",
   "likes": "Les cartes, les voyages et les levers de soleil",
   "fact": "Son aiguille n'indique pas le nord, mais l'ami le plus proche."
+ },
+ "cirrus": {
+  "story": "Cirrus vit si haut qu'il ne descend que les jours de ciel parfaitement dégagé. Il fait voler son petit cerf-volant pour dire aux autres Cloudlings que le ciel est sûr.",
+  "trait": "Calme et prévoyant",
+  "likes": "Les cerfs-volants, le ciel bleu et les grands panoramas",
+  "fact": "Il peut voir une île à cent nuages de distance."
+ },
+ "puddles": {
+  "story": "Puddles attend toute la semaine une bonne averse. Quand la pluie commence, il ouvre son parapluie jaune, pas pour rester au sec, mais parce qu'il aime le bruit.",
+  "trait": "Joyeux et éclaboussant",
+  "likes": "Les flaques, les bottes en caoutchouc et la pluie qui tambourine",
+  "fact": "Il n'est jamais resté au sec, avec ou sans parapluie."
+ },
+ "sunbeam": {
+  "story": "Sunbeam sort quand le soleil brille fort. Il porte ses lunettes de soleil toute la journée et salue tout le monde d'un clin d'œil.",
+  "trait": "Cool et sympathique",
+  "likes": "Les lunettes de soleil, les pierres chaudes et la limonade",
+  "fact": "Ses lunettes, c'est juste pour le style : il peut regarder le soleil en face."
+ },
+ "pinwheel": {
+  "story": "Pinwheel chevauche chaque petite brise en faisant tourner son moulinet coloré. Plus le vent est rapide, plus il fredonne joyeusement.",
+  "trait": "Joueur et remuant",
+  "likes": "Les choses qui tournent et les rafales douces",
+  "fact": "Son moulinet ne s'arrête jamais, même quand il dort."
+ },
+ "snowglobe": {
+  "story": "Snowglobe arrive avec la première neige, un gros flocon au-dessus de la tête. Chaque flocon qu'il touche devient une minuscule étoile scintillante.",
+  "trait": "Silencieux et rêveur",
+  "likes": "Les flocons, le silence et les moufles bien chaudes",
+  "fact": "Il n'a jamais fait deux flocons identiques."
+ },
+ "boomer": {
+  "story": "Boomer aime les orages plus que tout. Son paratonnerre attrape chaque étincelle et il rit plus fort que le tonnerre.",
+  "trait": "Bruyant et intrépide",
+  "likes": "Les coups de tonnerre, les tambours et les ciels dramatiques",
+  "fact": "Il compte les secondes entre l'éclair et le tonnerre, sans jamais se tromper."
+ },
+ "wisp": {
+  "story": "Wisp ne se montre que dans la brume, en regardant à travers ses petites lunettes rondes. Il connaît chaque chemin caché entre les nuages.",
+  "trait": "Timide et sage",
+  "likes": "Les vieilles cartes, la brume et les bibliothèques calmes",
+  "fact": "Il sait lire un livre dans le noir, mais préfère la brume."
+ },
+ "shimmer": {
+  "story": "Shimmer arrive les jours les plus chauds en s'éventant avec un éventail en papier. Là où il passe, l'air ondule comme un mirage.",
+  "trait": "Lent et ensoleillé",
+  "likes": "L'ombre, les boissons fraîches et les après-midi paresseux",
+  "fact": "Il peut faire apparaître une oasis entière, mais seulement une minute."
+ },
+ "wishling": {
+  "story": "Wishling ne tombe du ciel que pendant une pluie d'étoiles, avec sa propre étoile à vœux. Les bergers qui l'attrapent disent que leurs vœux se réalisent.",
+  "trait": "Plein d'espoir et gentil",
+  "likes": "Les vœux, les étoiles filantes et les nuits tardives",
+  "fact": "Il garde chaque vœu qu'il entend, écrit sur une toute petite étoile."
+ },
+ "goldie": {
+  "story": "Goldie ne sort qu'à l'heure dorée, quand tout le ciel brille comme du miel. Des pièces d'or tournent autour de lui comme de petites lunes.",
+  "trait": "Généreux et étincelant",
+  "likes": "Ce qui brille et le partager",
+  "fact": "Il n'a jamais dépensé une pièce : il les donne toutes."
+ },
+ "borealis": {
+  "story": "Borealis ne danse que lorsque l'aurore illumine le ciel. Il s'enroule dans un ruban de lumière verte et violette.",
+  "trait": "Gracieux et mystérieux",
+  "likes": "La danse, les aurores boréales et les nuits froides",
+  "fact": "Son ruban change de couleur selon son humeur."
+ },
+ "spectra": {
+  "story": "Spectra naît là où un arc-en-ciel touche un nuage. Il porte un petit arc-en-ciel sur le dos et laisse des traînées colorées derrière lui.",
+  "trait": "Joyeux et lumineux",
+  "likes": "Toutes les couleurs à la fois",
+  "fact": "C'est le seul Cloudling qu'on voit en sept couleurs en même temps."
+ },
+ "verdantus": {
+  "story": "Verdantus veille sur les Prés Moelleux depuis le tout premier printemps. Seuls les bergers qui volent avec beaucoup de rythme reçoivent sa visite.",
+  "trait": "Doux et patient",
+  "likes": "Les prés en fleurs et la pluie de printemps",
+  "fact": "Toutes les fleurs des Prés se penchent vers lui quand il passe."
+ },
+ "summitus": {
+  "story": "Summitus garde les Pics Gelés depuis le plus haut sommet. Il ne descend que vers les bergers dont le vol est long et parfait.",
+  "trait": "Fier et solide",
+  "likes": "Les sommets et la neige fraîche",
+  "fact": "Il n'a jamais glissé sur la glace."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm dort au fond des nuages de la Lagune Tempête. Seule une longue chaîne de captures peut le réveiller.",
+  "trait": "Sauvage et loyal",
+  "likes": "Les éclairs, les vagues et les pilotes courageux",
+  "fact": "Son rugissement est le grondement qu'on entend avant chaque orage."
+ },
+ "solarion": {
+  "story": "Solarion garde le Désert Doré chaud et lumineux. Il apparaît aux bergers qui tiennent leur combo sous le soleil brûlant.",
+  "trait": "Chaleureux et noble",
+  "likes": "Les couchers de soleil, le sable doré et les longues journées",
+  "fact": "Sa couronne est plus chaude que le soleil du désert à midi."
+ },
+ "polaris": {
+  "story": "Polaris guide les voyageurs à travers la Nuit Aurore. Il ne descend que vers ceux qui volent avec la constance d'une étoile.",
+  "trait": "Sage et serein",
+  "likes": "Les constellations et les nuits calmes",
+  "fact": "Les marins du ciel trouvent encore leur route grâce à sa lueur."
+ },
+ "isleheart": {
+  "story": "Isleheart est le cœur de l'Archipel Arc-en-ciel, là où tous les cieux se rejoignent. Il n'accueille que les bergers les plus habiles.",
+  "trait": "Chaleureux et courageux",
+  "likes": "Toutes les îles et tous les amis",
+  "fact": "Il connaît le nom de chaque Cloudling de chaque ciel."
  }
 }

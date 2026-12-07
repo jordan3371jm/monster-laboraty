@@ -201,7 +201,7 @@
  "ach_combo_150": "Combo 150",
  "achd_combo_150": "Reach a 150 combo",
  "ach_species_30": "Cloudpedia complete",
- "achd_species_30": "Discover every species",
+ "achd_species_30": "Discover the first 48 Cloudlings",
  "hurry": "Hatch now",
  "marketTitle": "Today's market",
  "marketInfo": "New offers every day. Each one can be bought once.",
@@ -400,5 +400,18 @@
  "albumJournalInfo": "The prize for 40 stamps in the Sky Journal.",
  "loreHowIsle": "Harvest the plants on {i}",
  "loreHowJournal": "Prize of the Sky Journal, volume {n}",
- "isleClouds": "Cloudlings {a} / {b}"
+ "isleClouds": "Cloudlings {a} / {b}",
+ "albumWeather": "Weather Cloudlings",
+ "albumWeatherInfo": "From island level {n}, each weather brings its own Cloudling: it flies only while that weather is in the sky. Check the forecast and come back at the right time!",
+ "albumGuardians": "Sky Guardians",
+ "albumGuardiansInfo": "From island level {n}, the Guardian of a sky may come down when you reach a combo of {c} there. Each sky has its own.",
+ "loreHomeAll": "Every sky",
+ "loreHowWeather": "Fly during: {w}",
+ "loreHowGuardian": "Reach a combo of {c} in {b}",
+ "fxCloud": "Cloudling: {n}",
+ "sp_guardian": "A Guardian comes down!",
+ "ach_weather_all": "Weather watcher",
+ "achd_weather_all": "Find all 12 Weather Cloudlings",
+ "ach_guardians_all": "Friend of the Guardians",
+ "achd_guardians_all": "Meet the Guardians of all 6 skies"
 }

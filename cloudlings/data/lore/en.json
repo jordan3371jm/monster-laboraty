@@ -538,5 +538,113 @@
   "trait": "Brave and trustworthy",
   "likes": "Maps, journeys and sunrises",
   "fact": "Its needle points not north, but to the nearest friend."
+ },
+ "cirrus": {
+  "story": "Cirrus lives so high that it only comes down on perfectly clear days. It flies its little kite to tell the other Cloudlings the sky is safe.",
+  "trait": "Calm and far-sighted",
+  "likes": "Kites, blue skies and long views",
+  "fact": "It can see an island from a hundred clouds away."
+ },
+ "puddles": {
+  "story": "Puddles waits all week for a good shower. When the rain starts, it opens its yellow umbrella, not to stay dry, but because it likes the sound.",
+  "trait": "Cheerful and splashy",
+  "likes": "Puddles, rubber boots and drumming rain",
+  "fact": "It has never once stayed dry, umbrella or not."
+ },
+ "sunbeam": {
+  "story": "Sunbeam comes out when the sun is full and bright. It wears its sunglasses all day and says hello to everyone with a wink.",
+  "trait": "Cool and friendly",
+  "likes": "Sunglasses, warm stones and lemonade",
+  "fact": "Its glasses are just for style: it can look straight at the sun."
+ },
+ "pinwheel": {
+  "story": "Pinwheel rides every light breeze, spinning its colorful toy as it goes. The faster the wind, the happier it hums.",
+  "trait": "Playful and restless",
+  "likes": "Spinning things and gentle gusts",
+  "fact": "Its pinwheel never stops, not even while it sleeps."
+ },
+ "snowglobe": {
+  "story": "Snowglobe appears with the first snowfall, carrying a big snowflake above its head. Each flake it touches becomes a tiny glittering star.",
+  "trait": "Quiet and dreamy",
+  "likes": "Snowflakes, silence and warm mittens",
+  "fact": "No two of its snowflakes have ever looked the same."
+ },
+ "boomer": {
+  "story": "Boomer loves storms more than anything. Its lightning rod catches every spark, and it laughs louder than the thunder.",
+  "trait": "Loud and fearless",
+  "likes": "Thunderclaps, big drums and dramatic skies",
+  "fact": "It counts the seconds between flash and boom, and always gets it right."
+ },
+ "wisp": {
+  "story": "Wisp only shows itself in the mist, peering through its round spectacles. It knows every hidden path between the clouds.",
+  "trait": "Shy and wise",
+  "likes": "Old maps, fog and quiet libraries",
+  "fact": "It can read a book in the dark, but prefers the mist."
+ },
+ "shimmer": {
+  "story": "Shimmer arrives on the hottest days, fanning itself with a paper fan. Where it passes, the air wobbles like a mirage.",
+  "trait": "Slow and sunny",
+  "likes": "Shade, cool drinks and lazy afternoons",
+  "fact": "It can make a whole oasis appear, but only for a minute."
+ },
+ "wishling": {
+  "story": "Wishling falls from the sky only during a starfall, holding a wishing star of its own. Shepherds who catch it say their wishes come true.",
+  "trait": "Hopeful and kind",
+  "likes": "Wishes, shooting stars and late nights",
+  "fact": "It keeps every wish it hears, written on a tiny star."
+ },
+ "goldie": {
+  "story": "Goldie only comes out in the golden hour, when the whole sky shines like honey. Gold coins circle around it like little moons.",
+  "trait": "Generous and sparkly",
+  "likes": "Shiny things and sharing them",
+  "fact": "It has never spent a coin: it gives them all away."
+ },
+ "borealis": {
+  "story": "Borealis dances only when the aurora lights up the sky. It wraps itself in a ribbon of green and violet light.",
+  "trait": "Graceful and mysterious",
+  "likes": "Dancing, northern lights and cold nights",
+  "fact": "Its ribbon changes color with its mood."
+ },
+ "spectra": {
+  "story": "Spectra is born where a rainbow touches a cloud. It carries a tiny rainbow on its back and leaves colorful trails behind it.",
+  "trait": "Joyful and bright",
+  "likes": "All the colors at once",
+  "fact": "It is the only Cloudling that can be seen in seven colors at the same time."
+ },
+ "verdantus": {
+  "story": "Verdantus has watched over the Fluffy Meadows since the very first spring. Only shepherds who fly with great rhythm earn its visit.",
+  "trait": "Gentle and patient",
+  "likes": "Blooming fields and spring rain",
+  "fact": "Every flower in the Meadows leans toward it when it passes."
+ },
+ "summitus": {
+  "story": "Summitus guards the Frozen Peaks from the highest summit. It comes down only to shepherds whose flight is long and flawless.",
+  "trait": "Proud and steady",
+  "likes": "Mountain tops and fresh snow",
+  "fact": "It has never once slipped on the ice."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm sleeps deep in the clouds of the Storm Lagoon. A long chain of catches is the only thing that wakes it up.",
+  "trait": "Wild and loyal",
+  "likes": "Lightning, waves and brave flyers",
+  "fact": "Its roar is the rumble you hear before every storm."
+ },
+ "solarion": {
+  "story": "Solarion keeps the Golden Desert warm and bright. It appears to shepherds who can keep their combo going in the scorching heat.",
+  "trait": "Warm and noble",
+  "likes": "Sunsets, golden sand and long days",
+  "fact": "Its crown is hotter than the desert sun at noon."
+ },
+ "polaris": {
+  "story": "Polaris guides travelers across the Aurora Night. It comes down only to those who fly with the steadiness of a star.",
+  "trait": "Wise and serene",
+  "likes": "Constellations and quiet nights",
+  "fact": "Sailors of the sky still find their way by its glow."
+ },
+ "isleheart": {
+  "story": "Isleheart is the heart of the Rainbow Archipelago, the place where all the skies meet. It welcomes only the most skilled shepherds.",
+  "trait": "Warm-hearted and brave",
+  "likes": "Every island and every friend",
+  "fact": "It knows the name of every Cloudling in every sky."
  }
 }

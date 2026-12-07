@@ -538,5 +538,113 @@
   "trait": "Mutig und zuverlässig",
   "likes": "Landkarten, Reisen und Sonnenaufgänge",
   "fact": "Ihre Nadel zeigt nicht nach Norden, sondern zum nächsten Freund."
+ },
+ "cirrus": {
+  "story": "Cirrus lebt so hoch, dass er nur an ganz klaren Tagen herunterkommt. Er lässt seinen kleinen Drachen steigen, um den anderen Cloudlings zu sagen, dass der Himmel sicher ist.",
+  "trait": "Ruhig und weitsichtig",
+  "likes": "Drachen, blauer Himmel und weite Aussichten",
+  "fact": "Er sieht eine Insel aus hundert Wolken Entfernung."
+ },
+ "puddles": {
+  "story": "Puddles wartet die ganze Woche auf einen schönen Regenschauer. Wenn es regnet, spannt er seinen gelben Schirm auf, nicht um trocken zu bleiben, sondern weil er das Geräusch mag.",
+  "trait": "Fröhlich und planschend",
+  "likes": "Pfützen, Gummistiefel und trommelnder Regen",
+  "fact": "Er ist noch nie trocken geblieben, mit oder ohne Schirm."
+ },
+ "sunbeam": {
+  "story": "Sunbeam kommt heraus, wenn die Sonne hell scheint. Er trägt den ganzen Tag seine Sonnenbrille und grüßt alle mit einem Zwinkern.",
+  "trait": "Lässig und freundlich",
+  "likes": "Sonnenbrillen, warme Steine und Limonade",
+  "fact": "Die Brille ist nur Stil: Er kann direkt in die Sonne schauen."
+ },
+ "pinwheel": {
+  "story": "Pinwheel reitet auf jeder leichten Brise und lässt sein buntes Windrad drehen. Je schneller der Wind, desto fröhlicher summt er.",
+  "trait": "Verspielt und unruhig",
+  "likes": "Alles, was sich dreht, und sanfte Böen",
+  "fact": "Sein Windrad hört nie auf, nicht einmal, wenn er schläft."
+ },
+ "snowglobe": {
+  "story": "Snowglobe kommt mit dem ersten Schneefall und trägt eine große Schneeflocke über dem Kopf. Jede Flocke, die er berührt, wird zu einem winzigen funkelnden Stern.",
+  "trait": "Still und verträumt",
+  "likes": "Schneeflocken, Stille und warme Fäustlinge",
+  "fact": "Keine seiner Schneeflocken sah je aus wie eine andere."
+ },
+ "boomer": {
+  "story": "Boomer liebt Gewitter mehr als alles andere. Sein Blitzableiter fängt jeden Funken, und er lacht lauter als der Donner.",
+  "trait": "Laut und furchtlos",
+  "likes": "Donnerschläge, große Trommeln und dramatische Himmel",
+  "fact": "Er zählt die Sekunden zwischen Blitz und Donner und liegt immer richtig."
+ },
+ "wisp": {
+  "story": "Wisp zeigt sich nur im Nebel und späht durch seine runde Brille. Er kennt jeden versteckten Pfad zwischen den Wolken.",
+  "trait": "Schüchtern und weise",
+  "likes": "Alte Karten, Nebel und stille Bibliotheken",
+  "fact": "Er kann im Dunkeln lesen, mag aber den Nebel lieber."
+ },
+ "shimmer": {
+  "story": "Shimmer kommt an den heißesten Tagen und fächelt sich mit einem Papierfächer Luft zu. Wo er vorbeikommt, flimmert die Luft wie eine Fata Morgana.",
+  "trait": "Gemütlich und sonnig",
+  "likes": "Schatten, kühle Getränke und faule Nachmittage",
+  "fact": "Er kann eine ganze Oase erscheinen lassen, aber nur für eine Minute."
+ },
+ "wishling": {
+  "story": "Wishling fällt nur bei einem Sternschnuppenregen vom Himmel und hält einen eigenen Wunschstern. Hirten, die ihn fangen, sagen, dass ihre Wünsche in Erfüllung gehen.",
+  "trait": "Hoffnungsvoll und lieb",
+  "likes": "Wünsche, Sternschnuppen und lange Nächte",
+  "fact": "Er bewahrt jeden Wunsch, den er hört, auf einem winzigen Stern auf."
+ },
+ "goldie": {
+  "story": "Goldie kommt nur zur goldenen Stunde heraus, wenn der ganze Himmel wie Honig leuchtet. Goldmünzen kreisen um ihn wie kleine Monde.",
+  "trait": "Großzügig und funkelnd",
+  "likes": "Glänzende Dinge und sie zu teilen",
+  "fact": "Er hat noch nie eine Münze ausgegeben: Er verschenkt sie alle."
+ },
+ "borealis": {
+  "story": "Borealis tanzt nur, wenn das Polarlicht den Himmel erhellt. Er hüllt sich in ein Band aus grünem und violettem Licht.",
+  "trait": "Anmutig und geheimnisvoll",
+  "likes": "Tanzen, Nordlichter und kalte Nächte",
+  "fact": "Sein Band wechselt die Farbe mit seiner Laune."
+ },
+ "spectra": {
+  "story": "Spectra entsteht dort, wo ein Regenbogen eine Wolke berührt. Er trägt einen kleinen Regenbogen auf dem Rücken und hinterlässt bunte Spuren.",
+  "trait": "Fröhlich und strahlend",
+  "likes": "Alle Farben auf einmal",
+  "fact": "Er ist der einzige Cloudling, den man in sieben Farben gleichzeitig sieht."
+ },
+ "verdantus": {
+  "story": "Verdantus wacht seit dem allerersten Frühling über die Flauschwiesen. Nur Hirten, die mit viel Rhythmus fliegen, bekommen seinen Besuch.",
+  "trait": "Sanft und geduldig",
+  "likes": "Blühende Wiesen und Frühlingsregen",
+  "fact": "Jede Blume der Wiesen neigt sich zu ihm, wenn er vorbeikommt."
+ },
+ "summitus": {
+  "story": "Summitus bewacht die Frostgipfel vom höchsten Gipfel aus. Er kommt nur zu Hirten herab, deren Flug lang und fehlerlos ist.",
+  "trait": "Stolz und standfest",
+  "likes": "Berggipfel und frischer Schnee",
+  "fact": "Er ist noch nie auf dem Eis ausgerutscht."
+ },
+ "stormwyrm": {
+  "story": "Stormwyrm schläft tief in den Wolken der Sturmlagune. Nur eine lange Kette von Fängen kann ihn wecken.",
+  "trait": "Wild und treu",
+  "likes": "Blitze, Wellen und mutige Flieger",
+  "fact": "Sein Brüllen ist das Grollen, das du vor jedem Gewitter hörst."
+ },
+ "solarion": {
+  "story": "Solarion hält die Goldene Wüste warm und hell. Er erscheint Hirten, die ihre Kombo in der glühenden Hitze halten können.",
+  "trait": "Warmherzig und edel",
+  "likes": "Sonnenuntergänge, goldener Sand und lange Tage",
+  "fact": "Seine Krone ist heißer als die Wüstensonne am Mittag."
+ },
+ "polaris": {
+  "story": "Polaris führt Reisende durch die Polarlichtnacht. Er kommt nur zu denen herab, die so beständig fliegen wie ein Stern.",
+  "trait": "Weise und gelassen",
+  "likes": "Sternbilder und ruhige Nächte",
+  "fact": "Die Seeleute des Himmels finden noch heute ihren Weg mit seinem Licht."
+ },
+ "isleheart": {
+  "story": "Isleheart ist das Herz des Regenbogen-Archipels, wo sich alle Himmel treffen. Er empfängt nur die geschicktesten Hirten.",
+  "trait": "Herzlich und mutig",
+  "likes": "Alle Inseln und alle Freunde",
+  "fact": "Er kennt den Namen jedes Cloudlings in jedem Himmel."
  }
 }
