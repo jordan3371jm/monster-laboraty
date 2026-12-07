@@ -134,11 +134,15 @@ export const platform = {
     try { await b().social.share(id); return true } catch { return false }
   },
   // ---------------------------------------------------------------- advanced banners (config: advertisement.advancedBanners)
-  /** banners only in the free strip right of the island on wide landscape screens, never during a flight */
+  /** banners on the island (right column in landscape, top strip in portrait), never during a flight.
+   *  body.ads-on lets the CSS move the toasts below the portrait strip. */
   showBanners(placement = 'island') {
-    try { if (ready && b().advertisement?.isAdvancedBannersSupported) b().advertisement.showAdvancedBanners(placement) } catch { /* optional */ }
+    try {
+      if (ready && b().advertisement?.isAdvancedBannersSupported) { document.body.classList.add('ads-on'); b().advertisement.showAdvancedBanners(placement) }
+    } catch { /* optional */ }
   },
   hideBanners() {
+    document.body.classList.remove('ads-on')
     try { if (ready && b().advertisement?.isAdvancedBannersSupported) b().advertisement.hideAdvancedBanners() } catch { /* optional */ }
   },
   // ---------------------------------------------------------------- payments (cosmetics only, all permanent)

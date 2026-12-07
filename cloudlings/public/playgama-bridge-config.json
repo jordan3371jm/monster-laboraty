@@ -39,7 +39,14 @@
       "placementFallback": "island",
       "island": {
         "action": "show",
-        "default": [],
+        "default": [
+          {
+            "width": "13%",
+            "height": "40%",
+            "top": "22%",
+            "right": "1%"
+          }
+        ],
         "desktop:landscape:w>1100": [
           {
             "width": "14%",
@@ -53,13 +60,52 @@
             "width": "14%",
             "height": "44%",
             "top": "20%",
+            "right": "1%"
+          }
+        ],
+        "mobile:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "top": "15%",
+            "left": "5%"
+          }
+        ],
+        "tablet:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "top": "15%",
+            "left": "5%"
+          }
+        ],
+        "desktop:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "top": "15%",
+            "left": "5%"
+          }
+        ],
+        "mobile:landscape": [
+          {
+            "width": "16%",
+            "height": "40%",
+            "top": "18%",
             "right": "1%"
           }
         ]
       },
       "level_paused": {
         "action": "show",
-        "default": [],
+        "default": [
+          {
+            "width": "13%",
+            "height": "40%",
+            "top": "22%",
+            "right": "1%"
+          }
+        ],
         "desktop:landscape:w>1100": [
           {
             "width": "14%",
@@ -73,6 +119,38 @@
             "width": "14%",
             "height": "44%",
             "top": "20%",
+            "right": "1%"
+          }
+        ],
+        "mobile:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "bottom": "2%",
+            "left": "5%"
+          }
+        ],
+        "tablet:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "bottom": "2%",
+            "left": "5%"
+          }
+        ],
+        "desktop:portrait": [
+          {
+            "width": "90%",
+            "height": "7%",
+            "bottom": "2%",
+            "left": "5%"
+          }
+        ],
+        "mobile:landscape": [
+          {
+            "width": "16%",
+            "height": "40%",
+            "top": "18%",
             "right": "1%"
           }
         ]
