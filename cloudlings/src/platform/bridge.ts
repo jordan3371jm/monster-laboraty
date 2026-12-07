@@ -134,15 +134,15 @@ export const platform = {
     try { await b().social.share(id); return true } catch { return false }
   },
   // ---------------------------------------------------------------- advanced banners (config: advertisement.advancedBanners)
-  /** banners on the island (right column in landscape, top strip in portrait), never during a flight.
-   *  body.ads-on lets the CSS move the toasts below the portrait strip. */
+  /** banners on the island, on the results and on the second-chance card, never while flying.
+   *  body.ads-on + data-ads (the placement) let the CSS keep toasts and cards clear of the banner. */
   showBanners(placement = 'island') {
     try {
-      if (ready && b().advertisement?.isAdvancedBannersSupported) { document.body.classList.add('ads-on'); b().advertisement.showAdvancedBanners(placement) }
+      if (ready && b().advertisement?.isAdvancedBannersSupported) { document.body.classList.add('ads-on'); document.body.dataset.ads = placement; b().advertisement.showAdvancedBanners(placement) }
     } catch { /* optional */ }
   },
   hideBanners() {
-    document.body.classList.remove('ads-on')
+    document.body.classList.remove('ads-on'); delete document.body.dataset.ads
     try { if (ready && b().advertisement?.isAdvancedBannersSupported) b().advertisement.hideAdvancedBanners() } catch { /* optional */ }
   },
   // ---------------------------------------------------------------- payments (cosmetics only, all permanent)

@@ -743,10 +743,12 @@ export class Game {
     ], true, () => { this.userPaused = false; platform.message('level_resumed') })
   }
   private onDown() {
-    const ad = !this.flight.revived && !this.challengeRun ? this.adBtn(t('adRevive'), 'revive', () => { this.closeModal(); this.flight.revive() }) : null
+    const ad = !this.flight.revived && !this.challengeRun ? this.adBtn(t('adRevive'), 'revive', () => { platform.hideBanners(); this.closeModal(); this.flight.revive() }) : null
     if (!ad) return this.showResults()
     // opt-in continue, offered once per flight; declining is always possible
     this.modal('down', t('outOfBreath'), [ad, btn('ghost', () => this.showResults(), icon('home'), h('span', '', t('landNow')))], false)
+    // small banner beside the second-chance card (not in the tutorial)
+    if (this.save.tut >= 4) platform.showBanners('revive')
   }
   private showResults() {
     const r = this.flight.result
@@ -796,6 +798,8 @@ export class Game {
       newBest && !first ? this.shareBtn('record', { title: t('shareRecord'), line: t('mode_' + mode) + ' · ' + t('biome_' + r.biome) + ' · ' + (mode === 'endless' ? t('distance', { n: Math.round(r.distance) }) : String(r.score)), footer: 'Cloudlings: Sky Shepherd', sky: BIOMES.find((b) => b.id === r.biome)?.sky }, 'record') : null,
       btn('primary', () => this.backToIsland(r, base * (this.flightDouble ? 2 : 1), medalsGot, newBest ? measure : 0), icon('home'), h('span', '', t('backIsland'))),
     ], false)
+    // small banner beside the results (not in the tutorial); back on the island the island banner takes over
+    if (s.tut >= 4) platform.showBanners('results')
     // count the score up, then pop the stars
     const t0 = performance.now()
     this.modalTick = () => {
