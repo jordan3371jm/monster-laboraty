@@ -13,7 +13,7 @@ tx:{
  m_merge:"Fusiona {n} monstruos",m_win:"Gana {n} niveles",m_spawn:"Invoca {n} huevos",m_upg:"Compra {n} mejoras",
  colT:"📖 Colección",found:"Monstruos descubiertos",rew:"Recompensa",newm:"¡Nuevo monstruo!",mall:"✨ Fusionar todo",nomerge:"No hay parejas que fusionar",
  t_fast:"⚡ Rápido",t_armor:"🛡️ Acorazado",t_heal:"💚 Se regenera",t_boss:"JEFE",enr:"🔥 ¡Enfurecido!",
- tut0:"1/2 · Toca «Invocar huevo» para crear un monstruo",tut1:"2/2 · Toca dos monstruos iguales para fusionarlos",tut2:"3/3 · ¡Ve a Batalla y lucha contra los enemigos!",tutEnd:"¡Genial, ya sabes jugar! 🎉",
+ tut0:"1/2 · Toca «Invocar huevo» para crear un monstruo",tut1:"2/2 · Toca dos monstruos iguales para fusionarlos",tut2:"3/3 · ¡Ve a Batalla y lucha contra los enemigos!",tutEnd:"¡Genial, ya sabes jugar! 🎉",xmas:"¡Regalo de Navidad!",
  trb:"🏆 Trofeos",trT:"🏆 Trofeos",trNew:"Nuevo trofeo",
  tf_mg:"Fusiona {n} monstruos",tf_sp:"Invoca {n} huevos",tf_st:"Llega al nivel {n}",tf_lt:"Gana {n} monedas en total",tf_tm:"Descubre el monstruo n.º {n}",tf_ev:"Atrapa {n} eventos",tf_pr:"Haz {n} invocaciones oscuras",tf_dy:"Racha de {n} días",tf_ch:"Abre {n} cofres",
  sqT:"👥 Escuadra",sqD:"Elige hasta 4 monstruos para luchar. Elementos: 🔥 vence a 🌿, 🌿 vence a 💧, 💧 vence a 🔥 (+50% a favor, -30% en desventaja).",sqAv:"Monstruos en el laboratorio",sqAuto:"Automático (los más fuertes)",sqMan:"Manual",sqAutoL:"Auto",
