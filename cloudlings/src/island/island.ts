@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { G, part, merge, toonMat, glowMat, dotTexture } from '../gfx/toon'
-import { Sky, CloudSea, plantGeometry, skyColors, addLights } from '../gfx/world'
+import { Sky, CloudSea, plantGeometry, skyColors, addLights, mixVivid } from '../gfx/world'
 import { makeCloudling } from '../creatures/cloudling'
 import { plantFor, splitKey, ELEMENT_COLOR, MAX_PLOTS } from '../creatures/species'
 import type { Save } from '../save/saveManager'
@@ -85,6 +85,7 @@ export class Island {
     this.sea = new CloudSea(quality === 0 ? 45 : quality === 1 ? 70 : 130, 200, 200, -11, 100)
     addLights(this.scene)
     this.scene.add(this.sky.mesh, this.sea.mesh)
+    this.sky.setQuality(quality)
     this.scene.fog = new THREE.Fog('#ffffff', 60, 190)
     this.egg.position.set(0, 0.85, 5)
     this.rainbow.position.set(0, 0.2, -1.5)
@@ -121,9 +122,10 @@ export class Island {
     const isle = isleById(this.save.isle)
     const c = skyColors(isle.sky)
     const tint = new THREE.Color(this.weather.tint)
-    c.top.lerp(tint, this.weather.id === 'clear' ? 0 : 0.25)
-    c.horizon.lerp(tint, this.weather.id === 'clear' ? 0 : 0.45)
-    this.sky.set(c.top, c.horizon)
+    const top = mixVivid(c.top, tint, this.weather.id === 'clear' ? 0 : 0.25)
+    const horizon = mixVivid(c.horizon, tint, this.weather.id === 'clear' ? 0 : 0.45)
+    c.top.copy(top); c.horizon.copy(horizon)
+    this.sky.set(c.top, c.horizon, c.sun)
     const pt = this.weather.particle
     this.wPts.visible = pt !== 'none'
     this.wMat.color.set(pt === 'rain' ? '#9fc8f5' : pt === 'leaf' ? '#8fe08a' : pt === 'sparkle' ? (this.weather.id === 'golden' ? '#ffd23f' : '#fff6c0') : '#ffffff')
@@ -320,7 +322,7 @@ export class Island {
     const d = this.dist * this.zoom
     this.camera.position.set(Math.sin(this.az) * Math.sin(this.pol) * d, Math.cos(this.pol) * d + 1, Math.cos(this.az) * Math.sin(this.pol) * d)
     this.camera.lookAt(0, this.camera.aspect < 0.8 ? -2.5 : 0.6, 0)
-    this.sky.mesh.position.copy(this.camera.position)
+    this.sky.follow(this.camera, performance.now() / 1000)
     this.visitorMeshes.forEach((m, i) => {
       if (!m) return
       const [x, y, z] = VISITOR_SPOTS[i]

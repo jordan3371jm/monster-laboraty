@@ -413,5 +413,20 @@
  "ach_weather_all": "Wetterbeobachter",
  "achd_weather_all": "Finde alle 12 Wetter-Cloudlings",
  "ach_guardians_all": "Freund der Wächter",
- "achd_guardians_all": "Triff die Wächter aller 6 Himmel"
+ "achd_guardians_all": "Triff die Wächter aller 6 Himmel",
+ "scene_windmills": "Mühlenhügel",
+ "scene_cherry": "Kirschgarten",
+ "scene_glacier": "Kristallgletscher",
+ "scene_chalet": "Berghütte",
+ "scene_lighthouse": "Sturmleuchtturm",
+ "scene_abyss": "Himmelstiefe",
+ "scene_canyon": "Roter Canyon",
+ "scene_pyramids": "Sandpyramiden",
+ "scene_moongarden": "Mondgarten",
+ "scene_nebula": "Sternennebel",
+ "scene_candy": "Zuckerinseln",
+ "scene_festival": "Ballonfest",
+ "placeNew": "Neuer Ort!",
+ "placesFound": "Entdeckte Orte: {a}/{b}",
+ "placesSky": "Orte {a}/{b}"
 }

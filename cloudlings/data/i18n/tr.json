@@ -413,5 +413,20 @@
  "ach_weather_all": "Hava gözlemcisi",
  "achd_weather_all": "12 Hava Cloudlingini de bul",
  "ach_guardians_all": "Muhafızların dostu",
- "achd_guardians_all": "6 gökyüzünün Muhafızlarıyla tanış"
+ "achd_guardians_all": "6 gökyüzünün Muhafızlarıyla tanış",
+ "scene_windmills": "Yel Değirmeni Tepeleri",
+ "scene_cherry": "Kiraz Bahçesi",
+ "scene_glacier": "Kristal Buzul",
+ "scene_chalet": "Dağ Evi",
+ "scene_lighthouse": "Fırtına Feneri",
+ "scene_abyss": "Gökyüzü Derinlikleri",
+ "scene_canyon": "Kızıl Kanyon",
+ "scene_pyramids": "Kum Piramitleri",
+ "scene_moongarden": "Ay Bahçesi",
+ "scene_nebula": "Yıldız Bulutsusu",
+ "scene_candy": "Şeker Adaları",
+ "scene_festival": "Balon Şenliği",
+ "placeNew": "Yeni yer!",
+ "placesFound": "Keşfedilen yerler: {a}/{b}",
+ "placesSky": "yerler {a}/{b}"
 }

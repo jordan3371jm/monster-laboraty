@@ -63,6 +63,8 @@ export const ELEMENT_COLOR: Record<Element, string> = {
 
 /** Inventory key helpers: "species" or "species:mutation". */
 export const splitKey = (key: string) => { const [id, mut = ''] = key.split(':'); return { sp: byId.get(id)!, mut } }
+/** false for keys of Cloudlings this build does not know (e.g. a damaged save) */
+export const knownKey = (key: string) => typeof key === 'string' && byId.has(key.split(':')[0])
 export const makeKey = (id: string, mut = '') => (mut ? `${id}:${mut}` : id)
 
 /** mult raises the chance (weather); favour makes one mutation more likely (e.g. Golden Hour). */

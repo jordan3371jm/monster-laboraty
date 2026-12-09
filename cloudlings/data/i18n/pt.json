@@ -413,5 +413,20 @@
  "ach_weather_all": "Observador do tempo",
  "achd_weather_all": "Encontre os 12 Cloudlings do tempo",
  "ach_guardians_all": "Amigo dos Guardiões",
- "achd_guardians_all": "Conheça os Guardiões dos 6 céus"
+ "achd_guardians_all": "Conheça os Guardiões dos 6 céus",
+ "scene_windmills": "Colinas dos Moinhos",
+ "scene_cherry": "Jardim das Cerejeiras",
+ "scene_glacier": "Geleira de Cristal",
+ "scene_chalet": "Refúgio da Montanha",
+ "scene_lighthouse": "Farol da Tempestade",
+ "scene_abyss": "Abismo do Céu",
+ "scene_canyon": "Cânion Vermelho",
+ "scene_pyramids": "Pirâmides de Areia",
+ "scene_moongarden": "Jardim da Lua",
+ "scene_nebula": "Nebulosa Estelar",
+ "scene_candy": "Ilhas de Açúcar",
+ "scene_festival": "Festa dos Balões",
+ "placeNew": "Lugar novo!",
+ "placesFound": "Lugares descobertos: {a}/{b}",
+ "placesSky": "lugares {a}/{b}"
 }

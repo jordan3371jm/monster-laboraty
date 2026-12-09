@@ -413,5 +413,20 @@
  "ach_weather_all": "Guetteur du temps",
  "achd_weather_all": "Trouve les 12 Cloudlings de la météo",
  "ach_guardians_all": "Ami des Gardiens",
- "achd_guardians_all": "Rencontre les Gardiens des 6 cieux"
+ "achd_guardians_all": "Rencontre les Gardiens des 6 cieux",
+ "scene_windmills": "Collines des Moulins",
+ "scene_cherry": "Jardin des Cerisiers",
+ "scene_glacier": "Glacier de Cristal",
+ "scene_chalet": "Chalet des Cimes",
+ "scene_lighthouse": "Phare de la Tempête",
+ "scene_abyss": "Abysses du Ciel",
+ "scene_canyon": "Canyon Rouge",
+ "scene_pyramids": "Pyramides de Sable",
+ "scene_moongarden": "Jardin de la Lune",
+ "scene_nebula": "Nébuleuse Étoilée",
+ "scene_candy": "Îles en Sucre",
+ "scene_festival": "Fête des Montgolfières",
+ "placeNew": "Nouveau lieu !",
+ "placesFound": "Lieux découverts : {a}/{b}",
+ "placesSky": "lieux {a}/{b}"
 }

@@ -413,5 +413,20 @@
  "ach_weather_all": "Meteorologo",
  "achd_weather_all": "Trova tutti i 12 Cloudlings del tempo",
  "ach_guardians_all": "Amico dei Guardiani",
- "achd_guardians_all": "Incontra i Guardiani di tutti e 6 i cieli"
+ "achd_guardians_all": "Incontra i Guardiani di tutti e 6 i cieli",
+ "scene_windmills": "Colline dei Mulini",
+ "scene_cherry": "Giardino dei Ciliegi",
+ "scene_glacier": "Ghiacciaio di Cristallo",
+ "scene_chalet": "Rifugio di Montagna",
+ "scene_lighthouse": "Faro della Tempesta",
+ "scene_abyss": "Abissi del Cielo",
+ "scene_canyon": "Canyon Rosso",
+ "scene_pyramids": "Piramidi di Sabbia",
+ "scene_moongarden": "Giardino della Luna",
+ "scene_nebula": "Nebulosa Stellare",
+ "scene_candy": "Isole di Zucchero",
+ "scene_festival": "Festa delle Mongolfiere",
+ "placeNew": "Nuovo luogo!",
+ "placesFound": "Luoghi scoperti: {a}/{b}",
+ "placesSky": "luoghi {a}/{b}"
 }

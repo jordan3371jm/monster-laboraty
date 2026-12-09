@@ -99,6 +99,14 @@ body {
 @keyframes flash { from { opacity: 0.6; } to { opacity: 0; } }
 .wow { position: absolute; top: 24%; left: 0; right: 0; text-align: center; font-size: 2em; color: #fff; text-shadow: 0 3px 0 rgba(43, 45, 74, 0.45); opacity: 0; padding: 0 12px; }
 .wow.on { animation: wow 2.4s; }
+/* name of the flight's place, under the HUD */
+.place { position: absolute; top: calc(15% + var(--sa-t)); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; opacity: 0; z-index: 4; }
+.place.on { animation: placeIn 3.2s ease forwards; }
+.place .pl-name { display: inline-flex; align-items: center; gap: 0.45em; background: rgba(43, 45, 74, 0.55); color: #fff; padding: 0.45em 1.1em; border-radius: 999px; font-weight: 800; font-size: 1.05em; letter-spacing: 0.02em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(43, 45, 74, 0.25); }
+.place .pl-name .ic { color: var(--sun); }
+.place .pl-new { display: inline-flex; align-items: center; gap: 0.35em; color: #fff; background: linear-gradient(135deg, #ffb347, #ff7a9a); padding: 0.25em 0.8em; border-radius: 999px; font-size: 0.8em; font-weight: 800; box-shadow: 0 4px 12px rgba(255, 122, 154, 0.35); }
+@keyframes placeIn { 0% { opacity: 0; transform: translateY(-10px) scale(0.96); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+.places-line { display: flex; align-items: center; justify-content: center; gap: 0.4em; margin: 0.2em 0 0.4em; }
 @keyframes wow { 0% { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; transform: scale(1.1); } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 
 .hint { position: absolute; left: 50%; bottom: calc(190px + var(--sa-b)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 0.6em 1.1em; border-radius: 999px; display: flex; gap: 0.5em; align-items: center; max-width: 92vw; text-align: center; }

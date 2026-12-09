@@ -413,5 +413,20 @@
  "ach_weather_all": "Weather watcher",
  "achd_weather_all": "Find all 12 Weather Cloudlings",
  "ach_guardians_all": "Friend of the Guardians",
- "achd_guardians_all": "Meet the Guardians of all 6 skies"
+ "achd_guardians_all": "Meet the Guardians of all 6 skies",
+ "scene_windmills": "Windmill Hills",
+ "scene_cherry": "Cherry Garden",
+ "scene_glacier": "Crystal Glacier",
+ "scene_chalet": "Mountain Lodge",
+ "scene_lighthouse": "Storm Lighthouse",
+ "scene_abyss": "Sky Abyss",
+ "scene_canyon": "Red Canyon",
+ "scene_pyramids": "Sand Pyramids",
+ "scene_moongarden": "Moon Garden",
+ "scene_nebula": "Star Nebula",
+ "scene_candy": "Sugar Isles",
+ "scene_festival": "Balloon Festival",
+ "placeNew": "New place!",
+ "placesFound": "Places discovered: {a}/{b}",
+ "placesSky": "places {a}/{b}"
 }

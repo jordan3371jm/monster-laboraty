@@ -413,5 +413,20 @@
  "ach_weather_all": "Observador del tiempo",
  "achd_weather_all": "Encuentra los 12 Cloudlings del tiempo",
  "ach_guardians_all": "Amigo de los Guardianes",
- "achd_guardians_all": "Conoce a los Guardianes de los 6 cielos"
+ "achd_guardians_all": "Conoce a los Guardianes de los 6 cielos",
+ "scene_windmills": "Colinas de Molinos",
+ "scene_cherry": "Jardín de Cerezos",
+ "scene_glacier": "Glaciar de Cristal",
+ "scene_chalet": "Refugio de Montaña",
+ "scene_lighthouse": "Faro de la Tormenta",
+ "scene_abyss": "Abismo del Cielo",
+ "scene_canyon": "Cañón Rojo",
+ "scene_pyramids": "Pirámides de Arena",
+ "scene_moongarden": "Jardín de la Luna",
+ "scene_nebula": "Nebulosa Estelar",
+ "scene_candy": "Islas de Azúcar",
+ "scene_festival": "Fiesta de los Globos",
+ "placeNew": "¡Nuevo lugar!",
+ "placesFound": "Lugares descubiertos: {a}/{b}",
+ "placesSky": "lugares {a}/{b}"
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { G, part, merge, toonMat, glowMat, dotTexture } from '../gfx/toon'
-import { Sky, CloudSea, makeGlider, skyColors, addLights } from '../gfx/world'
+import { Sky, CloudSea, makeGlider, skyColors, addLights, mixVivid } from '../gfx/world'
+import { scenesOf, sceneProp, AmbientField, FLOATERS, type Scene } from './scenes'
 import { makeCloudling } from '../creatures/cloudling'
 import { BASE, SPECIES, ELEMENT_COLOR, makeKey, rollMutation, splitKey, type Biome, type Species } from '../creatures/species'
 import { seeded } from '../core/time'
@@ -11,6 +12,8 @@ import type { Hazard } from '../creatures/species'
 
 export interface FlightOpts {
   biome: Biome; otherBiomes: Biome[]; tutorial: boolean; guaranteed?: string
+  /** force a scene (tests); otherwise each flight picks one of its sky's scenes */
+  scene?: string
   inSeason: Species[]; rare: Species; goal: number
   maxEnergy: number; magnet: number; dashCooldown: number; lowQuality: boolean
   /** same seed = same sky for everyone (daily challenge) */
@@ -48,6 +51,8 @@ export interface FlightResult {
 export interface FlightHud { energy: number; flock: number; drops: number; progress: number; dash: number; combo: number; mult: number; comboT: number; score: number; rush: number; time: number; dist: number }
 export interface FlightEvents {
   onDown(): void; onLanded(): void; onSfx(name: string, rate?: number): void; onHit(): void; onWow(kind: string): void
+  /** the place the flight is in now (at the start and after a sky gate) */
+  onScene?(id: string): void
   /** short world-space popup: 'near' | 'gold' | 'combo' | 'scatter' */
   onPop(kind: string, x: number, y: number, z: number, value?: number): void
 }
@@ -187,6 +192,11 @@ export class Flight {
     return { mode: 'classic', delivered: 0, lost: 0, caught: {}, drops: 0, dropCount: 0, distance: 0, landed: false, biome, score: 0, stars: 0, bestCombo: 0, nearMiss: 0, golden: 0, hits: 0 }
   }
   private sky = new Sky()
+  /** the look of this flight (see scenes.ts) and the one each sky showed last */
+  place!: Scene
+  private lastScene = new Map<string, string>()
+  private amb: AmbientField
+  private fogBase = 1
   private sea: CloudSea
   private lights: ReturnType<typeof addLights>
   private glider = makeGlider()
@@ -213,6 +223,8 @@ export class Flight {
     const q = typeof quality === 'boolean' ? (quality ? 1 : 2) : quality
     this.sea = new CloudSea(q === 0 ? 70 : q === 1 ? 110 : 200, 240, 150, -8)
     this.lights = addLights(this.scene)
+    this.amb = new AmbientField(q)
+    this.sky.setQuality(q)
     this.scene.add(this.sky.mesh, this.sea.mesh, this.glider)
     this.dropMesh = new THREE.InstancedMesh(dropGeo, glowMat, MAX_DROPS)
     this.dropMesh.frustumCulled = false
@@ -224,7 +236,7 @@ export class Flight {
     this.mirageMesh = new THREE.InstancedMesh(dropGeo, this.mirageMat, 24)
     this.mirageMesh.frustumCulled = false
     this.aurora.visible = false
-    this.scene.add(this.dropMesh, this.goldMesh, this.mirageMesh, this.lines, this.parts.points, this.aurora)
+    this.scene.add(this.dropMesh, this.goldMesh, this.mirageMesh, this.lines, this.parts.points, this.aurora, this.amb.points)
     this.scene.fog = new THREE.Fog('#ffffff', 70, 175)
   }
 
@@ -280,12 +292,27 @@ export class Flight {
       // Aurora Night is always night, whatever the local time
       c.top.set('#0d1238'); c.horizon.set('#2b3170'); c.light = 0.62; c.sun.set('#b8c4ff')
     }
-    this.aurora.visible = !!b.night
+    // the place: the sky's classic look or one of its other scenes, not the same one twice in a row
+    const all = scenesOf(b.id)
+    let sc = all.find((x) => x.id === this.o?.scene)
+    if (!sc) {
+      const pool = this.o?.tutorial ? all.slice(0, 1) : all.filter((x) => all.length < 2 || x.id !== this.lastScene.get(b.id))
+      sc = pool[Math.floor(Math.random() * pool.length)] ?? all[0]
+    }
+    this.place = sc
+    this.lastScene.set(b.id, sc.id)
+    if (sc.top) c.top.copy(mixVivid(c.top, new THREE.Color(sc.top), 0.65))
+    if (sc.hor) c.horizon.copy(mixVivid(c.horizon, new THREE.Color(sc.hor), 0.65))
+    this.aurora.visible = !!b.night && !sc.nebula
+    this.fogBase = sc.fog ?? b.fog ?? 1
     const f = this.scene.fog as THREE.Fog
-    f.near = 70 * (b.fog ?? 1); f.far = 175 * (b.fog ?? 1)
-    this.sky.set(c.top, c.horizon)
+    f.near = 70 * this.fogBase; f.far = 175 * this.fogBase
+    this.sky.set(c.top, c.horizon, c.sun)
+    this.sky.extras(sc.sun ?? 1, sc.nebula)
     ;(this.scene.fog as THREE.Fog).color.copy(c.horizon)
-    this.sea.setColor(new THREE.Color(b.sea).lerp(c.horizon, 0.25))
+    this.sea.setColor(new THREE.Color(sc.sea ?? b.sea).lerp(c.horizon, 0.25))
+    this.amb.set(sc.amb, Math.random)
+    this.ev.onScene?.(sc.id)
     this.lights.hemi.intensity = 1.9 * c.light
     this.lights.dir.intensity = 1.5 * c.light
     this.lights.dir.color.copy(c.sun)
@@ -370,7 +397,8 @@ export class Flight {
     const hazard = safe || this.mode === 'zen' ? 0 : Math.min(0.78, (0.26 + d * 0.34) * (1 - 0.4 * (this.o.ease ?? 0)) * (this.mode === 'flock' ? 1 - 0.3 * (this.o.flockEase ?? 0) : 1))
     const r = this.rng()
     // scenery on the sides, a different look for every sky
-    if (++this.propRow % 3 === 0) this.patProp(z)
+    // scenes other than a sky's classic look are richer: scenery every other row
+    if (++this.propRow % (this.place && this.place.id !== this.biome.id ? 2 : 3) === 0) this.patProp(z)
     if (r < hazard) {
       switch (this.pickHazard()) {
         case 'storm': this.patStorm(z, d); break
@@ -441,13 +469,28 @@ export class Flight {
   }
   // ---- sky signature patterns ----
   private patProp(z: number) {
-    const geo = PROPS[this.biome.props]
+    // which piece is only a look: Math.random keeps the seeded gameplay of the daily challenge unchanged
+    const ids = this.place?.props ?? [this.biome.props]
+    const pid = ids[Math.floor(Math.random() * ids.length)], geo = sceneProp(pid)
     if (!geo) return
     const side = this.rng() < 0.5 ? -1 : 1
     const m = new THREE.Mesh(geo, toonMat)
-    m.rotation.y = this.rng() * 6
+    const fl = FLOATERS.has(pid)
+    // flat floaters (kites, lollipops) face the camera more or less
+    m.rotation.y = fl ? (this.rng() - 0.5) * 1.2 : this.rng() * 6
     m.scale.setScalar(0.8 + this.rng() * 0.6)
-    this.add('prop', m, side * (13 + this.rng() * 9), -2.5 + this.rng() * 4, z - this.rng() * 10, 0)
+    // narrow (portrait) screens see less to the sides: bring the scenery in
+    const wx = this.camera.aspect < 0.8 ? 0.68 : 1
+    this.add('prop', m, side * ((fl ? 12 : 13) + this.rng() * 9) * wx, fl ? 6 + this.rng() * 8 : -2.5 + this.rng() * 4, z - this.rng() * 10, 0)
+    // now and then a big one far out, for depth
+    const rich = this.place && this.place.id !== this.biome.id
+    if (Math.random() < (rich ? 0.6 : 0.35)) {
+      const fid = ids[Math.floor(Math.random() * ids.length)]
+      const far = new THREE.Mesh(sceneProp(fid)!, toonMat)
+      far.rotation.y = FLOATERS.has(fid) ? (Math.random() - 0.5) * 1.2 : Math.random() * 6
+      far.scale.setScalar(rich ? 2.6 + Math.random() * 1.6 : 2.2 + Math.random() * 1.4)
+      this.add('prop', far, -side * (28 + Math.random() * 14) * (wx < 1 ? 0.7 : 1), -5 + Math.random() * 7, z - 20 - Math.random() * 20, 0)
+    }
   }
   private patPillar(z: number, d: number) {
     const n = 1 + (d > 0.4 && this.rng() < 0.5 ? 1 : 0)
@@ -628,11 +671,12 @@ export class Flight {
       if (this.rushT > 0) this.rushT -= dt
       if (this.sandT > 0) this.sandT -= dt
       // sandstorm: the horizon closes in for a few seconds
-      const f = this.scene.fog as THREE.Fog, base = this.biome?.fog ?? 1
+      const f = this.scene.fog as THREE.Fog, base = this.fogBase
       const sand = this.sandT > 0 ? Math.min(1, this.sandT, 8 - this.sandT) : 0
       f.near = THREE.MathUtils.lerp(70 * base, 12, sand); f.far = THREE.MathUtils.lerp(175 * base, 55, sand)
     }
     this.parts.update(dt, dz)
+    this.amb.update(dt, dz, this.t)
     const magnet = this.o ? this.o.magnet * (this.dashT > 0 ? 1.4 : 1) : 1.6
 
     // entities
@@ -839,7 +883,7 @@ export class Flight {
     this.camera.lookAt(this.px * 0.86, this.py * 0.82 + 0.4, -14)
     const fov = this.fovBase + (this.dashT > 0 ? 8 : 0) * Math.min(1, this.dashT * 3) + this.fovKick * 2
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 8); this.camera.updateProjectionMatrix() }
-    this.sky.mesh.position.copy(this.camera.position)
+    this.sky.follow(this.camera, this.t)
     if (this.aurora.visible) { this.aurora.position.set(this.camera.position.x * 0.9, 0, 0); this.aurora.children.forEach((c, i) => { c.position.x = i * 40 - 40 + Math.sin(this.t * 0.1 + i) * 20 }) }
 
     const h = this.hud

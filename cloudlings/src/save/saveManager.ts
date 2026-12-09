@@ -1,5 +1,6 @@
 import { platform } from '../platform/bridge'
 import { now, utcDay } from '../core/time'
+import { knownKey, BIOMES } from '../creatures/species'
 
 export const SAVE_VERSION = 2
 const KEY = 'cloudlings_save'
@@ -65,6 +66,8 @@ export interface Save {
   /** Sky Journal: volume, day it started, counters at each chapter's opening, tasks taken ('ch:i'), milestones taken */
   /** harvests on each island since its last new Cloudling (see isleFind) */
   isleDry: Record<string, number>
+  /** v2.9: flight scenes (places) seen at least once */
+  scenes: string[]
   journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
 }
 
@@ -84,6 +87,7 @@ export function freshSave(): Save {
     evWeek: { week: -1, caught: [], claimed: false }, formsClaimed: 0, owned: [], skin: '', theme: '', lbBest: {},
     isle: 'meadow', isles: { meadow: plots },
     isleDry: {},
+    scenes: [],
     journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }
 }
@@ -110,7 +114,7 @@ function migrate(raw: unknown): Save {
   if (!s.journal.base || typeof s.journal.base !== 'object') s.journal.base = {}
   if (!Array.isArray(s.journal.done)) s.journal.done = []
   if (!Array.isArray(s.evWeek.caught)) s.evWeek.caught = []
-  for (const k of ['visitors', 'ach', 'decor', 'bought', 'owned'] as const) if (!Array.isArray(s[k])) (s as unknown as Record<string, unknown>)[k] = []
+  for (const k of ['visitors', 'ach', 'decor', 'bought', 'owned', 'scenes'] as const) if (!Array.isArray(s[k])) (s as unknown as Record<string, unknown>)[k] = []
   if (!Array.isArray(s.plots) || s.plots.length === 0) s.plots = base.plots
   // v2.6: several islands. Older saves: the only island is Meadow Isle.
   if (!r.isles || typeof r.isles !== 'object') s.isles = { meadow: s.plots }
@@ -118,6 +122,12 @@ function migrate(raw: unknown): Save {
   if (!s.isles[s.isle]) { s.isle = 'meadow'; if (!s.isles.meadow) s.isles.meadow = s.plots }
   // the save stores both: the beds in view are the same array as their island's entry
   s.plots = s.isles[s.isle]
+  // never let an unknown Cloudling (damaged save, removed species) stop the game from starting
+  for (const beds of Object.values(s.isles)) beds.forEach((p, i) => { if (!p || typeof p !== 'object') beds[i] = { cloud: null, progress: 0 }; else if (p.cloud && !knownKey(p.cloud)) { p.cloud = null; p.progress = 0 } })
+  if (!s.inv || typeof s.inv !== 'object' || Array.isArray(s.inv)) s.inv = {}
+  // v2.9: skies already flown count as seen places (their classic look), so they are not 'new' again
+  if (!Array.isArray(r.scenes)) s.scenes = BIOMES.filter((b) => Object.keys(s.bests || {}).some((k) => k.split(':').pop() === b.id)).map((b) => b.id)
+  for (const k of Object.keys(s.inv)) if (!knownKey(k) || !(s.inv[k] > 0)) delete s.inv[k]
   return s
 }
 

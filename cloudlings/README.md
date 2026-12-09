@@ -173,3 +173,18 @@ La collezione principale della Cloudpedia passa da 48 a 66 Cloudlings (`data/sky
 - **Banner avanzati** (`public/playgama-bridge-config.json`): ogni schermo ha ora un layout non vuoto, così Bridge non registra più "FAILED" quando lo schermo era solo troppo piccolo (restano i fallimenti veri, per mancanza di annunci). Sull'isola: colonna a destra in orizzontale (anche su desktop piccoli e telefoni), striscia in alto sotto il nome dell'isola in verticale (le notifiche scendono sotto la striscia con `body.ads-on`). In pausa: stessa colonna, o striscia in basso in verticale. Mai durante il volo.
 - **2.8.1, banner piccoli a fine partita e sulla seconda possibilità** (piazzamenti `results` e `revive`, solo dopo il tutorial): su PC e telefono/tablet in orizzontale una colonna piccola a destra (la scheda si sposta a sinistra), in verticale una striscia sottile in basso (la scheda sale). Se il giocatore guarda il video per continuare il banner si nasconde subito; tornando sull'isola riprende il banner dell'isola.
 - **2.8.2, una sola classifica:** per ora resta solo la classifica Classico (`best_flight`), sia nel pannello Classifica (record personale e classifica mondiale) sia nei punteggi inviati. Tolte le classifiche Rush, Stormo perduto, Cielo infinito e la riga della sfida del giorno. Sulla console le classifiche `rush_score`, `flock_score` e `endless_distance` restano (non si possono cancellare) ma il gioco non le usa più; per riattivarle basta rimetterle in `LB_OF` (`src/game.ts`) e nel config.
+
+## Versione 2.9: cielo nuovo e 12 nuove ambientazioni di volo
+
+- **Cielo** (`src/gfx/world.ts`): sole con alone (luna di notte), nuvole alte che scorrono, stelle che brillano quando il cielo è scuro, banda luminosa all'orizzonte. I colori dei cieli tinti non diventano più grigi (`mixVivid`): il Deserto ha l'orizzonte caldo, l'Arcipelago rosa. In modalità risparmio le nuvole alte e la nebulosa non vengono calcolate.
+- **Ambientazioni** (`src/flight/scenes.ts`): ogni cielo ha il suo aspetto classico più 2 luoghi nuovi, 18 in tutto. Ogni volo ne sceglie uno (mai lo stesso due volte di fila nello stesso cielo); cambiano solo l'aspetto, non Cloudlings, ostacoli e punteggi.
+  - Prati Soffici: Colline dei Mulini (semi di soffione), Giardino dei Ciliegi (petali)
+  - Vette Gelate: Ghiacciaio di Cristallo (neve), Rifugio di Montagna (tramonto, neve)
+  - Laguna Tempesta: Faro della Tempesta (pioggia), Abissi del Cielo (meduse, coralli, bolle)
+  - Deserto d'Oro: Canyon Rosso (mesa e archi), Piramidi di Sabbia (piramidi, obelischi)
+  - Notte Aurora: Giardino della Luna (luna gigante, funghi luminosi, lucciole), Nebulosa Stellare (pianeti, nebulosa colorata)
+  - Arcipelago Arcobaleno: Isole di Zucchero (bastoncini, lecca-lecca, cupcake, coriandoli), Festa delle Mongolfiere (mongolfiere, aquiloni)
+  - Ognuno ha colori di cielo e nuvole, 2-3 oggetti di scenario (più fitti e alcuni grandi in lontananza; più vicini al centro sugli schermi verticali) e particelle nell'aria.
+- A inizio volo (e dopo un portale) compare il nome del luogo, con "Nuovo luogo!" la prima volta. Il pannello dei cieli mostra "Luoghi scoperti x/18" e i luoghi di ogni cielo (`save.scenes`; per i salvataggi vecchi i cieli già volati contano come visti). Evento di telemetria `scene_seen`.
+- Un salvataggio danneggiato con Cloudlings sconosciuti nei campi o nell'inventario non blocca più l'avvio: quelle voci vengono scartate.
+- Testi in 8 lingue: `tools/i18n_add10.py`.

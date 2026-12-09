@@ -413,5 +413,20 @@
  "ach_weather_all": "Наблюдатель погоды",
  "achd_weather_all": "Найди всех 12 погодных Cloudlings",
  "ach_guardians_all": "Друг Стражей",
- "achd_guardians_all": "Встреть Стражей всех 6 небес"
+ "achd_guardians_all": "Встреть Стражей всех 6 небес",
+ "scene_windmills": "Холмы мельниц",
+ "scene_cherry": "Вишнёвый сад",
+ "scene_glacier": "Хрустальный ледник",
+ "scene_chalet": "Горный домик",
+ "scene_lighthouse": "Штормовой маяк",
+ "scene_abyss": "Небесная бездна",
+ "scene_canyon": "Красный каньон",
+ "scene_pyramids": "Песчаные пирамиды",
+ "scene_moongarden": "Лунный сад",
+ "scene_nebula": "Звёздная туманность",
+ "scene_candy": "Сахарные острова",
+ "scene_festival": "Праздник шаров",
+ "placeNew": "Новое место!",
+ "placesFound": "Открыто мест: {a}/{b}",
+ "placesSky": "места {a}/{b}"
 }

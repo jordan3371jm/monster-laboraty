@@ -3,6 +3,7 @@ import { platform } from './platform/bridge'
 import { saveManager, type Save } from './save/saveManager'
 import { secondsAway, OFFLINE_CAP_S, fmtTime, utcDay, now } from './core/time'
 import { Flight, starLine, ENDLESS_STARS, FLOCK_SIZE, RUSH_SECONDS, ZEN_GOAL, GUARDIAN_COMBO, type FlightResult, type FlightMode } from './flight/flight'
+import { SCENES, scenesOf, sceneById } from './flight/scenes'
 import { FlightInput } from './flight/input'
 import { Island, VISITOR_SPOTS } from './island/island'
 import { portrait } from './creatures/cloudling'
@@ -95,7 +96,7 @@ export class Game {
   private elScore!: HTMLSpanElement; private elCombo!: HTMLDivElement; private elComboN!: HTMLSpanElement; private elComboM!: HTMLSpanElement; private elComboBar!: HTMLDivElement
   private elDash!: HTMLButtonElement; private elHint!: HTMLDivElement; private elModal!: HTMLDivElement; private elStats!: HTMLDivElement
   private elBottom!: HTMLDivElement
-  private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement
+  private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement; private elPlace!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
   private visitorBtns: HTMLButtonElement[] = []; private balloonBtn!: HTMLButtonElement
@@ -125,6 +126,7 @@ export class Game {
       onHit: () => { this.elFlash.classList.remove('on'); void this.elFlash.offsetWidth; this.elFlash.classList.add('on') },
       onWow: (k) => { this.wow(t(k === 'flock' ? 'wowFlock' : k === 'cascade' ? 'wowCascade' : k === 'gate' ? 'wowGate' : 'sp_' + k)); audio.sfx('wow') },
       onPop: (k, x, y, z, v) => this.flightPop(k, x, y, z, v),
+      onScene: (id) => this.placeTitle(id),
     }, quality)
     this.island = new Island(save, this.canvas, {
       onPlotTap: (i, ready) => this.plotTap(i, ready),
@@ -362,14 +364,14 @@ export class Game {
       this.elCombo,
       this.elDash,
     )
-    this.elHint = h('div', 'hint'); this.elPop = h('div', 'pop'); this.elWow = h('div', 'wow')
+    this.elHint = h('div', 'hint'); this.elPop = h('div', 'pop'); this.elWow = h('div', 'wow'); this.elPlace = h('div', 'place')
     this.elModal = h('div', 'modal-layer'); this.elStats = h('div', 'stats'); this.elFlash = h('div', 'flash')
     this.elToasts = h('div', 'toasts'); this.elBubbles = h('div', 'bubbles'); this.elFade = h('div', 'isle-fade')
     this.visitorBtns = VISITOR_SPOTS.map((_, i) => { const b = btn('bubble visitor', () => this.greet(i), icon('heart')); b.style.display = 'none'; return b })
     this.balloonBtn = btn('bubble balloon', () => this.openBalloon(), icon('gift'))
     this.balloonBtn.style.display = 'none'
     this.elBubbles.append(...this.visitorBtns, this.balloonBtn)
-    u.append(this.elFlash, this.elFade, this.elBubbles, this.elTop, this.elIsland, this.elFlight, this.elHint, this.elPop, this.elWow, this.elStats, this.elToasts, this.elModal)
+    u.append(this.elFlash, this.elFade, this.elBubbles, this.elTop, this.elIsland, this.elFlight, this.elHint, this.elPop, this.elWow, this.elPlace, this.elStats, this.elToasts, this.elModal)
     this.elStats.style.display = this.save.settings.stats ? 'block' : 'none'
     // no text selection / context menu / iOS magnifier on long press
     for (const ev of ['contextmenu', 'selectstart', 'dragstart']) u.addEventListener(ev, (e) => e.preventDefault())
@@ -528,6 +530,15 @@ export class Game {
     this.elWow.textContent = text
     this.elWow.classList.remove('on'); void this.elWow.offsetWidth; this.elWow.classList.add('on')
   }
+  /** name of the place the flight is in; 'New place!' the first time */
+  private placeTitle(id: string) {
+    const s = this.save, isNew = !s.scenes.includes(id)
+    if (isNew) { s.scenes.push(id); saveManager.touch(); platform.track('scene_seen', { scene: id, n: s.scenes.length }) }
+    const sc = sceneById(id)
+    const name = h('span', 'pl-name', icon('wing'), h('span', '', sc && sc.id !== sc.sky ? t('scene_' + id) : t('biome_' + id)))
+    this.elPlace.replaceChildren(...(isNew && s.flights > 0 ? [h('span', 'pl-new', icon('star'), h('span', '', t('placeNew'))), name] : [name]))
+    this.elPlace.classList.remove('on'); void this.elPlace.offsetWidth; this.elPlace.classList.add('on')
+  }
   private float(text: string, x: number, y: number) {
     const f = h('div', 'float', icon('drop'), text)
     f.style.left = x + 'px'; f.style.top = y + 'px'
@@ -682,12 +693,13 @@ export class Game {
       modes,
       h('p', 'mode-desc', t('moded_' + mode)),
       mode === 'classic' ? chal : null,
+      h('p', 'muted small center places-line', icon('wing'), h('span', '', t('placesFound', { a: SCENES.filter((x) => s.scenes.includes(x.id)).length, b: SCENES.length }))),
       h('div', 'sky-list', ...BIOMES.map((b) => {
         const open = bs.includes(b)
         const best = s.bests[bestKeyOf(mode, b.id)]
         const el = btn('sky-btn' + (open ? '' : ' locked'), () => { if (open) { this.closeModal(); this.startFlight(b) } },
           h('span', 'sky-name', t('biome_' + b.id)),
-          h('span', 'sky-sub', open ? b.elements.map((e) => t('el_' + e)).join(' + ') + (best ? ' · ' + (mode === 'endless' ? t('bestDist', { n: best }) : t('best', { n: best })) : '') : t('locked', { n: b.level })),
+          h('span', 'sky-sub', open ? b.elements.map((e) => t('el_' + e)).join(' + ') + (best ? ' · ' + (mode === 'endless' ? t('bestDist', { n: best }) : t('best', { n: best })) : '') + ' · ' + t('placesSky', { a: scenesOf(b.id).filter((x) => s.scenes.includes(x.id)).length, b: scenesOf(b.id).length }) : t('locked', { n: b.level })),
           h('span', 'sky-feat', t('feat_' + b.id)),
           open ? icon('wing') : icon('lock'))
         el.style.background = `linear-gradient(135deg, ${b.sky}, ${b.sea})`

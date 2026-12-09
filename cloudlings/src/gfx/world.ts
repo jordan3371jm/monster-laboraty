@@ -22,28 +22,117 @@ export function skyColors(biomeSky: string): { top: THREE.Color; horizon: THREE.
   const top = new THREE.Color(a[1]).lerp(new THREE.Color(b[1]), k)
   const horizon = new THREE.Color(a[2]).lerp(new THREE.Color(b[2]), k)
   const tint = new THREE.Color(biomeSky)
-  top.lerp(tint, 0.45)
-  horizon.lerp(tint, 0.35)
-  return { top, horizon, light: a[3] + (b[3] - a[3]) * k, sun: new THREE.Color(a[4]).lerp(new THREE.Color(b[4]), k) }
+  // warm skies (dunes, sunset pinks) colour the horizon more and leave the zenith blue
+  const warm = tint.r > tint.b + 0.1
+  return { top: mixVivid(top, tint, warm ? 0.35 : 0.45), horizon: mixVivid(horizon, tint, warm ? 0.62 : 0.35), light: a[3] + (b[3] - a[3]) * k, sun: new THREE.Color(a[4]).lerp(new THREE.Color(b[4]), k) }
+}
+
+const SKY_FRAG = `
+precision highp float;
+uniform vec3 top; uniform vec3 hor; uniform vec3 sunCol; uniform vec3 sunDir;
+uniform float night; uniform float time; uniform float sunSize; uniform vec3 neb; uniform float nebK; uniform float detail;
+varying vec3 vDir;
+float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 7.1; a *= 0.5; } return v; }
+void main() {
+  vec3 d = normalize(vDir);
+  float h = d.y;
+  // horizon -> top, with a soft bright band just above the horizon
+  float k = smoothstep(-0.05, 0.8, h);
+  vec3 col = mix(hor, top, pow(k, 0.75));
+  col += mix(hor, vec3(1.0), 0.5) * 0.08 * exp(-max(h, 0.0) * 10.0) * (1.0 - night * 0.6);
+  // sun by day, a paler moon by night: glow + disc
+  float sd = max(dot(d, normalize(sunDir)), 0.0);
+  col += sunCol * (pow(sd, 14.0) * 0.12 + pow(sd, 80.0) * 0.28) * (1.0 - night * 0.55);
+  float disc = smoothstep(cos(0.053 * sunSize), cos(0.0424 * sunSize), sd);
+  col = mix(col, mix(vec3(1.0, 0.98, 0.9), vec3(0.93, 0.95, 1.0), night), disc * 0.95);
+  // clouds of coloured light (nebula scenes)
+  if (nebK > 0.0 && detail > 0.5) {
+    vec2 nu = d.xz / max(h + 0.3, 0.3) * 0.8 + vec2(time * 0.002, 0.0);
+    float n = smoothstep(0.35, 0.85, fbm(nu * 1.2 + 3.0));
+    col += neb * n * nebK * smoothstep(0.0, 0.35, h);
+    col += mix(neb, vec3(0.5, 0.7, 1.0), 0.5) * smoothstep(0.45, 0.9, fbm(nu * 2.1 - 5.0)) * nebK * 0.5 * smoothstep(0.1, 0.5, h);
+  }
+  // high, thin clouds drifting slowly
+  vec2 uv = d.xz / max(h + 0.12, 0.12) * 0.55 + vec2(time * 0.004, time * 0.0015);
+  float c = detail > 0.5 ? fbm(uv * 1.6 + fbm(uv * 0.7) * 0.8) : 0.0;
+  c = smoothstep(0.52, 0.82, c) * smoothstep(0.04, 0.3, h) * (1.0 - smoothstep(0.55, 0.95, h));
+  vec3 cloudCol = mix(vec3(1.0), sunCol, 0.25) * mix(1.0, 0.55, night);
+  col = mix(col, cloudCol, c * mix(0.4, 0.18, night));
+  // stars by night, twinkling
+  if (night > 0.01) {
+    vec3 g = floor(d * 170.0);
+    float s = hash3(g);
+    float tw = 0.55 + 0.45 * sin(time * 2.3 + s * 60.0);
+    col += night * step(0.9955, s) * tw * smoothstep(0.02, 0.25, h) * (1.0 - c) * vec3(0.95, 0.95, 1.0);
+  }
+  gl_FragColor = vec4(col, 1.0);
+}`
+
+/** mix of two sky colours that keeps their colourfulness (blue + orange stays clear, not grey) */
+export function mixVivid(a: THREE.Color, b: THREE.Color, k: number): THREE.Color {
+  const chroma = (c: THREE.Color) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)
+  const r = a.clone().lerp(b, k)
+  const want = chroma(a) + (chroma(b) - chroma(a)) * k, has = chroma(r)
+  if (has > 0.001 && has < want) {
+    const g = (r.r + r.g + r.b) / 3, f = Math.min(1.5, want / has)
+    r.setRGB(g + (r.r - g) * f, g + (r.g - g) * f, g + (r.b - g) * f)
+    r.r = Math.min(1, Math.max(0, r.r)); r.g = Math.min(1, Math.max(0, r.g)); r.b = Math.min(1, Math.max(0, r.b))
+  }
+  return r
 }
 
 export class Sky {
   mesh: THREE.Mesh
   private mat: THREE.ShaderMaterial
+  private fwd = new THREE.Vector3()
   constructor() {
     this.mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() } },
-      vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying float h; void main(){ float k = smoothstep(-0.05, 0.75, h); gl_FragColor = vec4(mix(hor, top, k), 1.0); }',
+      uniforms: {
+        top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunCol: { value: new THREE.Color('#ffffff') },
+        sunDir: { value: new THREE.Vector3(0.35, 0.3, -1) }, night: { value: 0 }, time: { value: 0 },
+        sunSize: { value: 1 }, neb: { value: new THREE.Color() }, nebK: { value: 0 }, detail: { value: 1 },
+      },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: SKY_FRAG,
     })
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(400, 16, 10), this.mat)
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 14), this.mat)
     this.mesh.renderOrder = -10
     this.mesh.frustumCulled = false
   }
-  set(top: THREE.Color, hor: THREE.Color) {
-    this.mat.uniforms.top.value.copy(top)
-    this.mat.uniforms.hor.value.copy(hor)
+  set(top: THREE.Color, hor: THREE.Color, sun?: THREE.Color) {
+    const u = this.mat.uniforms
+    u.top.value.copy(top)
+    u.hor.value.copy(hor)
+    if (sun) u.sunCol.value.copy(sun)
+    // dark skies get stars and a moon
+    const lum = top.r * 0.3 + top.g * 0.59 + top.b * 0.11
+    u.night.value = Math.min(1, Math.max(0, (0.32 - lum) / 0.16))
+  }
+  /** quality 0 (battery saver, old phones) skips the high clouds and the nebula */
+  setQuality(q: number) { this.mat.uniforms.detail.value = q > 0 ? 1 : 0 }
+  /** scene extras: a bigger sun or moon, coloured nebula light */
+  extras(sunSize = 1, nebula?: string) {
+    const u = this.mat.uniforms
+    u.sunSize.value = sunSize
+    u.nebK.value = nebula ? 0.55 : 0
+    if (nebula) u.neb.value.set(nebula)
+  }
+  /** follow the camera; the sun stays ahead and a little to the right of the view */
+  follow(cam: THREE.Camera, t: number) {
+    this.mesh.position.copy(cam.position)
+    cam.getWorldDirection(this.fwd)
+    // narrow (portrait) views keep the sun closer to the middle so it stays on screen
+    const aspect = (cam as THREE.PerspectiveCamera).aspect ?? 1.6
+    const yaw = Math.atan2(this.fwd.x, -this.fwd.z) + 0.42 * Math.min(1, aspect * 0.8)
+    this.mat.uniforms.sunDir.value.set(Math.sin(yaw), 0.3, -Math.cos(yaw)).normalize()
+    this.mat.uniforms.time.value = t
   }
 }
 
