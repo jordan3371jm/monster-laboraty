@@ -188,3 +188,10 @@ La collezione principale della Cloudpedia passa da 48 a 66 Cloudlings (`data/sky
 - A inizio volo (e dopo un portale) compare il nome del luogo, con "Nuovo luogo!" la prima volta. Il pannello dei cieli mostra "Luoghi scoperti x/18" e i luoghi di ogni cielo (`save.scenes`; per i salvataggi vecchi i cieli già volati contano come visti). Evento di telemetria `scene_seen`.
 - Un salvataggio danneggiato con Cloudlings sconosciuti nei campi o nell'inventario non blocca più l'avvio: quelle voci vengono scartate.
 - Testi in 8 lingue: `tools/i18n_add10.py`.
+
+## 2.9.1: banner e primo giardino
+
+- Dall'8 dicembre nessun nuovo giocatore aveva piantato dopo il primo volo (telemetria: 26 tutorial iniziati, 18 primi voli finiti, 0 Cloudlings piantati): continuavano a volare, il tutorial restava a metà e i banner, legati al tutorial completo, non partivano mai.
+- Banner (`adsReady()` in `src/game.ts`): dopo il tutorial **oppure** dal 3° volo in poi.
+- Primo giardino: finché il tutorial è all'inizio, un semplice tocco su un Cloudling del vassoio lo pianta nella prima aiuola libera (prima bisognava trascinarlo); suggerimento aggiornato in 8 lingue.
+- Chi non pianta mai sblocca comunque il gioco completo dopo 4 voli (evento `tutorial_step` con `step: 5`).

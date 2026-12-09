@@ -401,7 +401,7 @@ export class Game {
     this.userPaused = false
     this.hidePop()
     // advanced banners: on the island (after the tutorial), never during a flight
-    if (m === 'island' && this.save.tut >= 4) platform.showBanners('island'); else platform.hideBanners()
+    if (m === 'island' && this.adsReady()) platform.showBanners('island'); else platform.hideBanners()
     if (m === 'island') {
       this.island.refreshSky(); this.island.sync(); this.renderTray()
       this.island.balloon.visible = balloonReady(this.save)
@@ -530,6 +530,8 @@ export class Game {
     this.elWow.textContent = text
     this.elWow.classList.remove('on'); void this.elWow.offsetWidth; this.elWow.classList.add('on')
   }
+  /** banners: after the tutorial, or from the 3rd flight for players who skip the garden */
+  private adsReady() { return this.save.tut >= 4 || this.save.flights >= 2 }
   /** name of the place the flight is in; 'New place!' the first time */
   private placeTitle(id: string) {
     const s = this.save, isNew = !s.scenes.includes(id)
@@ -760,7 +762,7 @@ export class Game {
     // opt-in continue, offered once per flight; declining is always possible
     this.modal('down', t('outOfBreath'), [ad, btn('ghost', () => this.showResults(), icon('home'), h('span', '', t('landNow')))], false)
     // small banner beside the second-chance card (not in the tutorial)
-    if (this.save.tut >= 4) platform.showBanners('revive')
+    if (this.adsReady()) platform.showBanners('revive')
   }
   private showResults() {
     const r = this.flight.result
@@ -811,7 +813,7 @@ export class Game {
       btn('primary', () => this.backToIsland(r, base * (this.flightDouble ? 2 : 1), medalsGot, newBest ? measure : 0), icon('home'), h('span', '', t('backIsland'))),
     ], false)
     // small banner beside the results (not in the tutorial); back on the island the island banner takes over
-    if (s.tut >= 4) platform.showBanners('results')
+    if (this.adsReady()) platform.showBanners('results')
     // count the score up, then pop the stars
     const t0 = performance.now()
     this.modalTick = () => {
@@ -859,6 +861,8 @@ export class Game {
     }
     if (s.tut === 0) s.tut = 1
     if (s.tut === 3 && s.flights >= 2) s.tut = 4
+    // players who keep flying without ever planting still get the full game after a few flights
+    if (s.tut < 4 && s.flights >= 4) { s.tut = 4; platform.track('tutorial_step', { step: 5 }) }
     if (wasTutorial) platform.track('tutorial_step', { step: 2 })
     platform.message(r.landed ? 'level_completed' : 'level_failed', this.challengeRun ? 'challenge' : r.biome)
     this.closeModal()
@@ -908,7 +912,13 @@ export class Game {
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up)
         ghost.remove()
         this.island.holdStill(false)
-        if (!moved || m.type === 'pointercancel') return
+        if (m.type === 'pointercancel') return
+        // first garden: a simple tap on a Cloudling plants it in the first free bed
+        if (!moved) {
+          const free = this.save.plots.findIndex((x) => !x.cloud)
+          if (this.save.tut <= 1 && free >= 0) this.place(key, free)
+          return
+        }
         const i = this.island.plotAt(m.clientX, m.clientY)
         if (i >= 0) this.place(key, i)
       }
