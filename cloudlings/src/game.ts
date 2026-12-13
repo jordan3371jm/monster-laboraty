@@ -176,7 +176,7 @@ export class Game {
       const v = updateVisitors(this.save, now(), (x) => weatherAt(slotOf(x)))
       this.setMode('island')
       if (away > 300) this.enqueue(() => this.openAway(away, v.arrived))
-      if (this.pendingLogin && this.save.tut >= 4) this.enqueue(() => this.openLogin(this.pendingLogin!))
+      if (this.pendingLogin && this.save.tut >= 4) { const pl = this.pendingLogin; this.enqueue(() => this.openLogin(pl)) }
       this.collectNotes()
     }
     this.startBackgroundTicker()
@@ -888,7 +888,7 @@ export class Game {
     saveManager.touch(); saveManager.flush()
     // natural pause: Bridge decides whether an ad is really shown
     platform.interstitial('back_to_island')
-    if (this.pendingLogin && s.tut >= 4) this.enqueue(() => this.openLogin(this.pendingLogin!))
+    if (this.pendingLogin && s.tut >= 4) { const pl = this.pendingLogin; this.enqueue(() => this.openLogin(pl)) }
   }
 
   // ------------------------------------------------------------------ island actions
@@ -1374,8 +1374,9 @@ export class Game {
   private rewardLabel(r: LoginReward): HTMLElement {
     return 'drops' in r ? h('span', 'rw', icon('drop'), String(r.drops)) : h('span', 'rw', icon('egg'), t('egg'))
   }
-  private openLogin(p: NonNullable<ReturnType<typeof startDay>>) {
-    if (this.pendingLogin !== p) return
+  private openLogin(p: ReturnType<typeof startDay>) {
+    // queued twice (start + back from a flight): only the first one opens
+    if (!p || this.pendingLogin !== p) return
     this.pendingLogin = null
     const s = this.save
     let mult = 1
