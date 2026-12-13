@@ -428,5 +428,12 @@
  "scene_festival": "Fête des Montgolfières",
  "placeNew": "Nouveau lieu !",
  "placesFound": "Lieux découverts : {a}/{b}",
- "placesSky": "lieux {a}/{b}"
+ "placesSky": "lieux {a}/{b}",
+ "diff_normal": "Normal",
+ "diff_hard": "Difficile",
+ "diff_extreme": "Extrême",
+ "diffd_normal": "Le ciel habituel : tranquille, pour tous.",
+ "diffd_hard": "Murs de nuages d'orage, boules d'épines, plus d'obstacles. Points ×{s} · gouttes ×{d} · Cloudlings rares ×{r}",
+ "diffd_extreme": "Très difficile : obstacles partout, plus rapide, chaque choc coûte un Cloudling. Points ×{s} · gouttes ×{d} · Cloudlings rares ×{r}",
+ "diffTag": "Ciel {d} · points ×{n}"
 }

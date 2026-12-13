@@ -428,5 +428,12 @@
  "scene_festival": "Ballonfest",
  "placeNew": "Neuer Ort!",
  "placesFound": "Entdeckte Orte: {a}/{b}",
- "placesSky": "Orte {a}/{b}"
+ "placesSky": "Orte {a}/{b}",
+ "diff_normal": "Normal",
+ "diff_hard": "Schwer",
+ "diff_extreme": "Extrem",
+ "diffd_normal": "Der gewohnte Himmel: entspannt, für alle.",
+ "diffd_hard": "Wände aus Sturmwolken, Dornenkugeln, mehr Hindernisse. Punkte ×{s} · Tropfen ×{d} · seltene Cloudlings ×{r}",
+ "diffd_extreme": "Sehr schwer: überall Hindernisse, schneller, jeder Treffer kostet ein Cloudling. Punkte ×{s} · Tropfen ×{d} · seltene Cloudlings ×{r}",
+ "diffTag": "Himmel {d} · Punkte ×{n}"
 }

@@ -34,7 +34,24 @@ export interface FlightOpts {
   weatherSpecies?: Species
   /** the Guardian of this sky: after a combo of GUARDIAN_COMBO it may come down (chance guardianChance) */
   guardian?: string; guardianChance?: number
+  /** 0 normal · 1 hard · 2 extreme (see DIFFS) */
+  diff?: number
 }
+/** Flight difficulty: harder skies pay more points, more drops and more rare Cloudlings */
+export interface Difficulty {
+  id: 'normal' | 'hard' | 'extreme'; level: number; icon: string
+  /** score, drops, rare Cloudlings, mutations */
+  score: number; drops: number; rare: number; mut: number
+  /** extra hazard chance per row, chance of a second hazard, breath drain, hit damage, speed */
+  hazard: number; double: number; drain: number; dmg: number; speed: number
+  /** rows between breath rings (added), breath a ring gives, golden drop chance, today's rare in a cloud row */
+  ringGap: number; ringBreath: number; gold: number; rareCloud: number
+}
+export const DIFFS: Difficulty[] = [
+  { id: 'normal', level: 1, icon: 'wing', score: 1, drops: 1, rare: 1, mut: 1, hazard: 0, double: 0, drain: 1, dmg: 1, speed: 1, ringGap: 0, ringBreath: 26, gold: 0.04, rareCloud: 0 },
+  { id: 'hard', level: 2, icon: 'bolt', score: 1.6, drops: 1.6, rare: 2.2, mut: 1.8, hazard: 0.16, double: 0.2, drain: 1.0, dmg: 1.15, speed: 1.12, ringGap: 0, ringBreath: 26, gold: 0.07, rareCloud: 0.1 },
+  { id: 'extreme', level: 4, icon: 'flame', score: 2.6, drops: 2.4, rare: 3.5, mut: 2.8, hazard: 0.26, double: 0.4, drain: 1.0, dmg: 1.3, speed: 1.2, ringGap: 0, ringBreath: 26, gold: 0.1, rareCloud: 0.18 },
+]
 export const GUARDIAN_COMBO = 60
 export type FlightMode = 'classic' | 'rush' | 'flock' | 'endless' | 'zen'
 /** Calm flight: Cloudlings to gather for 2 and 3 stars */
@@ -60,7 +77,7 @@ export interface FlightEvents {
 export const starLine = (goal: number) => [Math.round(goal * 6), Math.round(goal * 8.5)]
 export const comboMult = (c: number) => (c >= 60 ? 5 : c >= 35 ? 4 : c >= 18 ? 3 : c >= 8 ? 2 : 1)
 
-type Kind = 'cloud' | 'ring' | 'storm' | 'hail' | 'bird' | 'gust' | 'trail' | 'goal' | 'gate' | 'pillar' | 'bolt' | 'updraft' | 'meteor' | 'star' | 'butterfly' | 'cgate' | 'prop'
+type Kind = 'cloud' | 'ring' | 'spike' | 'storm' | 'hail' | 'bird' | 'gust' | 'trail' | 'goal' | 'gate' | 'pillar' | 'bolt' | 'updraft' | 'meteor' | 'star' | 'butterfly' | 'cgate' | 'prop'
 interface Ent { kind: Kind; mesh: THREE.Object3D; x: number; y: number; z: number; r: number; vx: number; vy: number; key?: string; t: number; biome?: Biome; set?: number; vz?: number }
 
 const FX = 8, FY0 = 1.2, FY1 = 9
@@ -101,6 +118,15 @@ const birdGeo = (() => {
 })()
 const birdMat = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonMat.gradientMap })
 const hailGeo = merge([part(G.ball0, '#e6f6ff', { s: 0.42 })])
+/** thorn ball: bobs up and down in hard skies */
+const spikeGeo = merge([
+  part(G.ball1, '#5b3d7a', { s: 0.75 }),
+  ...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, -0.7, 0], [-0.7, -0.7, 0]].map(([x, y, z]) =>
+    part(G.cone, '#c94f7c', { p: [x * 0.78, y * 0.78, z * 0.78], s: [0.24, 0.55, 0.24], r: [z ? Math.PI / 2 * Math.sign(z) : 0, 0, x || y ? -Math.atan2(x, y) : 0] })),
+  part(G.ball0, '#ffffff', { p: [-0.26, 0.15, 0.66], s: 0.16 }), part(G.ball0, '#ffffff', { p: [0.26, 0.15, 0.66], s: 0.16 }),
+  part(G.ball0, '#2b1d3a', { p: [-0.26, 0.13, 0.78], s: 0.08 }), part(G.ball0, '#2b1d3a', { p: [0.26, 0.13, 0.78], s: 0.08 }),
+  part(G.box, '#2b1d3a', { p: [-0.27, 0.36, 0.7], s: [0.28, 0.06, 0.06], r: [0, 0, -0.4] }), part(G.box, '#2b1d3a', { p: [0.27, 0.36, 0.7], s: [0.28, 0.06, 0.06], r: [0, 0, 0.4] }),
+])
 const trailGeo = merge([part(G.ball0, '#fff3a0', { s: 0.2 })])
 const gustGeo = merge([0, 1, 2, 3, 4].map((i) => part(G.box, '#ffffff', { p: [(i % 2) * 1.2 - 0.6, (i - 2) * 0.9, (i % 3) - 1], s: [3.2, 0.07, 0.07] })))
 const gustMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false })
@@ -183,6 +209,8 @@ export class Flight {
   private guardianTried = false
   private sandT = 0; private rushT = 0; private propRow = 0; private stars = new Map<number, number>(); private starSet = 0
   mode: FlightMode = 'classic'
+  /** this flight's difficulty */
+  df: Difficulty = DIFFS[0]
   private dropAcc = 0
   /** seconds left in Rainbow Rush */
   timeLeft = 0
@@ -252,6 +280,7 @@ export class Flight {
     this.dashT = 0; this.dashCd = 0; this.shake = 0; this.revived = false
     this.combo = 0; this.comboT = 0; this.invuln = 0; this.fovKick = 0; this.pts = 0
     this.mode = o.tutorial ? 'classic' : o.mode ?? 'classic'
+    this.df = DIFFS[o.tutorial || this.mode === 'zen' ? 0 : o.diff ?? 0] ?? DIFFS[0]
     this.timeLeft = RUSH_SECONDS; this.dropAcc = 0
     this.sandT = 0; this.rushT = 0; this.propRow = 0; this.stars.clear(); this.visited.clear()
     this.parts.clear()
@@ -347,11 +376,11 @@ export class Flight {
   }
   private spawnCloud(id: string, x: number, y: number, z: number) {
     const w = this.o.weather
-    const key = makeKey(id, this.o.tutorial ? '' : rollMutation(this.rng, '', w?.mut ?? 1, w?.favour ?? ''))
+    const key = makeKey(id, this.o.tutorial ? '' : rollMutation(this.rng, '', (w?.mut ?? 1) * this.df.mut, w?.favour ?? ''))
     this.add('cloud', makeCloudling(key, 0.95), x, y, z, 0.6, { key })
   }
   private spawnDrop(x: number, y: number, z: number, mirage = false) {
-    const gold = !mirage && !this.o.tutorial && this.rng() < 0.04
+    const gold = !mirage && !this.o.tutorial && this.rng() < this.df.gold
     if (this.drops.length < MAX_DROPS) this.drops.push({ x, y, z, live: true, gold, mirage })
     else { const d = this.drops.find((q) => !q.live); if (d) Object.assign(d, { x, y, z, live: true, gold, mirage }) }
   }
@@ -363,10 +392,10 @@ export class Flight {
     for (const s of this.o.inSeason) tab.push([s.id, 3])
     for (const ob of this.o.otherBiomes) for (const el of ob.elements) tab.push([BASE[el].id, 1])
     const fusion = SPECIES.find((s) => s.rarity !== 'legendary' && s.el.length === 2 && s.el.includes(b.elements[0]) && s.el.includes(b.elements[1]) && s.el[0] !== s.el[1])
-    if (fusion) tab.push([fusion.id, 0.8 * (this.o.weather?.rare ?? 1) * (b.rare ?? 1)])
+    if (fusion) tab.push([fusion.id, 0.8 * (this.o.weather?.rare ?? 1) * (b.rare ?? 1) * this.df.rare])
     const ws = this.o.weatherSpecies
-    if (ws && !this.o.tutorial) tab.push([ws.id, ({ uncommon: 1.1, rare: 0.9, epic: 1.4 } as Record<string, number>)[ws.rarity] ?? 0.5])
-    if (!this.o.tutorial) for (const s of this.o.event ?? []) tab.push([s.id, (({ uncommon: 2.4, rare: 0.8, epic: 0.28 } as Record<string, number>)[s.rarity] ?? 0.5) * (this.o.eventBoost ?? 1)])
+    if (ws && !this.o.tutorial) tab.push([ws.id, (({ uncommon: 1.1, rare: 0.9, epic: 1.4 } as Record<string, number>)[ws.rarity] ?? 0.5) * this.df.rare])
+    if (!this.o.tutorial) for (const s of this.o.event ?? []) tab.push([s.id, (({ uncommon: 2.4, rare: 0.8, epic: 0.28 } as Record<string, number>)[s.rarity] ?? 0.5) * (this.o.eventBoost ?? 1) * this.df.rare])
     let r = this.rng() * tab.reduce((a, c) => a + c[1], 0)
     for (const [id, w] of tab) if ((r -= w) <= 0) return id
     return tab[0][0]
@@ -392,14 +421,27 @@ export class Flight {
       return
     }
     this.rowsSinceRing++
-    const ringEvery = ((this.o.ease ?? 0) > 0.5 ? 6 : 9) + (this.mode === 'endless' ? Math.floor(this.dist / 1200) : 0)
+    const ringEvery = ((this.o.ease ?? 0) > 0.5 ? 6 : 9) + this.df.ringGap + (this.mode === 'endless' ? Math.floor(this.dist / 1200) : 0)
     if (this.rowsSinceRing >= ringEvery) { this.rowsSinceRing = 0; return this.patRing(z) }
-    const hazard = safe || this.mode === 'zen' ? 0 : Math.min(0.78, (0.26 + d * 0.34) * (1 - 0.4 * (this.o.ease ?? 0)) * (this.mode === 'flock' ? 1 - 0.3 * (this.o.flockEase ?? 0) : 1))
+    const hazard = safe || this.mode === 'zen' ? 0 : Math.min(0.78 + this.df.hazard * 0.45, (0.26 + d * 0.34 + this.df.hazard) * (1 - 0.4 * (this.o.ease ?? 0)) * (this.mode === 'flock' ? 1 - 0.3 * (this.o.flockEase ?? 0) : 1))
     const r = this.rng()
     // scenery on the sides, a different look for every sky
     // scenes other than a sky's classic look are richer: scenery every other row
     if (++this.propRow % (this.place && this.place.id !== this.biome.id ? 2 : 3) === 0) this.patProp(z)
     if (r < hazard) {
+      this.hazardAt(z, d)
+      // hard skies: often a second obstacle right behind the first
+      if (this.rng() < this.df.double) this.hazardAt(z - 9, d)
+    } else if (this.biome.feature && r < hazard + 0.08) this.patFeature(z)
+    else if (r < hazard + (this.mode === 'flock' ? 0 : this.mode === 'zen' ? 0.05 : 0.1)) this.patClouds(z)
+    else if (r < hazard + 0.6) this.patDrops(z)
+    else if (r < hazard + (this.mode === 'rush' ? 0.7 : 0.64)) this.patRing(z)
+    else this.patDrops(z)
+  }
+  private hazardAt(z: number, d: number) {
+    // hard skies have their own obstacles: walls of storm clouds and bobbing thorn balls
+    if (this.df.hazard > 0 && this.rng() < 0.3 + this.df.hazard * 0.4) return this.rng() < 0.5 ? this.patWall(z, d) : this.patSpikes(z)
+    {
       switch (this.pickHazard()) {
         case 'storm': this.patStorm(z, d); break
         case 'hail': this.patHail(z); break
@@ -411,14 +453,30 @@ export class Flight {
         case 'mirage': this.patMirage(z); break
         case 'meteor': this.patMeteor(z); break
       }
-    } else if (this.biome.feature && r < hazard + 0.08) this.patFeature(z)
-    else if (r < hazard + (this.mode === 'flock' ? 0 : this.mode === 'zen' ? 0.05 : 0.1)) this.patClouds(z)
-    else if (r < hazard + 0.6) this.patDrops(z)
-    else if (r < hazard + (this.mode === 'rush' ? 0.7 : 0.64)) this.patRing(z)
-    else this.patDrops(z)
+    }
+  }
+  /** a wall of storm clouds with one way through, and a reward in the gap */
+  private patWall(z: number, d: number) {
+    const gx = this.rx() * 0.8, gy = this.ry(), gap = 3.1 - Math.min(0.6, d * 0.6) - (this.df.id === 'extreme' ? 0.3 : 0)
+    for (let ix = 0; ix < 6; ix++) for (let iy = 0; iy < 3; iy++) {
+      const x = -FX + 0.6 + ix * ((FX * 2 - 1.2) / 5), y = FY0 + 0.6 + iy * ((FY1 - FY0 - 1.2) / 2)
+      if (Math.hypot(x - gx, y - gy) < gap + 0.5) continue
+      const m = new THREE.Mesh(stormGeo, toonMat)
+      m.scale.setScalar(0.85)
+      this.add('storm', m, x, y, z - (ix + iy) % 2 * 0.6, 1.6)
+    }
+    for (let i = 0; i < 5; i++) this.spawnDrop(gx, gy, z + 8 - i * 3)
+  }
+  /** thorn balls bobbing up and down across the way */
+  private patSpikes(z: number) {
+    const n = this.df.id === 'extreme' ? 4 : 3, x0 = this.rng() * 2.5
+    for (let i = 0; i < n; i++) {
+      const x = THREE.MathUtils.clamp(-FX + 1.5 + x0 + i * ((FX * 2 - 3) / n), -FX + 1, FX - 1)
+      this.add('spike', new THREE.Mesh(spikeGeo, toonMat), x, 5, z - i * 5, 1.05, { set: i })
+    }
   }
   private patClouds(z: number) {
-    const n = 1 + Math.floor(this.rng() * 1.8), id = this.pickSpecies()
+    const n = 1 + Math.floor(this.rng() * 1.8), id = this.df.rareCloud && this.rng() < this.df.rareCloud ? this.o.rare.id : this.pickSpecies()
     const x0 = this.rx() * 0.7, y0 = this.ry(), dx = (this.rng() - 0.5) * 2.6, dy = (this.rng() - 0.5) * 1.2
     for (let i = 0; i < n; i++)
       this.spawnCloud(this.rng() < 0.85 ? id : this.pickSpecies(), THREE.MathUtils.clamp(x0 + dx * i, -FX + 1, FX - 1), THREE.MathUtils.clamp(y0 + dy * i, FY0 + 0.5, FY1 - 0.5), z - i * 4.5)
@@ -596,7 +654,7 @@ export class Flight {
       const dashing = this.dashT > 0
       this.dashT -= dt; this.dashCd -= dt; this.invuln -= dt
       if (this.input.takeDash() && this.dashCd <= 0) { this.dashT = 1.1; this.dashCd = o.dashCooldown; this.fovKick = 1; this.ev.onSfx('dash') }
-      const targetSpeed = (16 + Math.min(10, (this.dist / 1500) * 8)) * (dashing ? 1.75 : 1)
+      const targetSpeed = (16 + Math.min(10, (this.dist / 1500) * 8)) * this.df.speed * (dashing ? 1.75 : 1)
       this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 4)
 
       // steering
@@ -615,7 +673,7 @@ export class Flight {
       const breathless = this.mode === 'rush' || this.mode === 'zen'
       // in Endless Sky the breath runs out faster and faster
       const endless = this.mode === 'endless' ? 1 + this.dist / 2500 : 1
-      if (!breathless && !(o.tutorial && this.trailLeft > 0)) this.energy -= (o.tutorial ? 1.2 : 2.6 * endless * (1 - 0.55 * (o.ease ?? 0))) * dt
+      if (!breathless && !(o.tutorial && this.trailLeft > 0)) this.energy -= (o.tutorial ? 1.2 : 2.6 * endless * this.df.drain * (1 - 0.55 * (o.ease ?? 0))) * dt
       if (this.mode === 'rush') {
         this.timeLeft -= dt
         if (this.timeLeft <= 0) {
@@ -698,7 +756,7 @@ export class Flight {
         case 'ring':
           e.mesh.rotation.z += dt * 1.5
           if (live && near && dxy < e.r) {
-            this.energy = Math.min(this.o.maxEnergy, this.energy + 26); this.ev.onSfx('ring')
+            this.energy = Math.min(this.o.maxEnergy, this.energy + this.df.ringBreath); this.ev.onSfx('ring')
             if (this.mode === 'rush') { this.timeLeft += 2; this.ev.onPop('time', e.x, e.y, 0, 2) }; this.bump(e.x, e.y, 0); this.pts += 20 * comboMult(this.combo)
             this.parts.emit(e.x, e.y, 0, '#ffe680', 16, 6); e.z = 99
           }
@@ -707,6 +765,13 @@ export class Flight {
           if (e.x > FX - 1 || e.x < -FX + 1) e.vx *= -1
           e.mesh.rotation.z = Math.sin(e.t * 3) * 0.05
           if (live && near && dxy < e.r && this.dashT <= 0 && this.invuln <= 0) { this.hit(25, true); e.z = 3 }
+          else if (live && prevZ < 0 && e.z >= 0 && dxy < e.r + 1.5 && this.invuln <= 0) this.nearMiss(e)
+          break
+        case 'spike':
+          // bobs between the clouds and the top of the sky, each one out of step with the next
+          e.y = 5.1 + Math.sin(e.t * 1.9 + (e.set ?? 0) * 2.1) * 3.4
+          e.mesh.rotation.z += dt * 2.5
+          if (live && near && dxy < e.r && this.dashT <= 0 && this.invuln <= 0) { this.hit(18, true); e.z = 3 }
           else if (live && prevZ < 0 && e.z >= 0 && dxy < e.r + 1.5 && this.invuln <= 0) this.nearMiss(e)
           break
         case 'hail':
@@ -800,7 +865,7 @@ export class Flight {
 
     // drops (instanced): blue ones and rare golden ones
     let n = 0, ng = 0
-    const dropVal = (this.o?.weather?.drops ?? 1) * (this.rushT > 0 ? 2 : 1) * (this.mode === 'zen' ? 0.35 : 1)
+    const dropVal = (this.o?.weather?.drops ?? 1) * this.df.drops * (this.rushT > 0 ? 2 : 1) * (this.mode === 'zen' ? 0.35 : 1)
     let nm = 0
     for (const d of this.drops) {
       if (!d.live) continue
@@ -907,14 +972,14 @@ export class Flight {
   }
 
   private liveScore() {
-    return Math.round(this.pts + (this.result.landed ? 500 : 0))
+    return Math.round((this.pts + (this.result.landed ? 500 : 0)) * this.df.score)
   }
   /** What the stars ask for: [2 stars, 3 stars] points, or the three distances in Endless Sky. */
   starLines(): number[] {
     const k = this.o.starScale ?? 1
     if (this.mode === 'endless') return ENDLESS_STARS.map((m) => Math.round(m * k))
     const line = this.mode === 'rush' ? RUSH_SECONDS * 22 : this.o.goal * (this.o.biome.goal ?? 1) * (this.o.biome.stars ?? 1)
-    return starLine(line * k)
+    return starLine(line * k * this.df.score)
   }
   private finish() {
     const r = this.result
@@ -945,7 +1010,7 @@ export class Flight {
     this.result.bestCombo = Math.max(this.result.bestCombo, this.combo)
     if (this.o.guardian && !this.guardianTried && this.combo >= GUARDIAN_COMBO && this.state === 'fly') {
       this.guardianTried = true
-      if (this.rng() < (this.o.guardianChance ?? 0.3)) {
+      if (this.rng() < (this.o.guardianChance ?? 0.3) * (1 + this.df.rare * 0.4 - 0.4)) {
         // the Guardian of this sky comes down right ahead, big and easy to catch
         const key = makeKey(this.o.guardian, rollMutation(this.rng, '', this.o.weather?.mut ?? 1, this.o.weather?.favour ?? ''))
         this.add('cloud', makeCloudling(key, 1.3), this.px * 0.5, THREE.MathUtils.clamp(this.py, FY0 + 1, FY1 - 1), -95, 1.4, { key })
@@ -983,7 +1048,7 @@ export class Flight {
   }
   private hit(amount: number, big: boolean) {
     if (this.mode === 'rush') { this.timeLeft = Math.max(0, this.timeLeft - 3); this.ev.onPop('time', this.px, this.py + 1, 0, -3) }
-    else this.energy -= amount
+    else this.energy -= amount * this.df.dmg
     this.shake = big ? 0.8 : 0.4
     this.invuln = 0.9
     this.combo = 0; this.comboT = 0
@@ -994,6 +1059,8 @@ export class Flight {
     // a long flock is worth more but is harder to keep together
     if (this.mode === 'flock') this.scatter(big && (this.o.flockEase ?? 0) < 0.5 ? 2 : 1)
     else if (big && this.caughtOrder.length >= 4) this.scatter(Math.min(3, Math.floor(this.caughtOrder.length / 5)))
+    // the extreme sky takes a Cloudling on every hit
+    else if (this.df.id === 'extreme' && this.caughtOrder.length) this.scatter(1)
   }
   /** the last cloudlings of the flock fly away */
   private scatter(n: number) {

@@ -428,5 +428,12 @@
  "scene_festival": "Festa delle Mongolfiere",
  "placeNew": "Nuovo luogo!",
  "placesFound": "Luoghi scoperti: {a}/{b}",
- "placesSky": "luoghi {a}/{b}"
+ "placesSky": "luoghi {a}/{b}",
+ "diff_normal": "Normale",
+ "diff_hard": "Difficile",
+ "diff_extreme": "Estremo",
+ "diffd_normal": "Il cielo di sempre: tranquillo, per tutti.",
+ "diffd_hard": "Muri di nuvole tempesta, palle di spine, più ostacoli. Punti ×{s} · gocce ×{d} · Cloudlings rari ×{r}",
+ "diffd_extreme": "Difficilissimo: ostacoli ovunque, più veloce, ogni colpo ti fa perdere un Cloudling. Punti ×{s} · gocce ×{d} · Cloudlings rari ×{r}",
+ "diffTag": "Cielo {d} · punti ×{n}"
 }

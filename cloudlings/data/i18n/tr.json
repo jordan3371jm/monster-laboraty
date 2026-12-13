@@ -428,5 +428,12 @@
  "scene_festival": "Balon Şenliği",
  "placeNew": "Yeni yer!",
  "placesFound": "Keşfedilen yerler: {a}/{b}",
- "placesSky": "yerler {a}/{b}"
+ "placesSky": "yerler {a}/{b}",
+ "diff_normal": "Normal",
+ "diff_hard": "Zor",
+ "diff_extreme": "Aşırı",
+ "diffd_normal": "Her zamanki gökyüzü: sakin, herkes için.",
+ "diffd_hard": "Fırtına bulutu duvarları, dikenli toplar, daha çok engel. Puan ×{s} · damla ×{d} · nadir Cloudling ×{r}",
+ "diffd_extreme": "Çok zor: her yerde engel, daha hızlı, her çarpma bir Cloudling'e mal olur. Puan ×{s} · damla ×{d} · nadir Cloudling ×{r}",
+ "diffTag": "{d} gökyüzü · puan ×{n}"
 }

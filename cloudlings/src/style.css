@@ -316,6 +316,17 @@ body {
 .mode-btn.on .ic { color: #fff; }
 .mode-btn.locked { opacity: 0.5; }
 .mode-desc { margin: -2px 2px 0; font-size: 0.85em; text-align: center; color: #6a6f9a; }
+.modes.diffs, .narrow .modes.diffs { grid-template-columns: repeat(3, 1fr); }
+.diffs .mode-btn { min-height: 52px; position: relative; }
+.diff-x { position: absolute; top: 3px; right: 5px; font-size: 0.85em; font-weight: 800; color: #e0761f; }
+.diffs .diff-hard .ic { color: #e0761f; }
+.diffs .diff-extreme .ic { color: #d93a5e; }
+.diffs .diff-hard.on { background: linear-gradient(135deg, #ff9f43, #e0761f); }
+.diffs .diff-extreme.on { background: linear-gradient(135deg, #ff5f7e, #a32b6b); }
+.diffs .mode-btn.on .ic, .diffs .mode-btn.on .diff-x { color: #fff; }
+.diff-line { justify-content: center; font-weight: 800; }
+.diff-line.diff-hard { color: #e0761f; }
+.diff-line.diff-extreme { color: #d93a5e; }
 .mode-line { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.15em; flex-wrap: wrap; }
 .mode-line .ic { color: var(--sky); }
 .f-info { color: #fff; min-width: 3.2em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(43, 45, 74, 0.45); }

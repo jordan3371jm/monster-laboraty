@@ -428,5 +428,12 @@
  "scene_festival": "Balloon Festival",
  "placeNew": "New place!",
  "placesFound": "Places discovered: {a}/{b}",
- "placesSky": "places {a}/{b}"
+ "placesSky": "places {a}/{b}",
+ "diff_normal": "Normal",
+ "diff_hard": "Hard",
+ "diff_extreme": "Extreme",
+ "diffd_normal": "The usual sky: relaxed, for everyone.",
+ "diffd_hard": "Walls of storm clouds, thorn balls, more obstacles. Points ×{s} · drops ×{d} · rare Cloudlings ×{r}",
+ "diffd_extreme": "Very hard: obstacles everywhere, faster, every hit costs a Cloudling. Points ×{s} · drops ×{d} · rare Cloudlings ×{r}",
+ "diffTag": "{d} sky · points ×{n}"
 }

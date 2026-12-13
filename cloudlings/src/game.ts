@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { platform } from './platform/bridge'
 import { saveManager, type Save } from './save/saveManager'
 import { secondsAway, OFFLINE_CAP_S, fmtTime, utcDay, now } from './core/time'
-import { Flight, starLine, ENDLESS_STARS, FLOCK_SIZE, RUSH_SECONDS, ZEN_GOAL, GUARDIAN_COMBO, type FlightResult, type FlightMode } from './flight/flight'
+import { Flight, starLine, ENDLESS_STARS, FLOCK_SIZE, RUSH_SECONDS, ZEN_GOAL, GUARDIAN_COMBO, type FlightResult, type FlightMode, DIFFS } from './flight/flight'
 import { SCENES, scenesOf, sceneById } from './flight/scenes'
 import { FlightInput } from './flight/input'
 import { Island, VISITOR_SPOTS } from './island/island'
@@ -78,6 +78,8 @@ export class Game {
   private flightDouble = false
   private challengeRun = false
   private flightMode: FlightMode = 'classic'
+  /** chosen difficulty of the next Classic flight (remembered on this device) */
+  private flightDiff = Math.min(2, Math.max(0, Number((() => { try { return localStorage.getItem('cl_diff') } catch { return 0 } })()) || 0))
   private elFInfo!: HTMLSpanElement
   private pendingLogin: ReturnType<typeof startDay> = null
   private firstFrame = false
@@ -685,6 +687,16 @@ export class Game {
       return b
     }))
     const mode = this.flightMode
+    // Classic: normal, hard or extreme sky (more obstacles, more points, drops and rare Cloudlings)
+    const df = DIFFS[this.flightDiff]
+    const diffs = mode !== 'classic' ? null : h('div', 'modes diffs', ...DIFFS.map((d, i) => {
+      const open = s.level >= d.level
+      return btn('mode-btn diff-' + d.id + (this.flightDiff === i ? ' on' : '') + (open ? '' : ' locked'), () => {
+        if (!open) { audio.sfx('error'); this.toast(t('locked', { n: d.level }), 'lock'); return }
+        this.flightDiff = i; try { localStorage.setItem('cl_diff', String(i)) } catch { /* private mode */ }
+        this.closeModal(); this.flyPressed()
+      }, icon(open ? d.icon : 'lock'), h('span', '', t('diff_' + d.id)), i ? h('span', 'diff-x', '×' + d.score) : null)
+    }))
     const medals = h('div', 'medals', ...[0, 1, 2].map((i) => h('span', 'medal m' + i + (s.challenge.medals & (1 << i) ? ' on' : ''), icon('medal'))))
     const chal = btn('sky-btn challenge', () => { this.closeModal(); this.startFlight(c.biome, true) },
       h('span', 'sky-name', t('challenge')),
@@ -694,7 +706,9 @@ export class Game {
       this.eventCard(),
       modes,
       h('p', 'mode-desc', t('moded_' + mode)),
-      mode === 'classic' ? chal : null,
+      diffs,
+      diffs ? h('p', 'mode-desc diff-desc', t('diffd_' + df.id, { s: df.score, d: df.drops, r: df.rare })) : null,
+      mode === 'classic' && !this.flightDiff ? chal : null,
       h('p', 'muted small center places-line', icon('wing'), h('span', '', t('placesFound', { a: SCENES.filter((x) => s.scenes.includes(x.id)).length, b: SCENES.length }))),
       h('div', 'sky-list', ...BIOMES.map((b) => {
         const open = bs.includes(b)
@@ -737,11 +751,12 @@ export class Game {
         ease: s.flights < 3 ? 1 : s.flights < 6 ? 0.5 : 0,
         weatherSpecies: s.level >= WEATHER_CL_LEVEL ? weatherSpecies(this.weather.id) : undefined,
         guardian: s.level >= GUARDIAN_LEVEL && this.flightMode !== 'zen' ? guardianOf(biome.id)?.id : undefined, guardianChance: GUARDIAN_CHANCE,
+        diff: s.flights >= 2 && this.flightMode === 'classic' && s.level >= DIFFS[this.flightDiff].level ? this.flightDiff : 0,
       })
     }
     this.setMode('flight')
     platform.message('level_started', challenge ? 'challenge' : biome.id)
-    platform.track('mode_started', { mode: challenge ? 'challenge' : this.flight.mode, biome: biome.id })
+    platform.track('mode_started', { mode: challenge ? 'challenge' : this.flight.mode, biome: biome.id, diff: challenge ? 'normal' : this.flight.df.id })
   }
   private pause(on: boolean) {
     if (!on) { this.userPaused = false; this.closeModal(); platform.message('level_resumed'); return }
@@ -796,6 +811,7 @@ export class Game {
     this.modal('results', t(title), [
       first ? null : stars,
       first || mode === 'zen' ? null : h('div', 'score-row', scoreEl, newBest ? h('span', 'tag new', t('newBest')) : null),
+      this.flight.df.id !== 'normal' && !this.challengeRun ? h('div', 'mode-line diff-line diff-' + this.flight.df.id, icon(this.flight.df.icon), t('diffTag', { d: t('diff_' + this.flight.df.id), n: this.flight.df.score })) : null,
       mode === 'endless' ? h('div', 'mode-line', icon('wind'), t('distance', { n: Math.round(r.distance) }), prevBest && !newBest ? h('span', 'muted', ' · ' + t('bestDist', { n: prevBest })) : null) : null,
       mode === 'zen' ? h('div', 'mode-line', icon('cloud'), t('zenGathered', { n: r.score })) : null,
       mode === 'flock' ? h('div', 'mode-line', icon('cloud'), t('flockSaved', { a: r.delivered, b: FLOCK_SIZE }), rescue ? h('span', 'tag', t('flockBonus', { n: rescue })) : null) : null,
@@ -821,7 +837,7 @@ export class Game {
       scoreEl.textContent = String(Math.round(r.score * (1 - Math.pow(1 - k, 3))))
       if (k >= 1 && !stars.classList.contains('go')) { stars.classList.add('go'); if (r.stars) audio.sfx(r.stars === 3 ? 'levelup' : 'land') }
     }
-    platform.track('flight_end', { mode, biome: r.biome, challenge: this.challengeRun, distance: Math.round(r.distance), delivered: r.delivered, landed: r.landed, stars: r.stars, score: r.score, caught: keys.reduce((a, [, n]) => a + n, 0), combo: r.bestCombo, flight: s.flights })
+    platform.track('flight_end', { mode, biome: r.biome, challenge: this.challengeRun, diff: this.flight.df.id, distance: Math.round(r.distance), delivered: r.delivered, landed: r.landed, stars: r.stars, score: r.score, caught: keys.reduce((a, [, n]) => a + n, 0), combo: r.bestCombo, flight: s.flights })
   }
   private flightGoal() { return 1300 + 120 * Math.min(this.save.flights, 14) }
   private backToIsland(r: FlightResult, drops: number, medals: number[], best: number) {

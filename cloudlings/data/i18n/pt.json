@@ -428,5 +428,12 @@
  "scene_festival": "Festa dos Balões",
  "placeNew": "Lugar novo!",
  "placesFound": "Lugares descobertos: {a}/{b}",
- "placesSky": "lugares {a}/{b}"
+ "placesSky": "lugares {a}/{b}",
+ "diff_normal": "Normal",
+ "diff_hard": "Difícil",
+ "diff_extreme": "Extremo",
+ "diffd_normal": "O céu de sempre: tranquilo, para todos.",
+ "diffd_hard": "Muros de nuvens de tempestade, bolas de espinhos, mais obstáculos. Pontos ×{s} · gotas ×{d} · Cloudlings raros ×{r}",
+ "diffd_extreme": "Dificílimo: obstáculos por todo lado, mais rápido, cada batida custa um Cloudling. Pontos ×{s} · gotas ×{d} · Cloudlings raros ×{r}",
+ "diffTag": "Céu {d} · pontos ×{n}"
 }

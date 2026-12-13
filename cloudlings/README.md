@@ -195,3 +195,19 @@ La collezione principale della Cloudpedia passa da 48 a 66 Cloudlings (`data/sky
 - Banner (`adsReady()` in `src/game.ts`): dopo il tutorial **oppure** dal 3° volo in poi.
 - Primo giardino: finché il tutorial è all'inizio, un semplice tocco su un Cloudling del vassoio lo pianta nella prima aiuola libera (prima bisognava trascinarlo); suggerimento aggiornato in 8 lingue.
 - Chi non pianta mai sblocca comunque il gioco completo dopo 4 voli (evento `tutorial_step` con `step: 5`).
+
+## 2.10.0: cieli Difficile ed Estremo
+
+Il volo Classico si può fare in tre difficoltà, scelte nel pannello "Scegli un cielo" e ricordate sul dispositivo (`DIFFS` in `src/flight/flight.ts`):
+
+| | Sblocco | Punti | Gocce | Cloudlings rari | Mutazioni | Cosa cambia |
+|---|---|---|---|---|---|---|
+| Normale | sempre | ×1 | ×1 | ×1 | ×1 | come prima |
+| Difficile | livello 2 | ×1.6 | ×1.6 | ×2.2 | ×1.8 | più ostacoli, spesso due di fila, colpi più forti, più veloce |
+| Estremo | livello 4 | ×2.6 | ×2.4 | ×3.5 | ×2.8 | ostacoli ovunque, ancora più veloce, ogni colpo fa perdere un Cloudling |
+
+- Ostacoli nuovi nei cieli difficili: **muri di nuvole tempesta** con un solo varco (e gocce nel varco) e **palle di spine** che salgono e scendono sfalsate.
+- Più gocce d'oro (7% e 10%), il Cloudling raro del giorno compare anche tra le nuvole normali, il Guardiano scende più spesso.
+- Le stelle si misurano sul punteggio moltiplicato, quindi restano un traguardo.
+- Simulazione (`npx tsx tools/sim/flight-sim.ts 40 12 meadows classic <0|1|2>`), atterraggi senza seconda possibilità: Normale 60/98/100% (principiante/medio/esperto), Difficile 4/55/70%, Estremo 0/8/15%.
+- Telemetria: `diff` in `mode_started` e `flight_end`.
