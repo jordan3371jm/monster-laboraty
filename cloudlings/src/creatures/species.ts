@@ -31,7 +31,9 @@ export interface Biome {
 
 /** the 48 Cloudlings of the Cloudpedia (every pool, fusion and achievement uses these) */
 export const SPECIES = data.species as Species[]
-export interface SkyEvent { id: string; sky: string; tint: string; deco: string; species: Species[] }
+export interface SkyEvent { id: string; sky: string; tint: string; deco: string; species: Species[]
+  /** not in the weekly rotation (Christmas) */
+  special?: boolean }
 export const EVENTS = eventsData as SkyEvent[]
 export const EVENT_SPECIES = EVENTS.flatMap((e) => e.species)
 /** 16 island Cloudlings (4 per island after Meadow Isle) and the Sky Journal prizes */

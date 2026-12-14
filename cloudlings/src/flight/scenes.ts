@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { G, part, merge, dotTexture } from '../gfx/toon'
 import { PROPS } from './biomeKit'
+import { treeParts, presentParts, snowmanParts } from '../gfx/xmas'
 
 export interface Ambient {
   /** fall: petals, snow, rain · rise: seeds, bubbles · float: fireflies, dust, sparkles */
@@ -166,6 +167,10 @@ const SHAPES: Record<string, () => THREE.BufferGeometry> = {
     part(new THREE.TorusGeometry(2.1, 0.16, 4, 36), '#fff0a0', { s: [1, 1, 0.35], r: [Math.PI / 2 - 0.35, 0, 0.2] }),
     part(new THREE.TorusGeometry(2.5, 0.08, 4, 36), '#ffc9e6', { s: [1, 1, 0.35], r: [Math.PI / 2 - 0.35, 0, 0.2] }),
   ]),
+  // ---- Christmas (shown among the scenery while the Christmas look is on)
+  xmastree: () => islet('#f4fbff', '#cfe3f5', [...treeParts(3.4), ...presentParts(1.0, 0.7, 0.5, '#ff4a5a', '#ffd23f', 0.3), ...presentParts(-0.9, 0.6, 0.4, '#5fb8ff', '#ffffff', -0.5)]),
+  snowman: () => islet('#f4fbff', '#cfe3f5', [...snowmanParts(2.2).map((g) => g.translate(0, 0.3, 0)), ...presentParts(1.2, 0.5, 0.45, '#8fe08a', '#ff4a5a', 0.4)]),
+  presents: () => islet('#f4fbff', '#cfe3f5', [...presentParts(-0.6, 0, 0.9, '#ff4a5a', '#ffd23f', 0.2), ...presentParts(0.7, 0.4, 0.7, '#b094f0', '#ffffff', -0.4), ...presentParts(0.1, -0.9, 0.55, '#ffd23f', '#e8333f', 0.8), ...presentParts(0.3, 0.2, 0.45, '#5fb8ff', '#ff9ad5', 0.1).map((g) => g.translate(0, 0.7, 0))]),
   candycane: () => islet('#ffe0f0', '#ffb3d1', [
     ...stripes(6, '#ffffff', '#ff5a7a', 0.22, 2.4, 0.3),
     part(new THREE.TorusGeometry(0.5, 0.22, 6, 12, Math.PI), '#ff5a7a', { p: [0.5, 2.7, 0] }),
@@ -200,6 +205,10 @@ const SHAPES: Record<string, () => THREE.BufferGeometry> = {
   ]),
 }
 /** pieces that float in the air rather than sit on an islet (placed higher, closer) */
+/** Christmas scenery mixed into every scene while the Christmas look is on */
+export const XMAS_PROPS = ['xmastree', 'snowman', 'presents', 'candycane']
+/** gentle snow for scenes without particles of their own, while the Christmas look is on */
+export const XMAS_SNOW: Ambient = { kind: 'fall', colors: ['#ffffff', '#f0f8ff'], size: 0.3, n: 90, speed: 1.3 }
 export const FLOATERS = new Set(['jelly', 'planet', 'ringplanet', 'lollipop', 'balloon', 'kite'])
 const built = new Map<string, THREE.BufferGeometry>()
 /** geometry of a scenery piece: a scene shape, or one of the classic skies' islets */

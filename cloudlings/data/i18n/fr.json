@@ -447,5 +447,13 @@
  "stInDays": "Ouvre dans {n} jours",
  "moreModes": "Autres modes",
  "adRareEgg": "Œuf rare",
- "rareEggWon": "Œuf rare gagné ! Il éclot sur ton île"
+ "rareEggWon": "Œuf rare gagné ! Il éclot sur ton île",
+ "xmasLook": "Thème de Noël",
+ "eventXmas": "Événement de Noël",
+ "ev_christmas": "Noël dans le Ciel",
+ "evd_christmas": "Noël est arrivé dans le ciel ! Trois Cloudlings festifs avec du houx et des clochettes dorées volent dans tous les ciels jusqu'au 6 janvier.",
+ "xmasGift": "Cadeau de Noël du jour",
+ "xmasGiftSub": "Ouvre-le : +{n} gouttes",
+ "xmasGiftBig": "Surprise de Noël : +{n} gouttes et un œuf rare !",
+ "xmasGiftDone": "Ouvert. Reviens demain pour un autre cadeau !"
 }

@@ -447,5 +447,13 @@
  "stInDays": "Öffnet in {n} Tagen",
  "moreModes": "Weitere Modi",
  "adRareEgg": "Seltenes Ei",
- "rareEggWon": "Seltenes Ei gewonnen! Es schlüpft auf deiner Insel"
+ "rareEggWon": "Seltenes Ei gewonnen! Es schlüpft auf deiner Insel",
+ "xmasLook": "Weihnachtslook",
+ "eventXmas": "Weihnachts-Event",
+ "ev_christmas": "Weihnachten am Himmel",
+ "evd_christmas": "Weihnachten ist am Himmel angekommen! Drei festliche Cloudlings mit Stechpalme und goldenen Glöckchen fliegen bis zum 6. Januar in jedem Himmel.",
+ "xmasGift": "Heutiges Weihnachtsgeschenk",
+ "xmasGiftSub": "Öffnen: +{n} Tropfen",
+ "xmasGiftBig": "Weihnachtsüberraschung: +{n} Tropfen und ein seltenes Ei!",
+ "xmasGiftDone": "Geöffnet. Komm morgen für ein neues Geschenk wieder!"
 }

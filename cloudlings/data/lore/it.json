@@ -646,5 +646,23 @@
   "trait": "Generoso e coraggioso",
   "likes": "Tutte le isole e tutti gli amici",
   "fact": "Conosce il nome di ogni Cloudling di ogni cielo."
+ },
+ "jinglepuff": {
+  "story": "Jinglepuff fa suonare il suo campanellino ogni volta che ride, e ride tantissimo. Arriva a dicembre per svegliare le nuvole assonnate per le feste.",
+  "trait": "Allegro e rumoroso",
+  "likes": "Campanelle, canti di Natale e biscotti glassati",
+  "fact": "Non è mai riuscito a volare in silenzio."
+ },
+ "tinseltwirl": {
+  "story": "Tinseltwirl gira così veloce che si lascia dietro scie di festoni dorati. Ogni Natale le stelle gli prestano un po' della loro luce.",
+  "trait": "Scintillante e irrequieto",
+  "likes": "Festoni, lucine e girare in tondo",
+  "fact": "Addobba una nuvola intera in una sola sera."
+ },
+ "starnoel": {
+  "story": "Si dice che Starnoel scenda solo nelle notti più lunghe dell'anno, portando una stella che illumina la strada di casa ai Cloudlings smarriti.",
+  "trait": "Calmo e gentile",
+  "likes": "Le notti silenziose e innevate",
+  "fact": "Nessuno l'ha mai visto due volte nello stesso cielo."
  }
 }

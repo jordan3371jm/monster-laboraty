@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { santaHat } from './xmas'
 import { G, part, merge, toonMat } from './toon'
 import { localHour } from '../core/time'
 
@@ -177,7 +178,7 @@ export const GLIDER_SKINS: Record<string, { wing: string; stripe: string; scarf:
   glider_starry: { wing: '#3d427a', stripe: '#ffe680', scarf: '#b9a8ff' },
   glider_mint: { wing: '#4fc9a4', stripe: '#e8fff6', scarf: '#ff9db5' },
 }
-export function makeGlider(skin = ''): THREE.Mesh {
+export function makeGlider(skin = '', xmas = false): THREE.Mesh {
   const k = GLIDER_SKINS[skin] ?? GLIDER_SKINS['']
   const p: THREE.BufferGeometry[] = []
   const wing = new THREE.BufferGeometry()
@@ -194,7 +195,8 @@ export function makeGlider(skin = ''): THREE.Mesh {
   // shepherd
   p.push(part(G.cone, '#5fb8a0', { p: [0, -0.22, 0.05], s: [0.22, 0.5, 0.22] }))
   p.push(part(G.ball1, '#ffd9b8', { p: [0, 0.02, 0.0], s: 0.19 }))
-  p.push(part(G.cone, '#f0e6d0', { p: [0, 0.2, 0.0], s: [0.24, 0.2, 0.24] }))
+  if (xmas) p.push(...santaHat(0, 0.17, 0, 0.3, -0.35))
+  else p.push(part(G.cone, '#f0e6d0', { p: [0, 0.2, 0.0], s: [0.24, 0.2, 0.24] }))
   p.push(part(G.box, k.scarf, { p: [0, -0.1, 0.16], s: [0.3, 0.07, 0.1] }))
   p.push(part(G.box, k.scarf, { p: [0.1, -0.16, 0.36], s: [0.07, 0.05, 0.36], r: [0.3, 0, 0] }))
   p.push(part(G.cyl, '#8a5a3c', { p: [-0.28, -0.02, -0.2], s: [0.025, 0.9, 0.025], r: [1.2, 0, 0.1] }))

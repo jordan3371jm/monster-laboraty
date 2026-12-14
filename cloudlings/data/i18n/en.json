@@ -447,5 +447,13 @@
  "stInDays": "Opens in {n} days",
  "moreModes": "More modes",
  "adRareEgg": "Rare egg",
- "rareEggWon": "Rare egg won! It hatches on your island"
+ "rareEggWon": "Rare egg won! It hatches on your island",
+ "xmasLook": "Christmas look",
+ "eventXmas": "Christmas event",
+ "ev_christmas": "Christmas in the Sky",
+ "evd_christmas": "Christmas has come to the sky! Three festive Cloudlings with holly and golden bells fly in every sky until 6 January.",
+ "xmasGift": "Today's Christmas present",
+ "xmasGiftSub": "Open it: +{n} drops",
+ "xmasGiftBig": "Christmas surprise: +{n} drops and a rare egg!",
+ "xmasGiftDone": "Opened. Come back tomorrow for another present!"
 }

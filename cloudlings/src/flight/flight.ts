@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { G, part, merge, toonMat, glowMat, dotTexture } from '../gfx/toon'
 import { Sky, CloudSea, makeGlider, skyColors, addLights, mixVivid } from '../gfx/world'
-import { scenesOf, sceneProp, AmbientField, FLOATERS, type Scene } from './scenes'
+import { scenesOf, sceneProp, AmbientField, FLOATERS, XMAS_PROPS, XMAS_SNOW, type Scene } from './scenes'
+import { theme } from '../core/theme'
 import { makeCloudling } from '../creatures/cloudling'
 import { BASE, SPECIES, ELEMENT_COLOR, makeKey, rollMutation, splitKey, type Biome, type Species } from '../creatures/species'
 import { seeded } from '../core/time'
@@ -229,7 +230,10 @@ export class Flight {
   private lights: ReturnType<typeof addLights>
   private glider = makeGlider()
   /** cosmetic glider skin bought in the Workshop */
-  setSkin(skin: string) { const old = this.glider.geometry; this.glider.geometry = makeGlider(skin).geometry; old.dispose() }
+  private skin = ''
+  setSkin(skin: string) { this.skin = skin; const old = this.glider.geometry; this.glider.geometry = makeGlider(skin, theme.xmas).geometry; old.dispose() }
+  /** the Christmas look changed (settings): rebuild the glider */
+  refreshTheme() { this.setSkin(this.skin) }
   private ents: Ent[] = []
   private followers: THREE.Mesh[] = []
   private caughtOrder: string[] = []
@@ -340,7 +344,7 @@ export class Flight {
     this.sky.extras(sc.sun ?? 1, sc.nebula)
     ;(this.scene.fog as THREE.Fog).color.copy(c.horizon)
     this.sea.setColor(new THREE.Color(sc.sea ?? b.sea).lerp(c.horizon, 0.25))
-    this.amb.set(sc.amb, Math.random)
+    this.amb.set(sc.amb ?? (theme.xmas ? XMAS_SNOW : undefined), Math.random)
     this.ev.onScene?.(sc.id)
     this.lights.hemi.intensity = 1.9 * c.light
     this.lights.dir.intensity = 1.5 * c.light
@@ -529,7 +533,9 @@ export class Flight {
   private patProp(z: number) {
     // which piece is only a look: Math.random keeps the seeded gameplay of the daily challenge unchanged
     const ids = this.place?.props ?? [this.biome.props]
-    const pid = ids[Math.floor(Math.random() * ids.length)], geo = sceneProp(pid)
+    // Christmas: a tree, a snowman or presents now and then among the scenery
+    const pool = theme.xmas && Math.random() < 0.4 ? XMAS_PROPS : ids
+    const pid = pool[Math.floor(Math.random() * pool.length)], geo = sceneProp(pid)
     if (!geo) return
     const side = this.rng() < 0.5 ? -1 : 1
     const m = new THREE.Mesh(geo, toonMat)

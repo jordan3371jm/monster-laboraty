@@ -3,6 +3,11 @@
 import { utcDay, now } from '../core/time'
 import { EVENTS, BIOMES, type SkyEvent, type Biome } from '../creatures/species'
 import type { Save } from '../save/saveManager'
+import { xmasEventOn, xmasYear } from '../core/theme'
+
+/** the weekly rotation (Christmas has its own dates) */
+const WEEKLY = EVENTS.filter((e) => !e.special)
+export const XMAS_EVENT = EVENTS.find((e) => e.id === 'christmas')!
 
 const DAY = 86400000
 /** weeks start on Monday (UTC day 4 of 1970 was a Monday) */
@@ -11,7 +16,12 @@ export const weekOf = (day = utcDay()) => Math.floor((day - 4) / 7)
 export interface ActiveEvent { ev: SkyEvent; week: number; endsAt: number; sky: Biome }
 export function currentEvent(t = now()): ActiveEvent {
   const day = Math.floor(t / DAY), week = weekOf(day)
-  const ev = EVENTS[((week % EVENTS.length) + EVENTS.length) % EVENTS.length]
+  // Christmas: 14 December to 6 January, its progress kept for the whole season
+  if (xmasEventOn(t)) {
+    const y = xmasYear(t)
+    return { ev: XMAS_EVENT, week: 100000 + y, endsAt: Date.UTC(y + 1, 0, 7), sky: BIOMES.find((b) => b.id === XMAS_EVENT.sky)! }
+  }
+  const ev = WEEKLY[((week % WEEKLY.length) + WEEKLY.length) % WEEKLY.length]
   return { ev, week, endsAt: (week * 7 + 4 + 7) * DAY, sky: BIOMES.find((b) => b.id === ev.sky)! }
 }
 

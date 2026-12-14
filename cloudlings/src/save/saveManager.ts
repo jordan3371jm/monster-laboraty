@@ -28,7 +28,9 @@ export interface Save {
   tut: number
   daily: { day: number; missions: Mission[]; adNest: number }
   login: { lastDay: number; streak: number }
-  settings: { music: boolean; sfx: boolean; lang: string | null; stats: boolean; saver: boolean }
+  settings: { music: boolean; sfx: boolean; lang: string | null; stats: boolean; saver: boolean
+    /** v2.11: the Christmas look (in season); false = the usual look */
+    xmas: boolean }
   // v2: reasons to come back several times a day
   visitors: { key: string; leave: number }[]
   nextVisit: number
@@ -70,6 +72,8 @@ export interface Save {
   isleDry: Record<string, number>
   /** v2.9: flight scenes (places) seen at least once */
   scenes: string[]
+  /** v2.11: last day the Christmas gift was opened */
+  xmasGift: number
   /** v2.10.1: First steps goals (start day, goals collected) */
   starter: { start: number; done: number[] }
   journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
@@ -82,7 +86,7 @@ export function freshSave(): Save {
     plots,
     nest: null, up: { energy: 0, magnet: 0, dash: 0 }, flights: 0, best: 0, fusions: 0, tut: 0,
     daily: { day: -1, missions: [], adNest: 0 }, login: { lastDay: -1, streak: 0 },
-    settings: { music: true, sfx: true, lang: null, stats: false, saver: false },
+    settings: { music: true, sfx: true, lang: null, stats: false, saver: false, xmas: true },
     visitors: [], nextVisit: 0, notes: 0, balloonAt: 0,
     challenge: { day: -1, best: 0, medals: 0, tries: 0 },
     ach: [], decor: [], bests: {},
@@ -92,6 +96,7 @@ export function freshSave(): Save {
     isle: 'meadow', isles: { meadow: plots },
     isleDry: {},
     scenes: [],
+    xmasGift: -1,
     starter: { start: utcDay(), done: [] },
     journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }

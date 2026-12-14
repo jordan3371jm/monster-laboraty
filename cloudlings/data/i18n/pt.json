@@ -447,5 +447,13 @@
  "stInDays": "Abre em {n} dias",
  "moreModes": "Mais modos",
  "adRareEgg": "Ovo raro",
- "rareEggWon": "Ovo raro ganho! Ele choca na sua ilha"
+ "rareEggWon": "Ovo raro ganho! Ele choca na sua ilha",
+ "xmasLook": "Tema de Natal",
+ "eventXmas": "Evento de Natal",
+ "ev_christmas": "Natal no Céu",
+ "evd_christmas": "O Natal chegou ao céu! Três Cloudlings festivos com azevinho e sininhos dourados voam em todos os céus até 6 de janeiro.",
+ "xmasGift": "Presente de Natal de hoje",
+ "xmasGiftSub": "Abra: +{n} gotas",
+ "xmasGiftBig": "Surpresa de Natal: +{n} gotas e um ovo raro!",
+ "xmasGiftDone": "Aberto. Volte amanhã para outro presente!"
 }

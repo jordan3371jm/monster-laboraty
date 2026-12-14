@@ -224,3 +224,13 @@ Il volo Classico si può fare in tre difficoltà, scelte nel pannello "Scegli un
 - **Uovo raro**: dopo un atterraggio Difficile o Estremo, una pubblicità con premio (`rare_egg`) regala un uovo raro.
 - Nuovo contatore `stats.hard` (atterraggi Difficile/Estremo).
 - Corretto il blocco del premio giornaliero aperto due volte (`dayIndex` di null).
+
+## 2.11.0: Natale
+
+- **Tema natalizio** (dal 1° dicembre al 6 gennaio, `src/core/theme.ts`), si spegne in Impostazioni → "Tema natalizio" e il gioco torna subito com'era (`settings.xmas`, telemetria `xmas_look`):
+  - cappellino da Babbo Natale su tutti i Cloudlings senza un accessorio proprio e sul pilota dell'aliante;
+  - sull'Isola Prato: albero con palline e lucine che brillano, regali, pupazzo di neve e neve che cade col cielo sereno;
+  - in volo: isolotti con albero, pupazzo di neve, regali e bastoncini di zucchero tra gli scenari, neve dove la scena non ha già le sue particelle;
+  - interfaccia: pannelli rossi con una ghirlanda di lucine, pulsante Vola a bastoncino di zucchero, neve sui pulsanti.
+- **Evento Natale nel Cielo** (14 dicembre - 6 gennaio, sostituisce l'evento settimanale, per tutti anche col tema spento): tre Cloudlings nuovi con agrifoglio e campanellino (Jinglepuff non comune, Tinseltwirl raro, Starnoel epico), cielo speciale Vette Gelate, premio per averli presi tutti, e un **regalo di Natale ogni giorno** (gocce; il 24 e il 25 dicembre anche un uovo raro). Telemetria `xmas_gift`.
+- Storie dei tre Cloudlings e testi in 8 lingue.

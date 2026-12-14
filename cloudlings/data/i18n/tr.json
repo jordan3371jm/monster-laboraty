@@ -447,5 +447,13 @@
  "stInDays": "{n} gün sonra açılır",
  "moreModes": "Diğer modlar",
  "adRareEgg": "Nadir yumurta",
- "rareEggWon": "Nadir yumurta kazandın! Adanda çatlayacak"
+ "rareEggWon": "Nadir yumurta kazandın! Adanda çatlayacak",
+ "xmasLook": "Noel teması",
+ "eventXmas": "Noel etkinliği",
+ "ev_christmas": "Gökyüzünde Noel",
+ "evd_christmas": "Gökyüzüne Noel geldi! Çobanpüskülü ve altın çanlı üç neşeli Cloudling 6 Ocak'a kadar her gökyüzünde uçuyor.",
+ "xmasGift": "Bugünün Noel hediyesi",
+ "xmasGiftSub": "Aç: +{n} damla",
+ "xmasGiftBig": "Noel sürprizi: +{n} damla ve nadir bir yumurta!",
+ "xmasGiftDone": "Açıldı. Yeni bir hediye için yarın gel!"
 }

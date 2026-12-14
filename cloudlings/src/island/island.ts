@@ -5,6 +5,8 @@ import { makeCloudling } from '../creatures/cloudling'
 import { plantFor, splitKey, ELEMENT_COLOR, MAX_PLOTS } from '../creatures/species'
 import type { Save } from '../save/saveManager'
 import { decorMesh, balloonMesh } from '../gfx/decor'
+import { xmasIsland } from '../gfx/xmas'
+import { theme } from '../core/theme'
 import { DECOR, decorGrowth } from '../meta/progress'
 import { WEATHERS, weatherAt, slotOf, SLOT_MS, type Weather } from '../meta/weather'
 import { buildIsle, type IsleView } from './isleArt'
@@ -68,11 +70,26 @@ export class Island {
     for (const v of this.plots) this.scene.remove(v.group)
     this.plots = []
     this.decorGroup.visible = s.isle === 'meadow'
+    if (this.xmasGroup) this.xmasGroup.visible = theme.xmas && s.isle === 'meadow'
     this.refreshSky()
+  }
+  /** the Christmas look was turned on or off: decorations, snow and the Cloudlings' hats */
+  refreshTheme() {
+    if (theme.xmas && !this.xmasGroup) { this.xmasGroup = xmasIsland(); this.scene.add(this.xmasGroup) }
+    if (this.xmasGroup) this.xmasGroup.visible = theme.xmas && this.save.isle === 'meadow'
+    for (const v of this.plots) v.cloudKey = '\u0000'
+    this.visitorKeys = [null, null, null]
+    for (const m of this.visitorMeshes) if (m) this.scene.remove(m)
+    this.refreshSky()
+    this.sync()
   }
   /** show another island (the save already points at it) */
   showIsle() { this.buildView(); this.sync() }
   private decorGroup = new THREE.Group()
+  /** Christmas tree, snowman and presents (Meadow Isle, while the Christmas look is on) */
+  private xmasGroup: THREE.Group | null = null
+  /** weather particles in use (the Christmas look adds snow to a clear sky) */
+  private pt = 'none'
   private decorShown = ''
   private visitorMeshes: (THREE.Mesh | null)[] = [null, null, null]
   private visitorKeys: (string | null)[] = [null, null, null]
@@ -126,7 +143,7 @@ export class Island {
     const horizon = mixVivid(c.horizon, tint, this.weather.id === 'clear' ? 0 : 0.45)
     c.top.copy(top); c.horizon.copy(horizon)
     this.sky.set(c.top, c.horizon, c.sun)
-    const pt = this.weather.particle
+    const pt = this.pt = theme.xmas && this.weather.particle === 'none' ? 'snow' : this.weather.particle
     this.wPts.visible = pt !== 'none'
     this.wMat.color.set(pt === 'rain' ? '#9fc8f5' : pt === 'leaf' ? '#8fe08a' : pt === 'sparkle' ? (this.weather.id === 'golden' ? '#ffd23f' : '#fff6c0') : '#ffffff')
     this.wMat.size = pt === 'rain' ? 0.14 : pt === 'mist' ? 2.2 : pt === 'snow' ? 0.3 : 0.26
@@ -335,8 +352,9 @@ export class Island {
       this.balloon.rotation.y = this.t * 0.3
     }
     this.decorGroup.traverse((o) => { if (o.userData.spin) o.rotation.z += dt * o.userData.spin })
+    if (this.xmasGroup?.visible) for (const o of this.xmasGroup.children) if (o.userData.twinkle) ((o as THREE.Points).material as THREE.PointsMaterial).opacity = 0.65 + Math.sin(this.t * 5) * 0.35
     if (this.wPts.visible) {
-      const pt = this.weather.particle
+      const pt = this.pt
       const vy = pt === 'rain' ? -11 : pt === 'snow' ? -1.3 : pt === 'mist' ? 0.1 : pt === 'leaf' ? -0.8 : 0.35
       for (let i = 0; i < WP; i++) {
         let y = this.wPos[i * 3 + 1] + vy * dt

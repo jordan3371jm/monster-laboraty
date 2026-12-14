@@ -646,5 +646,23 @@
   "trait": "Warm-hearted and brave",
   "likes": "Every island and every friend",
   "fact": "It knows the name of every Cloudling in every sky."
+ },
+ "jinglepuff": {
+  "story": "Jinglepuff rings its little bell every time it laughs, and it laughs a lot. It shows up in December to wake the sleepy clouds for the holidays.",
+  "trait": "Cheerful and noisy",
+  "likes": "Bells, carols and sugared biscuits",
+  "fact": "It has never managed to fly quietly."
+ },
+ "tinseltwirl": {
+  "story": "Tinseltwirl spins so fast that it leaves trails of golden tinsel behind it. The stars lend it a little light every Christmas.",
+  "trait": "Sparkly and restless",
+  "likes": "Tinsel, fairy lights and spinning",
+  "fact": "It decorates a whole cloud in one evening."
+ },
+ "starnoel": {
+  "story": "Starnoel is said to come down only on the longest nights of the year, carrying a star that lights the way home for lost Cloudlings.",
+  "trait": "Calm and kind",
+  "likes": "Quiet snowy nights",
+  "fact": "Nobody has ever seen it twice in the same sky."
  }
 }

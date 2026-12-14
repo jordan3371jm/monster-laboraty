@@ -20,6 +20,7 @@ import {
   DECOR, checkAchievements, ACHIEVEMENTS, chestReady, market, formsCount, formReward, formsClaimable, FORMS_TOTAL, FORM_STEP,
 } from './meta/progress'
 import { currentEvent, tintedSky, eventProgress, noteEventCatch, EVENT_REWARD } from './meta/events'
+import { theme, xmasSeason } from './core/theme'
 import { starterView, starterLeft, starterReady } from './meta/starter'
 import { refreshJournal, chapterView, claimTask, mileReward, mileReady, journalReady, stamps, isOpen, chapterOpenDay, MILES, STAMPS_TOTAL, CHAPTER_COUNT, type MileReward } from './meta/journal'
 import { shareCard } from './ui/share'
@@ -125,6 +126,9 @@ export class Game {
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, saver ? 1 : this.lowQ ? 1.5 : 2)
     this.weather = currentWeather().w
     this.weatherSlot = slotOf()
+    // the Christmas look, set before the first Cloudling is built
+    theme.xmas = xmasSeason() && save.settings.xmas !== false
+    document.body.classList.toggle('xmas', theme.xmas)
     this.buildUi()
     this.input = new FlightInput(this.canvas, this.ui)
     this.flight = new Flight(this.input, {
@@ -141,6 +145,7 @@ export class Game {
       onNestTap: () => this.openNest(),
     }, quality)
     this.island.setWeather(this.weather)
+    if (theme.xmas) this.island.refreshTheme()
 
     // real time kept working while the game was closed (capped, never negative)
     const away = secondsAway(save.lastSeen)
@@ -649,10 +654,24 @@ export class Game {
     const a = currentEvent(), p = eventProgress(s)
     const b = btn('sky-btn event-card' + (p.done && !p.claimed ? ' ready' : ''), () => { this.closeModal(); this.openEvent() },
       h('span', 'sky-name', t('ev_' + a.ev.id)),
-      h('span', 'sky-sub', t('eventWeek') + ' · ' + t('eventFound', { a: p.caught.length, b: p.total }) + ' · ' + this.eventLeft()),
+      h('span', 'sky-sub', t(a.ev.special ? 'eventXmas' : 'eventWeek') + ' · ' + t('eventFound', { a: p.caught.length, b: p.total }) + ' · ' + this.eventLeft()),
       h('span', 'ev-faces', ...a.ev.species.map((x) => { const i = h('img', 'ev-face' + (p.caught.includes(x) ? '' : ' unknown')); i.src = portrait(x.id); i.draggable = false; return i })))
     b.style.background = `linear-gradient(135deg, ${a.ev.tint}, #fff6e8)`
     return b
+  }
+  /** Christmas: a present to open every day of the event (a rare egg on 24 and 25 December) */
+  private xmasGiftRow(render: () => void): HTMLElement {
+    const s = this.save, today = utcDay(), open = s.xmasGift !== today
+    const d = new Date(), big = d.getUTCMonth() === 11 && (d.getUTCDate() === 24 || d.getUTCDate() === 25)
+    const drops = 150 + s.level * 15
+    return h('div', 'chest-row xmas-gift' + (open ? ' ready' : ' done'), icon('gift', 'chest-ic'),
+      h('div', 'm-text', h('span', '', t('xmasGift')), h('span', 'muted', open ? (big ? t('xmasGiftBig', { n: drops }) : t('xmasGiftSub', { n: drops })) : t('xmasGiftDone'))),
+      open ? btn('primary small', () => {
+        s.xmasGift = today; s.drops += drops; audio.sfx('gift'); this.toast('+' + drops, 'drop')
+        platform.track('xmas_gift', { big })
+        saveManager.touch(); saveManager.flush()
+        if (big) { this.closeModal(); this.grantEgg('rare') } else render()
+      }, icon('gift'), h('span', '', t('open'))) : null)
   }
   private openEvent() {
     const s = this.save, a = currentEvent()
@@ -674,6 +693,7 @@ export class Game {
             saveManager.touch(); saveManager.flush()
             this.closeModal(); this.grantEgg(rw.egg)
           }, icon('gift'), h('span', '', t('open'))) : null),
+        a.ev.id === 'christmas' ? this.xmasGiftRow(render) : null,
         h('p', 'muted small', t('eventInfo')),
         s.level >= a.sky.level ? btn('primary', () => { this.closeModal(); this.startFlight(a.sky) }, icon('wing'), h('span', '', t('eventFly', { b: t('biome_' + a.sky.id) }))) : null,
       ])
@@ -1756,8 +1776,20 @@ export class Game {
           this.pixelRatio = Math.min(window.devicePixelRatio || 1, v ? 1 : this.lowQ ? 1.5 : 2); this.resize()
           this.toast(t('saverNote'), 'bolt')
         }),
+        // Christmas look (only in season): off brings back the usual look of the game
+        xmasSeason() ? toggle(() => 'gift', t('xmasLook'), () => s.xmas !== false, (v) => { s.xmas = v; this.applyTheme() }) : null,
       ),
     ]
+  }
+  /** turn the Christmas look on or off everywhere, right away */
+  private applyTheme() {
+    const on = xmasSeason() && this.save.settings.xmas !== false
+    if (on === theme.xmas) return
+    theme.xmas = on
+    document.body.classList.toggle('xmas', on)
+    this.island.refreshTheme(); this.flight.refreshTheme()
+    this.renderTray()
+    platform.track('xmas_look', { on })
   }
   private openSettings() {
     const s = this.save.settings

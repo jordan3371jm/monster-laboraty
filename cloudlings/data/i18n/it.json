@@ -447,5 +447,13 @@
  "stInDays": "Si apre tra {n} giorni",
  "moreModes": "Altre modalità",
  "adRareEgg": "Uovo raro",
- "rareEggWon": "Uovo raro vinto! Si schiude sulla tua isola"
+ "rareEggWon": "Uovo raro vinto! Si schiude sulla tua isola",
+ "xmasLook": "Tema natalizio",
+ "eventXmas": "Evento di Natale",
+ "ev_christmas": "Natale nel Cielo",
+ "evd_christmas": "È arrivato il Natale nel cielo! Tre Cloudlings festosi con agrifoglio e campanellini d'oro volano in tutti i cieli fino al 6 gennaio.",
+ "xmasGift": "Regalo di Natale di oggi",
+ "xmasGiftSub": "Aprilo: +{n} gocce",
+ "xmasGiftBig": "Sorpresa di Natale: +{n} gocce e un uovo raro!",
+ "xmasGiftDone": "Aperto. Torna domani per un altro regalo!"
 }

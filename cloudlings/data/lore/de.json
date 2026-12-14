@@ -646,5 +646,23 @@
   "trait": "Herzlich und mutig",
   "likes": "Alle Inseln und alle Freunde",
   "fact": "Er kennt den Namen jedes Cloudlings in jedem Himmel."
+ },
+ "jinglepuff": {
+  "story": "Jinglepuff lässt sein Glöckchen klingeln, wann immer es lacht, und es lacht viel. Es kommt im Dezember, um die müden Wolken für die Feiertage zu wecken.",
+  "trait": "Fröhlich und laut",
+  "likes": "Glocken, Weihnachtslieder und Zuckerplätzchen",
+  "fact": "Leise fliegen hat es noch nie geschafft."
+ },
+ "tinseltwirl": {
+  "story": "Tinseltwirl dreht sich so schnell, dass es goldene Lamettaspuren hinterlässt. Jedes Weihnachten leihen ihm die Sterne ein wenig Licht.",
+  "trait": "Glitzernd und unruhig",
+  "likes": "Lametta, Lichterketten und Drehen",
+  "fact": "Es schmückt eine ganze Wolke an einem Abend."
+ },
+ "starnoel": {
+  "story": "Man sagt, Starnoel kommt nur in den längsten Nächten des Jahres herab, mit einem Stern, der verirrten Cloudlings den Heimweg leuchtet.",
+  "trait": "Ruhig und freundlich",
+  "likes": "Stille, verschneite Nächte",
+  "fact": "Niemand hat es je zweimal am selben Himmel gesehen."
  }
 }

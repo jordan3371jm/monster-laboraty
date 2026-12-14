@@ -447,5 +447,13 @@
  "stInDays": "Se abre en {n} días",
  "moreModes": "Más modos",
  "adRareEgg": "Huevo raro",
- "rareEggWon": "¡Huevo raro ganado! Eclosiona en tu isla"
+ "rareEggWon": "¡Huevo raro ganado! Eclosiona en tu isla",
+ "xmasLook": "Tema navideño",
+ "eventXmas": "Evento de Navidad",
+ "ev_christmas": "Navidad en el Cielo",
+ "evd_christmas": "¡Ha llegado la Navidad al cielo! Tres Cloudlings festivos con acebo y campanitas doradas vuelan en todos los cielos hasta el 6 de enero.",
+ "xmasGift": "Regalo de Navidad de hoy",
+ "xmasGiftSub": "Ábrelo: +{n} gotas",
+ "xmasGiftBig": "Sorpresa navideña: ¡+{n} gotas y un huevo raro!",
+ "xmasGiftDone": "Abierto. ¡Vuelve mañana por otro regalo!"
 }

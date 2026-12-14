@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { G, part, merge, toonMat, lighten } from '../gfx/toon'
 import { splitKey, ELEMENT_COLOR, type Element } from './species'
+import { theme } from '../core/theme'
+import { santaHat } from '../gfx/xmas'
 
 const cache = new Map<string, THREE.BufferGeometry>()
 
@@ -93,6 +95,11 @@ function eventDeco(deco: string, out: THREE.BufferGeometry[]) {
       out.push(part(G.torus, '#e8464f', { p: [0, -0.28, 0.02], s: [0.46, 0.46, 0.5], r: [Math.PI / 2, 0, 0] }))
       out.push(part(G.box, '#e8464f', { p: [0.24, -0.46, 0.36], s: [0.1, 0.24, 0.05], r: [0, 0, 0.3] }))
       break
+    case 'holly': // Christmas: a big sprig of holly and a golden bell
+      out.push(part(G.ball1, '#2f9a5a', { p: [-0.26, 0.56, 0.14], s: [0.24, 0.07, 0.11], r: [0, 0, 0.6] }), part(G.ball1, '#3aab66', { p: [-0.52, 0.48, 0.14], s: [0.24, 0.07, 0.11], r: [0, 0, -0.5] }))
+      for (const [x, y] of [[-0.38, 0.56], [-0.45, 0.64], [-0.32, 0.65]]) out.push(part(G.ball0, '#e8333f', { p: [x, y, 0.22], s: 0.07 }))
+      out.push(part(G.ball1, '#ffd23f', { p: [0, -0.42, 0.36], s: [0.13, 0.14, 0.13] }), part(G.ball0, '#c98a1a', { p: [0, -0.54, 0.4], s: 0.045 }), part(G.torus, '#e8333f', { p: [0, -0.28, 0.32], s: [0.08, 0.08, 0.08] }))
+      break
     case 'leaf':
       out.push(part(G.ball1, '#5fbf6a', { p: [0.1, 0.66, 0], s: [0.2, 0.05, 0.11], r: [0, 0, 0.4] }), part(G.cyl, '#3f8f4a', { p: [-0.04, 0.58, 0], s: [0.02, 0.1, 0.02] }))
       break
@@ -173,7 +180,9 @@ function eventDeco(deco: string, out: THREE.BufferGeometry[]) {
 
 /** Merged, vertex-coloured geometry of a cloudling (1 draw call), faces +Z. */
 export function cloudlingGeometry(key: string): THREE.BufferGeometry {
-  let g = cache.get(key)
+  // the Christmas look puts a Santa hat on every Cloudling without an accessory of its own
+  const ck = theme.xmas ? key + '|xmas' : key
+  let g = cache.get(ck)
   if (g) return g
   const { sp, mut } = splitKey(key)
   let body = sp.color, eye = '#2b2d4a', cheek = '#ff9db5'
@@ -199,12 +208,14 @@ export function cloudlingGeometry(key: string): THREE.BufferGeometry {
   ]
   const els = sp.el[0] === sp.el[1] ? [sp.el[0]] : sp.el
   els.forEach((e, i) => accent(e, els.length === 1 ? 0 : i === 0 ? -1 : 1, p))
-  if (sp.el[0] === sp.el[1]) p.push(part(G.octa, ELEMENT_COLOR[sp.el[0]], { p: [0, 0.78, 0], s: [0.1, 0.16, 0.1] }))
+  const hat = theme.xmas && !sp.deco && !(sp.rarity === 'legendary' && !sp.guardian)
+  if (hat) p.push(...santaHat(0.06, 0.5, -0.04, 0.44, 0.3))
+  else if (sp.el[0] === sp.el[1]) p.push(part(G.octa, ELEMENT_COLOR[sp.el[0]], { p: [0, 0.78, 0], s: [0.1, 0.16, 0.1] }))
   if (sp.deco) eventDeco(sp.deco, p)
   if (sp.rarity === 'legendary' && !sp.guardian)
     for (let i = 0; i < 3; i++) p.push(part(G.octa, '#fff3a0', { p: [(i - 1) * 0.24, 0.74 + (i === 1 ? 0.1 : 0), 0], s: [0.07, 0.12, 0.07] }))
   g = merge(p)
-  cache.set(key, g)
+  cache.set(ck, g)
   return g
 }
 
@@ -220,7 +231,8 @@ export function makeCloudling(key: string, scale = 1): THREE.Mesh {
 const portraits = new Map<string, string>()
 let pr: { r: THREE.WebGLRenderer; scene: THREE.Scene; cam: THREE.PerspectiveCamera; holder: THREE.Group } | null = null
 export function portrait(key: string): string {
-  const hit = portraits.get(key)
+  const pk = theme.xmas ? key + '|xmas' : key
+  const hit = portraits.get(pk)
   if (hit) return hit
   if (!pr) {
     const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
@@ -243,6 +255,6 @@ export function portrait(key: string): string {
   pr.holder.add(m)
   pr.r.render(pr.scene, pr.cam)
   const url = pr.r.domElement.toDataURL('image/png')
-  portraits.set(key, url)
+  portraits.set(pk, url)
   return url
 }

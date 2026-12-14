@@ -646,5 +646,23 @@
   "trait": "Sıcak kalpli ve cesur",
   "likes": "Bütün adalar ve bütün dostlar",
   "fact": "Her gökyüzündeki her Cloudling'in adını bilir."
+ },
+ "jinglepuff": {
+  "story": "Jinglepuff her güldüğünde zilini çalar, ve çok güler. Bayramlar için uykulu bulutları uyandırmak üzere aralıkta gelir.",
+  "trait": "Neşeli ve gürültülü",
+  "likes": "Çanlar, Noel şarkıları ve şekerli kurabiyeler",
+  "fact": "Hiç sessizce uçmayı başaramadı."
+ },
+ "tinseltwirl": {
+  "story": "Tinseltwirl o kadar hızlı döner ki arkasında altın sim izleri bırakır. Her Noel yıldızlar ona biraz ışık ödünç verir.",
+  "trait": "Parıltılı ve yerinde duramaz",
+  "likes": "Simler, ışıklar ve dönmek",
+  "fact": "Bir bulutu tek akşamda baştan süsler."
+ },
+ "starnoel": {
+  "story": "Starnoel'in yalnızca yılın en uzun gecelerinde indiği, kaybolan Cloudling'lere evin yolunu gösteren bir yıldız taşıdığı söylenir.",
+  "trait": "Sakin ve nazik",
+  "likes": "Sessiz, karlı geceler",
+  "fact": "Kimse onu aynı gökyüzünde iki kez görmedi."
  }
 }

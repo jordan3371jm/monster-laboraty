@@ -346,5 +346,49 @@
     "deco": "leaf"
    }
   ]
+ },
+ {
+  "id": "christmas",
+  "sky": "peaks",
+  "tint": "#ffd9de",
+  "deco": "holly",
+  "special": true,
+  "species": [
+   {
+    "id": "jinglepuff",
+    "name": "Jinglepuff",
+    "el": [
+     "snow"
+    ],
+    "rarity": "uncommon",
+    "color": "#ffe3e3",
+    "event": "christmas",
+    "deco": "holly"
+   },
+   {
+    "id": "tinseltwirl",
+    "name": "Tinseltwirl",
+    "el": [
+     "snow",
+     "star"
+    ],
+    "rarity": "rare",
+    "color": "#fff0b3",
+    "event": "christmas",
+    "deco": "holly"
+   },
+   {
+    "id": "starnoel",
+    "name": "Starnoel",
+    "el": [
+     "star",
+     "snow"
+    ],
+    "rarity": "epic",
+    "color": "#d6f5dc",
+    "event": "christmas",
+    "deco": "holly"
+   }
+  ]
  }
 ]

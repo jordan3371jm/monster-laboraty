@@ -504,3 +504,24 @@ body {
 .side-btn .lbl { hyphens: manual; overflow-wrap: normal; word-break: normal; }
 .portrait .side { gap: 6px; }
 .portrait .side-btn { font-size: 0.64em; }
+
+/* ---------------- Christmas look (body.xmas; off in the settings brings back the usual look) */
+body.xmas .card { border-color: #fff; }
+body.xmas .card-head { background: linear-gradient(135deg, #e8414f, #ff7a7a 55%, #ffb3b3); border-bottom: 3px solid #fff; position: relative; }
+body.xmas .card-head h2 { color: #fff; text-shadow: 0 2px 0 rgba(140, 20, 30, 0.35); }
+body.xmas .card-head .head-ic { color: #2f9a5a; }
+/* a garland of little lights along the panel header */
+body.xmas .card-head::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -6px; height: 10px; pointer-events: none;
+  background: radial-gradient(circle, #ffd23f 0 3px, transparent 3.5px) 0 0 / 28px 10px repeat-x, radial-gradient(circle, #5fd38a 0 3px, transparent 3.5px) 14px 0 / 28px 10px repeat-x;
+  animation: xmasTwinkle 1.4s steps(2) infinite; }
+@keyframes xmasTwinkle { 50% { filter: hue-rotate(160deg) brightness(1.2); } }
+body.xmas .card h3::before { background: #e8414f; box-shadow: 0 0 0 3px rgba(232, 65, 79, 0.25); }
+/* Fly button: a candy cane */
+body.xmas .fly { background: repeating-linear-gradient(135deg, #e8414f 0 16px, #f25562 16px 32px); box-shadow: 0 6px 0 #a3222d, inset 0 0 0 3px rgba(255, 255, 255, 0.55); }
+/* snow on the side buttons and the top pills */
+body.xmas .side-btn::before, body.xmas .pill::before { content: ''; position: absolute; left: 6px; right: 6px; top: -5px; height: 9px; border-radius: 9px 9px 6px 6px;
+  background: #fff; box-shadow: 0 1px 0 rgba(43, 45, 74, 0.12); pointer-events: none; }
+body.xmas .pill::before { left: 10px; right: 10px; top: -4px; height: 7px; }
+body.xmas .btn.primary { background: linear-gradient(#ff5f6b, #e8414f); }
+body.xmas .xmas-gift.ready { background: linear-gradient(135deg, #fff1f1, #eafff1); border: 2px solid #ffb3b3; }
+body.xmas .xmas-gift .chest-ic { color: #e8414f; }
