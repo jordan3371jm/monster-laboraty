@@ -435,5 +435,17 @@
  "diffd_normal": "The usual sky: relaxed, for everyone.",
  "diffd_hard": "Walls of storm clouds, thorn balls, more obstacles. Points ×{s} · drops ×{d} · rare Cloudlings ×{r}",
  "diffd_extreme": "Very hard: obstacles everywhere, faster, every hit costs a Cloudling. Points ×{s} · drops ×{d} · rare Cloudlings ×{r}",
- "diffTag": "{d} sky · points ×{n}"
+ "diffTag": "{d} sky · points ×{n}",
+ "starter": "First steps",
+ "starterInfo": "New goals open each day for three days. Come back to collect them all!",
+ "st_fly": "Fly {n} times",
+ "st_harvest": "Harvest your garden {n} times",
+ "st_catch": "Catch {n} Cloudlings",
+ "st_stars": "Get 3 stars in a flight",
+ "st_hard": "Land a Hard or Extreme sky",
+ "stTomorrow": "Opens tomorrow",
+ "stInDays": "Opens in {n} days",
+ "moreModes": "More modes",
+ "adRareEgg": "Rare egg",
+ "rareEggWon": "Rare egg won! It hatches on your island"
 }

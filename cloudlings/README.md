@@ -211,3 +211,16 @@ Il volo Classico si può fare in tre difficoltà, scelte nel pannello "Scegli un
 - Le stelle si misurano sul punteggio moltiplicato, quindi restano un traguardo.
 - Simulazione (`npx tsx tools/sim/flight-sim.ts 40 12 meadows classic <0|1|2>`), atterraggi senza seconda possibilità: Normale 60/98/100% (principiante/medio/esperto), Difficile 4/55/70%, Estremo 0/8/15%.
 - Telemetria: `diff` in `mode_started` e `flight_end`.
+
+## 2.10.1: primi passi, menu più semplice, uovo raro
+
+- **Primi passi** (`src/meta/starter.ts`, pulsante con la bandierina sull'isola): 5 obiettivi che si aprono nei primi 3 giorni:
+  - giorno 1: vola 3 volte, raccogli 3 volte;
+  - giorno 2: cattura 30 Cloudlings, prendi 3 stelle;
+  - giorno 3: atterra in un cielo Difficile o Estremo.
+
+  I premi sono gocce e due uova rare; il pulsante sparisce quando sono tutti ritirati. Telemetria: `starter_goal`.
+- **Menu dei voli**: in alto solo Classico (con Normale/Difficile/Estremo) e la Sfida del giorno; Corsa, Gregge smarrito, Infinito e Tranquillo sono dietro "Altre modalità" (nei dati 1–3 giocatori su 77 le usavano).
+- **Uovo raro**: dopo un atterraggio Difficile o Estremo, una pubblicità con premio (`rare_egg`) regala un uovo raro.
+- Nuovo contatore `stats.hard` (atterraggi Difficile/Estremo).
+- Corretto il blocco del premio giornaliero aperto due volte (`dayIndex` di null).

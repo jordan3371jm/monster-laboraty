@@ -435,5 +435,17 @@
  "diffd_normal": "Her zamanki gökyüzü: sakin, herkes için.",
  "diffd_hard": "Fırtına bulutu duvarları, dikenli toplar, daha çok engel. Puan ×{s} · damla ×{d} · nadir Cloudling ×{r}",
  "diffd_extreme": "Çok zor: her yerde engel, daha hızlı, her çarpma bir Cloudling'e mal olur. Puan ×{s} · damla ×{d} · nadir Cloudling ×{r}",
- "diffTag": "{d} gökyüzü · puan ×{n}"
+ "diffTag": "{d} gökyüzü · puan ×{n}",
+ "starter": "İlk adımlar",
+ "starterInfo": "Üç gün boyunca her gün yeni hedefler. Hepsini almak için geri gel!",
+ "st_fly": "{n} kez uç",
+ "st_harvest": "Bahçeni {n} kez hasat et",
+ "st_catch": "{n} Cloudling yakala",
+ "st_stars": "Bir uçuşta 3 yıldız al",
+ "st_hard": "Zor ya da Aşırı bir gökyüzüne in",
+ "stTomorrow": "Yarın açılır",
+ "stInDays": "{n} gün sonra açılır",
+ "moreModes": "Diğer modlar",
+ "adRareEgg": "Nadir yumurta",
+ "rareEggWon": "Nadir yumurta kazandın! Adanda çatlayacak"
 }

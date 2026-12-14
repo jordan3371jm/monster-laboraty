@@ -41,7 +41,9 @@ export interface Save {
   bests: Record<string, number>
   stats: { caught: number; harvests: number; visitors: number; golden: number; combo: number; stars3: number; gold: number; medals: number; flock: number
     /** v2.7: island Cloudlings found, harvests away from Meadow Isle, daily missions taken, event Cloudlings caught */
-    isleFinds: number; isleHarv: number; missions: number; evCaught: number }
+    isleFinds: number; isleHarv: number; missions: number; evCaught: number
+    /** v2.10.1: Hard or Extreme skies landed */
+    hard: number }
   chest: number
   /** market offers bought today: 'day:id' */
   bought: string[]
@@ -68,6 +70,8 @@ export interface Save {
   isleDry: Record<string, number>
   /** v2.9: flight scenes (places) seen at least once */
   scenes: string[]
+  /** v2.10.1: First steps goals (start day, goals collected) */
+  starter: { start: number; done: number[] }
   journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
 }
 
@@ -82,12 +86,13 @@ export function freshSave(): Save {
     visitors: [], nextVisit: 0, notes: 0, balloonAt: 0,
     challenge: { day: -1, best: 0, medals: 0, tries: 0 },
     ach: [], decor: [], bests: {},
-    stats: { caught: 0, harvests: 0, visitors: 0, golden: 0, combo: 0, stars3: 0, gold: 0, medals: 0, flock: 0, isleFinds: 0, isleHarv: 0, missions: 0, evCaught: 0 },
+    stats: { caught: 0, harvests: 0, visitors: 0, golden: 0, combo: 0, stars3: 0, gold: 0, medals: 0, flock: 0, isleFinds: 0, isleHarv: 0, missions: 0, evCaught: 0, hard: 0 },
     chest: -1, bought: [], charm: false,
     evWeek: { week: -1, caught: [], claimed: false }, formsClaimed: 0, owned: [], skin: '', theme: '', lbBest: {},
     isle: 'meadow', isles: { meadow: plots },
     isleDry: {},
     scenes: [],
+    starter: { start: utcDay(), done: [] },
     journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }
 }
@@ -113,6 +118,8 @@ function migrate(raw: unknown): Save {
   s.journal = { ...base.journal, ...(r.journal || {}) }
   if (!s.journal.base || typeof s.journal.base !== 'object') s.journal.base = {}
   if (!Array.isArray(s.journal.done)) s.journal.done = []
+  s.starter = { ...base.starter, ...(r.starter || {}) }
+  if (!Array.isArray(s.starter.done)) s.starter.done = []
   if (!Array.isArray(s.evWeek.caught)) s.evWeek.caught = []
   for (const k of ['visitors', 'ach', 'decor', 'bought', 'owned', 'scenes'] as const) if (!Array.isArray(s[k])) (s as unknown as Record<string, unknown>)[k] = []
   if (!Array.isArray(s.plots) || s.plots.length === 0) s.plots = base.plots

@@ -435,5 +435,17 @@
  "diffd_normal": "Il cielo di sempre: tranquillo, per tutti.",
  "diffd_hard": "Muri di nuvole tempesta, palle di spine, più ostacoli. Punti ×{s} · gocce ×{d} · Cloudlings rari ×{r}",
  "diffd_extreme": "Difficilissimo: ostacoli ovunque, più veloce, ogni colpo ti fa perdere un Cloudling. Punti ×{s} · gocce ×{d} · Cloudlings rari ×{r}",
- "diffTag": "Cielo {d} · punti ×{n}"
+ "diffTag": "Cielo {d} · punti ×{n}",
+ "starter": "Primi passi",
+ "starterInfo": "Nuovi obiettivi ogni giorno per tre giorni. Torna a prenderli tutti!",
+ "st_fly": "Vola {n} volte",
+ "st_harvest": "Raccogli dal giardino {n} volte",
+ "st_catch": "Cattura {n} Cloudlings",
+ "st_stars": "Prendi 3 stelle in un volo",
+ "st_hard": "Atterra in un cielo Difficile o Estremo",
+ "stTomorrow": "Si apre domani",
+ "stInDays": "Si apre tra {n} giorni",
+ "moreModes": "Altre modalità",
+ "adRareEgg": "Uovo raro",
+ "rareEggWon": "Uovo raro vinto! Si schiude sulla tua isola"
 }

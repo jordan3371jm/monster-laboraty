@@ -435,5 +435,17 @@
  "diffd_normal": "Le ciel habituel : tranquille, pour tous.",
  "diffd_hard": "Murs de nuages d'orage, boules d'épines, plus d'obstacles. Points ×{s} · gouttes ×{d} · Cloudlings rares ×{r}",
  "diffd_extreme": "Très difficile : obstacles partout, plus rapide, chaque choc coûte un Cloudling. Points ×{s} · gouttes ×{d} · Cloudlings rares ×{r}",
- "diffTag": "Ciel {d} · points ×{n}"
+ "diffTag": "Ciel {d} · points ×{n}",
+ "starter": "Premiers pas",
+ "starterInfo": "De nouveaux objectifs chaque jour pendant trois jours. Reviens tous les prendre !",
+ "st_fly": "Vole {n} fois",
+ "st_harvest": "Récolte ton jardin {n} fois",
+ "st_catch": "Attrape {n} Cloudlings",
+ "st_stars": "Obtiens 3 étoiles en un vol",
+ "st_hard": "Atterris dans un ciel Difficile ou Extrême",
+ "stTomorrow": "Ouvre demain",
+ "stInDays": "Ouvre dans {n} jours",
+ "moreModes": "Autres modes",
+ "adRareEgg": "Œuf rare",
+ "rareEggWon": "Œuf rare gagné ! Il éclot sur ton île"
 }

@@ -435,5 +435,17 @@
  "diffd_normal": "Der gewohnte Himmel: entspannt, für alle.",
  "diffd_hard": "Wände aus Sturmwolken, Dornenkugeln, mehr Hindernisse. Punkte ×{s} · Tropfen ×{d} · seltene Cloudlings ×{r}",
  "diffd_extreme": "Sehr schwer: überall Hindernisse, schneller, jeder Treffer kostet ein Cloudling. Punkte ×{s} · Tropfen ×{d} · seltene Cloudlings ×{r}",
- "diffTag": "Himmel {d} · Punkte ×{n}"
+ "diffTag": "Himmel {d} · Punkte ×{n}",
+ "starter": "Erste Schritte",
+ "starterInfo": "Drei Tage lang jeden Tag neue Ziele. Komm zurück und hol sie alle!",
+ "st_fly": "Fliege {n}-mal",
+ "st_harvest": "Ernte deinen Garten {n}-mal ab",
+ "st_catch": "Fange {n} Cloudlings",
+ "st_stars": "Hol 3 Sterne in einem Flug",
+ "st_hard": "Lande in einem schweren oder extremen Himmel",
+ "stTomorrow": "Öffnet morgen",
+ "stInDays": "Öffnet in {n} Tagen",
+ "moreModes": "Weitere Modi",
+ "adRareEgg": "Seltenes Ei",
+ "rareEggWon": "Seltenes Ei gewonnen! Es schlüpft auf deiner Insel"
 }

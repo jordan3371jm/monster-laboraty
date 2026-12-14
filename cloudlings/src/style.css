@@ -316,6 +316,9 @@ body {
 .mode-btn.on .ic { color: #fff; }
 .mode-btn.locked { opacity: 0.5; }
 .mode-desc { margin: -2px 2px 0; font-size: 0.85em; text-align: center; color: #6a6f9a; }
+.modes.few, .narrow .modes.few { grid-template-columns: 2fr 1fr; }
+.more-modes .ic { color: #8a8fb8; }
+.mission.locked { opacity: 0.55; }
 .modes.diffs, .narrow .modes.diffs { grid-template-columns: repeat(3, 1fr); }
 .diffs .mode-btn { min-height: 52px; position: relative; }
 .diff-x { position: absolute; top: 3px; right: 5px; font-size: 0.85em; font-weight: 800; color: #e0761f; }

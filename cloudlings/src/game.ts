@@ -20,6 +20,7 @@ import {
   DECOR, checkAchievements, ACHIEVEMENTS, chestReady, market, formsCount, formReward, formsClaimable, FORMS_TOTAL, FORM_STEP,
 } from './meta/progress'
 import { currentEvent, tintedSky, eventProgress, noteEventCatch, EVENT_REWARD } from './meta/events'
+import { starterView, starterLeft, starterReady } from './meta/starter'
 import { refreshJournal, chapterView, claimTask, mileReward, mileReady, journalReady, stamps, isOpen, chapterOpenDay, MILES, STAMPS_TOTAL, CHAPTER_COUNT, type MileReward } from './meta/journal'
 import { shareCard } from './ui/share'
 import { ISLES, isleById, ownedIsles, readyOn, travel, buyIsle, ISLE_BOOST, isleFind, isleSpecies } from './meta/isles'
@@ -49,7 +50,7 @@ const COSMETICS: { id: string; kind: 'glider' | 'island'; color: string }[] = [
 /** the icon in the header of each panel */
 const HEAD_ICON: Record<string, string> = {
   sky: 'wing', album: 'book', shop: 'shop', report: 'report', nest: 'egg', settings: 'gear', pause: 'pause', event: 'star',
-  results: 'trophy', rank: 'trophy', journal: 'journal', mile: 'stamp', isles: 'island', lore: 'book', reveal: 'star', login: 'gift', balloon: 'gift', weather: 'sun', away: 'home', down: 'wing', msg: 'heart',
+  results: 'trophy', starter: 'flag', rank: 'trophy', journal: 'journal', mile: 'stamp', isles: 'island', lore: 'book', reveal: 'star', login: 'gift', balloon: 'gift', weather: 'sun', away: 'home', down: 'wing', msg: 'heart',
 }
 /** for now only Classic has a leaderboard (rush_score, flock_score and endless_distance stay unused on the console) */
 const LB_OF: Record<string, string> = { classic: 'best_flight' }
@@ -76,6 +77,11 @@ export class Game {
   private fpsAcc = 0; private fpsN = 0; private fps = 60; private slowT = 0
   private selected: string | null = null
   private flightDouble = false
+  /** a rare egg won with an ad after a Hard or Extreme landing */
+  private flightEgg = false
+  /** the sky picker shows the other modes (Rush, Lost Flock, Endless, Calm) */
+  private moreModes = false
+  private elStarterBtn!: HTMLElement; private elStarterBadge!: HTMLElement
   private challengeRun = false
   private flightMode: FlightMode = 'classic'
   /** chosen difficulty of the next Classic flight (remembered on this device) */
@@ -346,6 +352,7 @@ export class Game {
         btn('side-btn sb-album', () => this.openAlbum(), icon('book'), h('span', 'lbl', t('album'))),
         this.elNestBtn,
         btn('side-btn sb-shop', () => this.openShop(), icon('shop'), h('span', 'lbl', t('shop'))),
+        this.elStarterBtn = btn('side-btn sb-starter', () => this.openStarter(), icon('flag'), h('span', 'lbl', t('starter')), this.elStarterBadge = h('span', 'badge')),
         btn('side-btn sb-journal', () => this.openJournal(), icon('journal'), h('span', 'lbl', t('journal')), this.elJBadge = h('span', 'badge')),
         btn('side-btn sb-rank', () => this.openRank(), icon('trophy'), h('span', 'lbl', t('leaderboard'))),
       ),
@@ -431,6 +438,8 @@ export class Game {
       this.elBadge.style.display = c ? '' : 'none'; this.elBadge.textContent = String(c)
       this.elNestBadge.style.display = s.nest && s.nest.remaining <= 0 ? '' : 'none'; this.elNestBadge.textContent = '!'
       this.elJBadge.style.display = journalReady(s) ? '' : 'none'; this.elJBadge.textContent = '!'
+      this.elStarterBtn.style.display = s.tut >= 4 && starterLeft(s) > 0 ? '' : 'none'
+      const sr = starterReady(s); this.elStarterBadge.style.display = sr ? '' : 'none'; this.elStarterBadge.textContent = String(sr)
       if (this.popPlot >= 0) this.showPop(this.popPlot)
       this.updateTopChips()
       this.updateIsleNav()
@@ -678,14 +687,16 @@ export class Game {
     const bs = unlockedBiomes(s.level)
     if (s.flights < 2) return this.startFlight(bs[0])
     const c = dailyChallenge()
-    const modes = h('div', 'modes', ...MODES.map((m) => {
+    // Classic first; the other modes behind "More modes" (few players use them)
+    const more = this.moreModes || this.flightMode !== 'classic'
+    const modes = h('div', 'modes' + (more ? '' : ' few'), ...MODES.filter((m) => more || m.id === 'classic').map((m) => {
       const open = s.level >= m.level
       const b = btn('mode-btn' + (this.flightMode === m.id ? ' on' : '') + (open ? '' : ' locked'), () => {
         if (!open) { audio.sfx('error'); this.toast(t('locked', { n: m.level }), 'lock'); return }
         this.flightMode = m.id; this.closeModal(); this.flyPressed()
       }, icon(open ? m.icon : 'lock'), h('span', '', t('mode_' + m.id)))
       return b
-    }))
+    }), more ? null : btn('mode-btn more-modes', () => { this.moreModes = true; this.closeModal(); this.flyPressed() }, icon('plus'), h('span', '', t('moreModes'))))
     const mode = this.flightMode
     // Classic: normal, hard or extreme sky (more obstacles, more points, drops and rare Cloudlings)
     const df = DIFFS[this.flightDiff]
@@ -725,7 +736,7 @@ export class Game {
   }
   private startFlight(biome: Biome, challenge = false) {
     const s = this.save, b = bulletin()
-    this.flightDouble = false
+    this.flightDouble = false; this.flightEgg = false
     this.challengeRun = challenge
     this.closeModal()
     const c = dailyChallenge()
@@ -800,6 +811,9 @@ export class Game {
     const lines = starLine((this.challengeRun ? dailyChallenge().goal : this.flightGoal()) * (BIOMES.find((b) => b.id === r.biome)?.goal ?? 1) * (BIOMES.find((b) => b.id === r.biome)?.stars ?? 1))
     const medalsGot = this.challengeRun ? earnMedals(s, r.score) : []
     const ad = base > 0 && !this.challengeRun ? this.adBtn(t('adDouble'), 'double_drops', () => { this.flightDouble = true; dropsEl.textContent = String(base * 2); ad?.remove() }) : null
+    // Hard and Extreme landings: watch an ad for a rare egg
+    const egg = r.landed && !this.challengeRun && this.flight.df.id !== 'normal'
+      ? this.adBtn(t('adRareEgg'), 'rare_egg', () => { this.flightEgg = true; egg?.remove(); this.toast(t('rareEggWon'), 'egg') }) : null
     const first = s.flights === 0
     const title = mode === 'rush' ? 'timeUp' : mode === 'zen' ? 'calmDone' : mode === 'flock' && r.landed ? 'flockHome' : r.landed ? 'flightDone' : 'outOfBreath'
     const own = this.flight.starLines()
@@ -825,6 +839,7 @@ export class Game {
       h('div', 'res-label', t('caught')),
       keys.length ? h('div', 'chips', ...keys.map(([k, n]) => this.chip(k, n, undefined, s.album[splitKey(k).sp.id]?.includes(splitKey(k).mut) ? '' : 'new'))) : h('p', 'muted center', '-'),
       ad,
+      egg,
       newBest && !first ? this.shareBtn('record', { title: t('shareRecord'), line: t('mode_' + mode) + ' · ' + t('biome_' + r.biome) + ' · ' + (mode === 'endless' ? t('distance', { n: Math.round(r.distance) }) : String(r.score)), footer: 'Cloudlings: Sky Shepherd', sky: BIOMES.find((b) => b.id === r.biome)?.sky }, 'record') : null,
       btn('primary', () => this.backToIsland(r, base * (this.flightDouble ? 2 : 1), medalsGot, newBest ? measure : 0), icon('home'), h('span', '', t('backIsland'))),
     ], false)
@@ -859,6 +874,7 @@ export class Game {
     s.stats.caught += total; s.stats.golden += r.golden; s.stats.combo = Math.max(s.stats.combo, r.bestCombo)
     if (r.stars === 3) s.stats.stars3++
     if (r.mode === 'flock' && !this.challengeRun) s.stats.flock++
+    if (r.landed && !this.challengeRun && this.flight.df.id !== 'normal') s.stats.hard++
     if (this.challengeRun) {
       for (const i of medals) {
         const rw = MEDAL_REWARD[i]
@@ -883,6 +899,7 @@ export class Game {
     platform.message(r.landed ? 'level_completed' : 'level_failed', this.challengeRun ? 'challenge' : r.biome)
     this.closeModal()
     this.setMode('island')
+    if (this.flightEgg) { this.flightEgg = false; this.grantEgg('rare') }
     this.addXp(4 + r.stars * 4)
     this.checkAch()
     saveManager.touch(); saveManager.flush()
@@ -1398,6 +1415,30 @@ export class Game {
     ], false)
   }
 
+  /** First steps: five goals over the first three days */
+  private openStarter() {
+    const s = this.save
+    const list = h('div', 'missions')
+    const render = () => {
+      list.replaceChildren(...starterView(s).map((g) => {
+        const fill = h('div', 'bar-fill prog'); fill.style.transform = `scaleX(${g.progress / g.n})`
+        const rw = 'egg' in g.reward ? h('span', 'rw', icon('egg'), t('egg'), g.reward.drops ? ' +' + g.reward.drops : '') : h('span', 'rw', icon('drop'), String(g.reward.drops))
+        return h('div', 'mission' + (g.claimed ? ' claimed' : g.open ? '' : ' locked'),
+          h('div', 'm-text', h('span', '', t('st_' + g.id, { n: g.n })),
+            g.open ? h('div', 'bar thin', fill) : null,
+            h('span', 'muted', g.open ? `${g.progress} / ${g.n}` : t(g.inDays === 1 ? 'stTomorrow' : 'stInDays', { n: g.inDays }))),
+          g.claimed ? icon('check', 'ok') : !g.open ? icon('lock') : g.done ? btn('primary small', () => {
+            s.starter.done.push(g.i); s.drops += g.reward.drops; audio.sfx('gift')
+            if (g.reward.drops) this.toast('+' + g.reward.drops, 'drop')
+            platform.track('starter_goal', { goal: g.id, left: starterLeft(s) })
+            saveManager.touch(); saveManager.flush()
+            if ('egg' in g.reward) { this.closeModal(); this.grantEgg('rare') } else render()
+          }, icon('gift'), h('span', '', t('collect'))) : rw)
+      }))
+    }
+    render()
+    this.modal('starter', t('starter'), [h('p', 'muted center', t('starterInfo')), list])
+  }
   private openReport() {
     const s = this.save, b = bulletin()
     const missions = h('div', 'missions')
