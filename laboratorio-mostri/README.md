@@ -71,6 +71,9 @@ Inglese (predefinito), italiano, spagnolo, francese, russo e cinese semplificato
 - Per aggiungere una lingua: un file in `src/data/i18n/` con `tx` (testi), `vr` (varianti dei messaggi), `lore` (26 mostri) e `ch` (18 campioni), poi registrarlo in `text.js` (`MORE`, `LANGS`, `LANGN`) e `lore.js`.
 - `npm test` → `check-text.mjs` controlla tutte le lingue: chiavi uguali all'inglese, stessi segnaposto (`{n}`, `{e}`…), varianti, storie e nomi completi, ed elenca le frasi rimaste identiche all'inglese.
 
+## Inizio più veloce (dicembre 2026)
+- Nella **prima partita** (prima della prima Evocazione oscura) le prime 50 uova costano +4% l'una invece di +7% (`spGrow` in `economy.js`): nel primo minuto non si resta più 30-40 secondi con il laboratorio vuoto. Simulazione: prima Evocazione oscura a ~11 minuti invece di ~16, il resto invariato. Dalla prima Evocazione oscura il prezzo torna quello di sempre.
+
 ## Bilanciamento e nuove meccaniche (ottobre 2026)
 Giocando e simulando, dopo ~3 ore (giocatore ottimale) la progressione si fermava: il prezzo delle uova cresce del 7% a uovo e ogni livello richiede il doppio delle uova, quindi in una partita non si andava oltre il mostro 15. Il Mondo 2 (mostri 14-26) era quasi irraggiungibile e dopo il livello 40 non si avanzava più per giorni.
 - **Incubatrice automatica** (potenziamento `f`, 8 livelli, `eggInt` in `economy.js`): un uovo gratis ogni 30s → 5s in una cella libera. Le uova gratis non alzano il prezzo di quelle comprate e non contano per missioni e statistiche. Riempie il laboratorio anche quando le uova costano molto e toglie il muro della progressione.

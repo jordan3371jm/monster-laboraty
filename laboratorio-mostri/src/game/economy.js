@@ -27,7 +27,10 @@ const mult=()=>(1+LAB_UP*S.up.l)*essMult(S.essT)*(1+.03*(S.bs-1))*(1+.01*trN())*
 const val=t=>.5*Math.pow(2.4,t-1);
 // Variante dorata (S.gv[i]=1): quel mostro rende GOLD volte tanto
 const GOLD=3,inc=()=>S.g.reduce((s,t,i)=>s+(t?val(t)*(S.gv&&S.gv[i]?GOLD:1):0),0)*mult();
-const spCost=()=>Math.floor(10*Math.pow(2,S.pk.s)*Math.pow(1.07,S.sp)*Math.pow(1-DISC_UP,S.up.d)*Math.pow(.98,S.pk.e||0));
+// Prima partita (prima dell'Evocazione oscura): le prime SP_EASY uova crescono del 4% invece del 7%, così il primo minuto
+// non si ferma con il laboratorio vuoto ad aspettare 30-40 secondi un uovo. Dalla prima Evocazione oscura il prezzo è quello di sempre.
+const SP_EASY=50,spGrow=()=>S.ach&&S.ach.pr?Math.pow(1.07,S.sp):Math.pow(1.04,Math.min(S.sp,SP_EASY))*Math.pow(1.07,Math.max(0,S.sp-SP_EASY));
+const spCost=()=>Math.floor(10*Math.pow(2,S.pk.s)*spGrow()*Math.pow(1-DISC_UP,S.up.d)*Math.pow(.98,S.pk.e||0));
 // Potenziamenti a monete. Laboratorio, Sconto uova e Sonno profondo danno poco per livello ma hanno tanti livelli economici:
 // le monete restano utili per tutta la partita invece di finire i potenziamenti in fretta.
 const LAB_UP=.05,DISC_UP=.02,OFF_UP=.02;
