@@ -4,6 +4,7 @@ import {PK,PKR,UP,mult} from './game/economy.js';
 import {EVM,GR,NID,NEST,ORD_DUR,ORD_Q,ORD_WAIT,SH} from './game/timers.js';
 import {sanCh} from './game/meta.js';
 import {UB} from './game/combat.js';
+import {XMM,XSH,XM_DAYS} from './game/xmas.js';
 
 // ---- Difesa da salvataggi rovinati (null, testo al posto di numeri, tipi sbagliati): senza questo un solo campo storto bloccava l'avvio per sempre ----
 const num0=x=>typeof x==='number'&&isFinite(x)?x:Date.now();
@@ -39,7 +40,7 @@ function sanitize(d){
  for(const k of['m','wl','ml'])dl[k]=dl[k].filter(m=>typeof m.t==='string').slice(0,8).map(m=>{const n=Math.floor(fin(m.n,1,1,1e9));return{...m,n,p:Math.floor(fin(m.p,0,0,n)),c:m.c?1:0}});
  for(const k of ['d','last','wk','mo'])dl[k]=fin(dl[k],-1,-1e9,1e15);
  dl.st=Math.floor(fin(dl.st,0,0,1e6));
- for(const k of ['sh','cl2','mon','hp'])dl[k]=Math.floor(fin(dl[k],k==='sh'?1:0,0,1e6));
+ for(const k of ['sh','cl2','mon','hp','xs'])dl[k]=Math.floor(fin(dl[k],k==='sh'?1:0,0,1e6));
  dl.dbl=dl.dbl?1:0;dl.lr=dl.lr&&typeof dl.lr==='object'?{c:fin(dl.lr.c,0),e:fin(dl.lr.e,0)}:null;
  dl.cl=ints(arr(dl.cl)).filter(x=>GR.some(g=>g.d===x)).slice(0,GR.length); // traguardi già riscossi della serie lunga
  // ---- Spedizioni: si conservano gli orari salvati (altrimenti ogni ricarica farebbe ripartire il timer). Solo valori impossibili vengono corretti ----
@@ -63,5 +64,8 @@ function sanitize(d){
  const ev=obj(S.ev);const sp=obj(ev.sp);const spo={};for(const key in sp)if(Array.isArray(sp[key]))spo[key]=ints(sp[key]).filter(i=>i>=0&&i<SH.length).slice(0,SH.length);
  S.ev={wk:Math.floor(fin(ev.wk,-1,-1,1e9)),el:Math.floor(fin(ev.el,0,0,2)),p:Math.floor(fin(ev.p,0)),tot:Math.floor(fin(ev.tot,0)),b:Math.floor(fin(ev.b,0)),ok:Math.floor(fin(ev.ok,0)),
   x:Math.min(.6,fin(ev.x,0,0,.6)),got:ev.got?1:0,m:ev.m&&typeof ev.m==='object'?{wk:Math.floor(fin(ev.m.wk,-1,-1,1e9)),t:lv(ev.m.t)||2,lv:Math.floor(fin(ev.m.lv,5,1,MAXT)),left:Math.floor(fin(ev.m.left,0,0,30*86400e3))}:null,
-  cl:ints(arr(ev.cl)).filter((i,j,a)=>i>=0&&i<EVM.length&&a.indexOf(i)===j),mc:Math.floor(fin(ev.mc,0,0,99)),sp:spo,fx:evT(ev.fx,1),fn:evT(ev.fn,0)}}
+  cl:ints(arr(ev.cl)).filter((i,j,a)=>i>=0&&i<EVM.length&&a.indexOf(i)===j),mc:Math.floor(fin(ev.mc,0,0,99)),sp:spo,fx:evT(ev.fx,1),fn:evT(ev.fn,0)}
+ // ---- Evento di Natale ----
+ const xm=obj(S.xm),uniq=(a,mx)=>ints(arr(a)).filter((x,j,b)=>x>=0&&x<mx&&b.indexOf(x)===j);
+ S.xm={y:Math.floor(fin(xm.y,-1,-1,1e5)),p:Math.floor(fin(xm.p,0)),tot:Math.floor(fin(xm.tot,0)),cl:uniq(xm.cl,XMM.length),sp:uniq(xm.sp,XSH.length),cal:uniq(xm.cal,XM_DAYS),mc:Math.floor(fin(xm.mc,0,0,99))}}
 export {sanitize,obj,fin,num0};

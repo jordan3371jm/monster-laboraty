@@ -20,6 +20,7 @@ import {notify} from '../platform.js';
 import {elOf} from '../game/combat.js';
 import {rBase} from '../game/economy.js';
 import {msLeft} from '../game/missions.js';
+import {XM_DAYS,XM_EV,XM_GIFT,XM_MRG,XM_DM,XM_WM,XMM,XSH,xmOn,xmDayIdx,xmDate,xmLeft,xmCal,xmCalOk,xmCalClaim,xmMileOk,xmMile,xmBought,xmCan,xmBuy} from '../game/xmas.js';
 
 // ---- Pannello «Motivi per tornare»: spedizioni, nidi d'uovo, ordini di unione, evento settimanale ----
 const bar=p=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(1,p))*100+'%"></i></div>';
@@ -99,24 +100,56 @@ function secEv(){const el=S.ev.el,e=ELN[el],m=S.ev.m,g=S.g.filter(Boolean),inEl=
    +(got?'<b class="rdy">✓ '+tr('tmBought')+'</b>':'<button class="b g" data-a="eb" data-i="'+i+'"'+(evCan(i)?'':' disabled')+'>💠 '+evPrice(i)+'</button>')+'</div>'}).join('')+'</div>';
  return h}
 
-// Una scheda per sezione: Spedizioni, Nidi, Ordini, Evento (pallino dove c'è qualcosa pronto)
-let tab=0;const SEC=[secExp,secNest,secOrd,secEv],TB={xb:0,hb:1,ob:2,goEv:3,xf:0,hf:1};
-const tmDots=()=>{const d=[0,0,0,0];bells().forEach(b=>{if(TB[b.a]!==undefined)d[TB[b.a]]=1});return d};
-const SECX=[secEvx,secEvn,()=>'',()=>''];
-const renderTm=()=>{tabs('tmTabs',['🧭','🥚','📜','🎪'].map((ic,k)=>'<b>'+ic+'</b><small>'+tr(['tbExp','tbNid','tbOrd','tbEv'][k])+'</small>'),tab,tmDots());setT('tmB',SEC[tab]()+SECX[tab]());tickT()};
+// 🎄 Evento di Natale (1 dicembre – 10 gennaio): testata con i ❄️, calendario dell'Avvento, come guadagnare ❄️, traguardi e negozio
+const xmTxt=r=>[r.c?'🪙 +'+fmt(r.c):'',r.e?'🔮 +'+r.e:'',r.t?'🎫 +'+r.t:'',r.tm?'📘 +'+r.tm:'',r.boost?'⚡x2 '+r.boost+'m':'',r.x?'❄️ +'+r.x:'',r.star?'🌟 +3%':''].filter(Boolean).join(' · ');
+const xmPrize=x=>[x.t?'🎫 '+x.t:'',x.co?'🪙 '+fmt(rBase()*x.co):'',x.e?'🔮 '+x.e:'',x.tm?'📘 '+x.tm:'',x.boost?'⚡x2 '+x.boost+'m':'',x.x?'❄️ '+x.x:'',x.star?'🌟 '+tr('xmStar'):''].filter(Boolean).join(' · ');
+const xmLeftTxt=()=>{const ms=xmLeft(),h=Math.floor(ms/36e5),d=Math.floor(h/24);return d?d+'d '+h%24+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'};
+function secXm(){const x=S.xm,today=xmDayIdx(),cl=x.cl||[],cal=x.cal||[],tot=x.tot||0;
+ let h='<div class="evh xmh"><i>🎄</i><div><small>'+tr('xmT')+'</small><b>'+tr('xmName')+'</b><span>⏳ '+tr('evEnds').replace('{t}',xmLeftTxt())+'</span></div><div class="evc"><b>❄️ '+fmt(x.p)+'</b><small>'+tr('xmHave')+'</small></div></div>';
+ // Calendario: oggi si apre, i giorni passati non riscossi restano chiusi, i futuri sono un'anteprima
+ const r=xmCal(today);
+ h+='<div class="dh">'+tr('xmCalT')+'</div><div class="xc xmtd"><div class="xh">'+r.ic+' '+tr('xmToday')+' · '+xmDate(today).getDate()+'/'+(xmDate(today).getMonth()+1)+'</div><div class="xr">'+xmPrize(r)+'</div><div class="xb">'
+  +(xmCalOk()?'<button class="b g" data-a="xd">'+tr('xmOpen')+'</button>':'<b class="rdy">✓ '+tr('xmTomorrow')+'</b>')+'</div></div><div class="xcal">';
+ for(let i=0;i<XM_DAYS;i++){const d=xmDate(i),c=xmCal(i),got=cal.includes(i);
+  h+='<div class="xcd'+(got?' got':i===today?' now':i<today?' miss':'')+(c.sp?' sp':'')+'"><small>'+d.getDate()+'/'+(d.getMonth()+1)+'</small><i>'+(got?'✓':i<today?'·':c.ic)+'</i></div>'}
+ h+='</div><small class="d">'+tr('xmCalD')+'</small>';
+ h+='<div class="dh">'+tr('xmHowT')+'</div><div class="evw">'
+  +evStep('🎁',tr('xmH1'),'+'+XM_GIFT+' ❄️')
+  +evStep('👻💎',tr('evH1'),'+'+XM_EV+' ❄️')
+  +evStep('🔗',tr('xmH2').replace('{n}',XM_MRG),(x.mc||0)+'/'+XM_MRG)
+  +evStep('📋',tr('evH3'),'+'+XM_DM+' · +'+XM_WM)
+  +evStep('📅',tr('xmH3'),'❄️ 10…40')+'</div>';
+ h+='<div class="dh">'+tr('evMilT')+'</div><small class="d" style="text-align:center">'+tr('xmMilD').replace('{n}',fmt(tot))+'</small><div class="evm">'
+  +XMM.map((m,i)=>{const got=cl.includes(i),ok=xmMileOk(i);
+   return '<div class="evmi'+(got?' got':ok?' ok':'')+'"><b class="evmn">❄️ '+m.p+'</b><div class="evmr"><span>'+xmPrize(m)+'</span>'+bar(tot/m.p)+'</div>'
+    +(got?'<b class="rdy">✓</b>':ok?'<button class="b g" data-a="xm" data-i="'+i+'">'+tr('claim')+'</button>':'<small>'+fmt(Math.min(tot,m.p))+'/'+m.p+'</small>')+'</div>'}).join('')+'</div>';
+ if(S.dl.xs)h+='<small class="d" style="text-align:center">🌟 '+tr('xmStarHave').replace('{n}',S.dl.xs).replace('{v}',3*S.dl.xs)+'</small>';
+ h+='<div class="dh">'+tr('xmShop')+' · ❄️ '+fmt(x.p)+'</div><div class="evsh">'+XSH.map((it,i)=>{const got=xmBought(i);
+  return '<div class="evsi xmsi'+(got?' got':'')+'"><i>'+it.ic+'</i><small>'+xmPrize(it)+'</small>'
+   +(got?'<b class="rdy">✓ '+tr('tmBought')+'</b>':'<button class="b g" data-a="xb2" data-i="'+i+'"'+(xmCan(i)?'':' disabled')+'>❄️ '+it.c+'</button>')+'</div>'}).join('')+'</div>'
+  +'<small class="d" style="text-align:center">'+tr('xmLost')+'</small>';
+ return h}
+
+// Una scheda per sezione: Spedizioni, Nidi, Ordini, Evento e, a Natale, 🎄 (pallino dove c'è qualcosa pronto)
+let tab=0;const SEC=[secExp,secNest,secOrd,secEv,secXm],TB={xb:0,hb:1,ob:2,goEv:3,xf:0,hf:1,xm:4};
+const tmN=()=>xmOn()?5:4;
+const tmDots=()=>{const d=[0,0,0,0,0].slice(0,tmN());bells().forEach(b=>{if(TB[b.a]!==undefined&&TB[b.a]<d.length)d[TB[b.a]]=1});return d};
+const SECX=[secEvx,secEvn,()=>'',()=>'',()=>''];
+const renderTm=()=>{if(tab>=tmN())tab=0;tabs('tmTabs',['🧭','🥚','📜','🎪','🎄'].slice(0,tmN()).map((ic,k)=>'<b>'+ic+'</b><small>'+tr(['tbExp','tbNid','tbOrd','tbEv','tbXm'][k])+'</small>'),tab,tmDots());setT('tmB',SEC[tab]()+SECX[tab]());tickT()};
 onTab('tmTabs',k=>{tab=k;sfx('tap');renderTm()});
-const openTm=()=>{tab=pickTab(tab,tmDots());renderTm();$('tm').classList.add('on')};
+const openTm=k=>{tab=typeof k==='number'?k:pickTab(tab,tmDots());renderTm();$('tm').classList.add('on')};
 const openIntro=()=>{$('intro').classList.add('on')};
 function renderIntro(){setT('introB','<h2>'+tr('introT')+'</h2>'+[1,2,3,4].map(n=>'<div class="xc">'+tr('introD'+n)+'</div>').join('')+'<button class="b g" id="introOk">'+tr('introOk')+'</button>')}
-$('tExp').onclick=openTm;$('tmClose').onclick=()=>$('tm').classList.remove('on');
+$('tExp').onclick=()=>openTm();$('tmClose').onclick=()=>$('tm').classList.remove('on');
 $('intro').onclick=e=>{if(e.target.id==='introOk'||e.target.id==='intro')$('intro').classList.remove('on')};
 
 // Campanella: il portale web non ha notifiche push, quindi i premi pronti si segnalano dentro il gioco (pallino + messaggio)
-const bellTxt=b=>tr({xb:'expRdy',hb:'nidRdy',ob:'ordRdy',goEv:'evGo',xf:'expRdy',hf:'nidRdy'}[b.a]||'expRdy');
+const bellTxt=b=>tr({xb:'expRdy',hb:'nidRdy',ob:'ordRdy',goEv:'evGo',xf:'expRdy',hf:'nidRdy',xm:'xmGo'}[b.a]||'expRdy');
 function drawTimers(){const b=bells();$('tExp').classList.toggle('n',b.length>0);
  if(R.bell>=0&&b.length>R.bell)toast('🔔 '+bellTxt(b[b.length-1]),1);R.bell=b.length;
  if(R.evNew){R.evNew=0;toast('🎪 '+tr('evNew').replace('{n}',ELN[S.ev.el]+' '+tr('evN'+S.ev.el)),1)}
  if(R.evEgg){R.evEgg=0;toast(tr('evEggGot'),1)}
+ if(R.xmNew&&S.tut>=3){R.xmNew=0;toast('🎄 '+tr('xmNew'),1)}
  if($('tm').classList.contains('on'))renderTm();renderIntro()}
 
 $('tmB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
@@ -136,5 +169,8 @@ $('tmB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)retu
  else if(a==='np2')adThen('speed',()=>{if(evSpeed('fn'))toast('⏩ -5 min')});
  else if(a==='em'){const r=evMile(i);if(r){sfx('win');toast('🎪 '+[r.c?'🪙 +'+fmt(r.c):'',r.e?'🔮 +'+r.e:'',r.t?'🎫 +'+r.t:'',r.boost?'⚡x2 '+r.boost+'m':'',r.egg?'🥚':''].filter(Boolean).join(' · '),1);track('event_mile',{i});save(true)}}
  else if(a==='eb'){if(evBuy(i)){sfx('claim');track('event_buy',{i});draw();save(true)}}
+ else if(a==='xd'){const r=xmCalClaim();if(r){sfx('win');toast('🎄 '+xmTxt(r),1);track('xmas_day',{i:r.i});save(true)}}
+ else if(a==='xm'){const r=xmMile(i);if(r){sfx('win');toast('🎄 '+xmTxt(r),1);track('xmas_mile',{i});save(true)}}
+ else if(a==='xb2'){const r=xmBuy(i);if(r){sfx('claim');toast('🎄 '+xmTxt(r),1);track('xmas_buy',{i});save(true)}}
  renderTm();ui()};
 export {drawTimers,openIntro,renderTm,openTm};

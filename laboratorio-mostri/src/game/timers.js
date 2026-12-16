@@ -3,6 +3,7 @@ import {R,S} from '../core/state.js';
 import {dayNum,freeCell,incBase,pgain,rBase,setEvMul} from './economy.js';
 import {elOf,squad} from './combat.js';
 import {addT,addTm,busy,expMulCh,giveXp,gymTick} from './meta.js';
+import {xmCheck,xmMerge,xmProg,xmReady,xmStar} from './xmas.js';
 
 // ---- Iniezione di dipendenza (lato timers) ----
 // economy.mult() deve applicare i bonus dei «motivi per tornare», ma non può importare questo modulo
@@ -76,7 +77,7 @@ function nidHatch(i){const n=S.inc.r[i];if(!n||nidLeft(n)>0)return null;S.inc.r.
 const EXCL=MAXT+1;                        // Drago del Tempo: unico mostro fuori dai 26 normali
 const isExcl=t=>t===EXCL;
 const GR=[{d:7,e:1,sh:1,c:3},{d:14,e:3,c:6},{d:28,mon:EXCL,hp:1,c:20}];
-const stMul=()=>1+.01*(S.dl.hp?1:0)+.02*(S.dl.mon?1:0);   // +1% (insegna) e +2% (Drago del Tempo) guadagni, permanenti
+const stMul=()=>(1+.01*(S.dl.hp?1:0)+.02*(S.dl.mon?1:0))*xmStar();   // +1% (insegna), +2% (Drago del Tempo) e +3% per Stella di Natale, permanenti
 const grDone=d=>(Array.isArray(S.dl.cl)?S.dl.cl:[]).includes(d);
 // I traguardi lunghi si riscuotono da soli quando la serie li raggiunge (il 7° e il 14° danno anche monete/🔮,
 // il 28° regala il Drago del Tempo e il +1% permanente): niente pulsanti da ricordare, il premio arriva e basta.
@@ -183,7 +184,7 @@ function ordFill(){if(S.tut<3||!S.g.some(Boolean))return;const l=ordList(),nx=S.
 const ordFree=()=>{const nx=Array.isArray(S.ord.nx)?S.ord.nx:S.ord.nx=[];nx.push(Date.now()+ORD_WAIT);nx.sort((a,b)=>a-b);nx.length=Math.min(nx.length,ORD_Q)};
 const ordOk=o=>!o.c&&!!o.d;
 // Da chiamare a ogni unione con il livello APPENA creato (tocco, «Unisci tutto», unione automatica). Ritorna true se un ordine è diventato riscuotibile.
-function onMerge(t){let hit=false;evMerge(t);
+function onMerge(t){let hit=false;evMerge(t);xmMerge();
  for(const o of ordList())if(!o.c&&!o.d&&Date.now()<=o.et&&(o.k==='at'?t>=o.t:t===o.t)){o.d=1;hit=true}
  return hit}
 // Essenze: una piccola quota di quelle del prestigio, mai un premio fisso
@@ -213,12 +214,12 @@ function calcEvMul(){let m=elBonus()*evMonBonus()*stMul();
 // 1) Le missioni chiamano prog('event') per ogni 👻💎 catturato: durante l'evento vale anche come progresso della settimana
 //    (missions.js, dentro prog(), richiama onProg() subito dopo aver avanzato le missioni).
 // 2) Ogni unione chiama onMerge(livello): se l'ordine richiede proprio quel livello diventa riscuotibile (vedi sopra).
-function onProg(t,n){if(!(n>0))return;if(t==='event')evAdd(n*EV_CATCH);else if(t==='dmis')evAdd(n*EV_DM);else if(t==='wmis')evAdd(n*EV_WM)}
+function onProg(t,n){if(!(n>0))return;xmProg(t,n);if(t==='event')evAdd(n*EV_CATCH);else if(t==='dmis')evAdd(n*EV_DM);else if(t==='wmis')evAdd(n*EV_WM)}
 setEvMul(calcEvMul); // economy.js lo invoca dentro mult(): niente import circolare
 
 // ---- Segnali dentro il gioco: campanella (il portale web non ha push), barra obiettivo, finestra «bentornato» ----
 // Ritorna solo chiavi di testo + dati: i testi tradotti si costruiscono in ui/timers.js.
-const GKEY={xb:'g_exp',hb:'g_nid',ob:'g_ord',goEv:'g_ev',xf:'g_exp',hf:'g_nid'};
+const GKEY={xb:'g_exp',hb:'g_nid',ob:'g_ord',goEv:'g_ev',xf:'g_exp',hf:'g_nid',xm:'g_xm'};
 const bells=()=>{const out=[];
  for(const e of expReady())out.push({a:'xb',i:S.exp.run.indexOf(e),k:'exp_'+EXP[e.q].k,ic:EXP[e.q].ic});
  S.inc.r.forEach((n,i)=>{if(nidLeft(n)<=0)out.push({a:'hb',i,k:'nidRdy',ic:NID[n.t].ic})});
@@ -226,6 +227,7 @@ const bells=()=>{const out=[];
  if(S.ev.fx&&evxLeft()<=0)out.push({a:'xf',k:'expRdy',ic:'🎪'});
  if(S.ev.fn&&evnLeft()<=0)out.push({a:'hf',k:'nidRdy',ic:'🎪'});
  if(evOn()&&(SH.some((_,i)=>evCan(i))||EVM.some((_,i)=>evMileOk(i))))out.push({a:'goEv',k:'evGo',ic:'🎪'});
+ if(xmReady())out.push({a:'xm',k:'xmGo',ic:'🎄'});
  return out};
 // Obiettivo a tempo da mostrare subito: prima le cose pronte (premi da riscuotere), poi la prossima scadenza
 function goal(){const b=bells();if(b.length)return{...b[0],p:1,gk:GKEY[b[0].a]||'soon'};
@@ -245,7 +247,7 @@ const fmtT=ms=>{ms=Math.max(0,Math.round(ms/1000));const h=Math.floor(ms/3600),m
 
 // Ogni tick: cambia l'evento della settimana, scorre il tempo del campione, scadono/nascono gli ordini.
 // Spedizioni e uova usano un orario di fine fisso (nessun conteggio da aggiornare): a gioco chiuso restano semplicemente «pronte».
-function timersTick(){const n=Date.now(),dt=Math.max(0,Math.min(OFF_CAP,n-num(R.lastO,n)));R.lastO=n;evCheck();evClock(dt);ordTick();if(S.ch)gymTick()}
+function timersTick(){const n=Date.now(),dt=Math.max(0,Math.min(OFF_CAP,n-num(R.lastO,n)));R.lastO=n;evCheck();xmCheck();evClock(dt);ordTick();if(S.ch)gymTick()}
 function ordersExpire(){ordTick()}
 // Accelerazione con pubblicità con premio: -20 minuti su una spedizione o su un uovo (si chiama dentro adThen)
 const SPEED=20*MIN; // spedizioni: un video toglie 20 minuti

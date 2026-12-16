@@ -10,8 +10,9 @@ import {save} from '../save.js';
 import {toast} from './common.js';
 import {ui} from './hud.js';
 import {prog} from './missions.js';
+import {XM_EV,XM_GIFT,xmAdd} from '../game/xmas.js';
 
-// ---- Eventi casuali a schermo (👻 monete, 💎 boost; a Natale anche 🎁: 60s di guadagni e, col Portale sbloccato, 1 🎫) ----
+// ---- Eventi casuali a schermo (👻 monete, 💎 boost; a Natale anche 🎁: 60s di guadagni, ❄️ per l'evento e, col Portale sbloccato, 1 🎫) ----
 function evTick(dt){const el=$('ev');
  if(R.evK){R.evX-=dt;if(R.evX<=0){R.evK=null;el.style.display='none'}return}
  R.evT-=dt;if(R.evT>0)return;
@@ -20,7 +21,7 @@ function evTick(dt){const el=$('ev');
  el.textContent=R.evK==='x'?'🎁':R.evK==='g'?'👻':'💎';el.style.left=(8+Math.random()*70)+'%';el.style.top=(24+Math.random()*38)+'%';el.style.display='block'}
 $('ev').onpointerdown=e=>{if(!R.evK)return;e.preventDefault();const k=R.evK;R.evK=null;$('ev').style.display='none';S.ach.ev++;prog('event',1);
  if(k==='g'){const c=Math.max(incBase()*30,20);earn(c);toast('👻 🪙 +'+fmt(c))}
- else if(k==='x'){const c=Math.max(incBase()*60,40);earn(c);const t=has('por');if(t)addT(1);toast('🎁 '+tr('xmas')+' 🪙 +'+fmt(c)+(t?' · 🎫 +1':''))}
+ else if(k==='x'){const c=Math.max(incBase()*60,40);earn(c);const t=has('por');if(t)addT(1);xmAdd(XM_GIFT-XM_EV);toast('🎁 '+tr('xmas')+' 🪙 +'+fmt(c)+' · ❄️ +'+XM_GIFT+(t?' · 🎫 +1':''))}
  else{S.boost=Math.max(Date.now(),S.boost)+30000;toast('💎 ⚡x2 · 30s')}
  sfx('new');save();ui()};
 export {evTick};
