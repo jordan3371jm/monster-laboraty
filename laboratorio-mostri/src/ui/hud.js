@@ -86,9 +86,15 @@ function ui(){const b=Date.now()<S.boost;
  if($('ups').classList.contains('on'))upsTabs();
  $('tMute').textContent=S.sfxOn||S.musOn?'🔊':'🔇';
  drawTimers();drawB();renderGoal();gate();metaUi();offerCheck();
- banner(!!document.querySelector('#ups.on,.ov.on:not(#ulp):not(#pull):not(#wb):not(#intro)'));$('app').classList.toggle('bnm',bannerMenu()&&innerHeight>innerWidth)}
+ banner(!!document.querySelector('#ups.on,.ov.on:not(#ulp):not(#pull):not(#wb):not(#intro)'));$('app').classList.toggle('bnm',bannerMenu()&&innerHeight>innerWidth);fitLabels()}
 // Testo «🎁 Missioni» → icona sopra ed etichetta sotto (pulsanti in alto e barra di navigazione)
-const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\S+\s/,'')};
+const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\S+\s/,'');R.fitK=''};
+// Etichette dei pulsanti in alto: sul telefono 8 pulsanti stanno in ~45px l'uno e «Collezione», «Avventure»… venivano tagliate con «…».
+// Si rimpicciolisce il testo quanto basta (minimo 7,5px) invece di tagliarlo. Si rifà solo se cambiano larghezza o pulsanti visibili.
+function fitLabels(){const sp=[...document.querySelectorAll('#tools .tb span')].filter(s=>s.offsetParent),k=innerWidth+'|'+innerHeight+'|'+sp.length;if(k===R.fitK)return;R.fitK=k;
+ for(const s of sp){s.style.fontSize='';s.style.letterSpacing='';const w=s.parentElement.clientWidth-4;if(w<=0||s.scrollWidth<=w)continue;
+  const f=parseFloat(getComputedStyle(s).fontSize);s.style.fontSize=Math.max(7,f*w/s.scrollWidth-.2)+'px';if(s.scrollWidth>w)s.style.letterSpacing='-.3px'}}
+addEventListener('resize',()=>{R.fitK=''});
 function applyLang(){document.documentElement.lang=R.lang;document.title=tr('gameT');$('a1').textContent=tr('a1');$('a2').textContent=tr('a2');lbl('n0',tr('n0'));lbl('n1',tr('n1'));lbl('n2',tr('n2'));
  lbl('tPor',tr('lb_por'));lbl('tShop',tr('lb_shop'));$('shopT').textContent='🛒 '+tr('shopT');$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
  $('sqT').textContent=tr('sqT');$('sqClose').textContent=tr('close');lbl('tTr',tr('trb'));$('trT').textContent=tr('trT');$('trClose').textContent=tr('close');

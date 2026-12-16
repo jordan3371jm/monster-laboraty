@@ -2,7 +2,7 @@ import {sfx} from '../audio.js';
 import {$} from '../core/dom.js';
 import {S} from '../core/state.js';
 import {fmt} from '../core/util.js';
-import {tr} from '../data/text.js';
+import {TX,tr} from '../data/text.js';
 import {EL} from '../game/combat.js';
 import {dayNum,give,rBase} from '../game/economy.js';
 import {REW,claimable,lists,misCheck,msLeft} from '../game/missions.js';
@@ -26,7 +26,7 @@ function claimD(){const i=dailyInfo();if(!i.can)return;const e=i.done===6?1:0;if
 function claim(k,i,x){const m=(lists()[k]||[])[i];if(!m||m.c||m.p<m.n)return;m.c=1;const r=REW[k],c=Math.floor(rBase()*r.c*x),t=r.t*x;
  give(c,r.e);addT(t);addTm(r.tm);psAdd(r.pe);if(k<2)prog(k?'wmis':'dmis',1);track('mission',{k,t:m.t});
  toast('🪙 +'+fmt(c)+(r.e?' · 🔮 +'+r.e:'')+' · 🎫 +'+t+(r.tm?' · 📘 +'+r.tm:''),k>0);sfx(k?'win':'claim');save(true)}
-const mText=m=>tr('m_'+m.t).replace('{n}',fmt(m.n)).replace('{e}',m.el===undefined?'':EL[m.el]);
+const mText=m=>tr(m.n===1&&TX.en['m_'+m.t+'1']?'m_'+m.t+'1':'m_'+m.t).replace('{n}',fmt(m.n)).replace('{e}',m.el===undefined?'':EL[m.el]);
 function renderDaily(){const i=dailyInfo();let h='<div class="dc">🔥 '+tr('streak')+': <b>'+i.st+'</b> '+tr('days')+'</div><div class="dc">'+(i.sv?tr('shieldUse'):S.dl.sh?tr('shieldOn'):tr('shieldOff'))+'</div><div class="pips">';
  for(let k=0;k<7;k++)h+='<div class="pip'+(k<i.done?' done':'')+(i.can&&k===i.done?' cur':'')+'">'+(k===6?'🔮':'')+'x'+(1+.4*k).toFixed(1)+'</div>';
  h+='</div>';

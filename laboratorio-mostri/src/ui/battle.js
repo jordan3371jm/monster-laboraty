@@ -22,6 +22,8 @@ const F={eh:0,th:0,wait:0,st:0,dm:0,stun:0,sl:0,wn:false,dd:false,lose:0,cd:[0,0
 ['arena','en','team'].forEach(id=>$(id).addEventListener('animationend',e=>{if(['shake','enter','slam','hurt'].includes(e.animationName))e.currentTarget.classList.remove(e.animationName)}));
 const en0=$('en');
 const onB=()=>$('batV').classList.contains('on');
+// messaggi di vittoria/sconfitta solo se si sta guardando la battaglia (non sopra il laboratorio o una finestra aperta)
+const seeB=()=>onB()&&!document.querySelector('.ov.on,#ups.on');
 function startFight(){F.st=S.st;if(!S.fm&&S.st>=S.bs&&Ul.has('bat'))levelStart(S.st);F.eh=eHp(S.st);F.th=tHp();F.wait=0;F.dm=0;F.stun=0;F.sl=0;F.wn=false;F.dd=false;
  if(isBoss(S.st))F.stun=bossStun(); // Leone Reale: il boss parte stordito
  $('en').classList.remove('die');fx($('en'),'enter');if(isBoss(S.st)){fx($('arena'),'shake');if(onB())sfx('boss')}}
@@ -54,9 +56,9 @@ function fight(dt){
   else if((F.rd[i]+=dt)>=AUTO_T)cast(i,.6)}
  if(F.dm>=a*.9){hitFx(F.dm,F.cr?'💥 '+fmt(F.dm):0,F.cr);if(onB()){sfx('hit');attack()}F.dm=0;F.cr=0}
  if(F.eh<=0){const rw=Math.floor(stageReward(s)*goldMul()*(ivOn()?2:1));earn(rw);ivAdd(s,isBoss(s));psAdd(1,'w');if(isBoss(s)&&s>=S.bs&&!S.fm)psAdd(15); // invasione: monete x2 e punti; PE del pass
- S.ach.wn++;toast(trv('win')+'🪙 +'+fmt(rw));sfx('win');prog('win',1);if(onB()){burst($('arena'),isBoss(s)?['🪙','✨','⭐']:['✨'],isBoss(s)?16:5);$('en').classList.add('die');coinFly($('en'),isBoss(s)?10:4)}if(S.ach.wn===1)track('first_win');if([5,10,20,30,40].includes(s))track('stage_'+s);prog('winEl',1,eEl(s));const first=s>=S.bs&&!S.fm;if(first)levelDone(s);F.lose=0;if(!S.fm){S.st++;if(S.st>S.bs)S.bs=S.st}save();F.wait=1;if(isBoss(s)&&first)chest()}
- else if(F.th<=0){if(s>=S.bs&&!S.fm)levelFail(s);toast(trv('lose'));sfx('lose');if(onB())fx($('team'),'hurt');F.wait=2.5;
-  if(++F.lose>=RETREAT&&S.st>1){F.lose=0;S.st--;toast(tr('retreat'),1)}}} // dopo RETREAT sconfitte di fila si torna al livello prima, poi si risale da soli
+ S.ach.wn++;if(seeB())toast(trv('win')+'🪙 +'+fmt(rw));sfx('win');prog('win',1);if(onB()){burst($('arena'),isBoss(s)?['🪙','✨','⭐']:['✨'],isBoss(s)?16:5);$('en').classList.add('die');coinFly($('en'),isBoss(s)?10:4)}if(S.ach.wn===1)track('first_win');if([5,10,20,30,40].includes(s))track('stage_'+s);prog('winEl',1,eEl(s));const first=s>=S.bs&&!S.fm;if(first)levelDone(s);F.lose=0;if(!S.fm){S.st++;if(S.st>S.bs)S.bs=S.st}save();F.wait=1;if(isBoss(s)&&first)chest()}
+ else if(F.th<=0){if(s>=S.bs&&!S.fm)levelFail(s);if(seeB())toast(trv('lose'));sfx('lose');if(onB())fx($('team'),'hurt');F.wait=2.5;
+  if(++F.lose>=RETREAT&&S.st>1){F.lose=0;S.st--;if(seeB())toast(tr('retreat'),1)}}} // dopo RETREAT sconfitte di fila si torna al livello prima, poi si risale da soli
 function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);$('stg').textContent=(ivOn()?'🔥 ':'⚔️ ')+(innerWidth<420?'':tr('stage')+' ')+s+(S.bs>s?' · 🏁'+S.bs:''); // schermi stretti: solo il numero
  if(!onB())return;
  en0.classList.toggle('warn',F.wn&&b);

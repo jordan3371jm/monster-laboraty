@@ -492,6 +492,8 @@ img{-webkit-user-drag:none;user-select:none}
 #shopB>.b.sh.off{opacity:.55}#shopB>.b.sh.off strong{background:#ffffff1a;box-shadow:none}
 /* Moneta disegnata (vedi ui/coin.js) */
 .ico-coin{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.2em;margin:0 .04em;font-style:normal;background:url('./assets/coin.svg') center/contain no-repeat;filter:drop-shadow(0 1px 1px #0006)}
+/* la moneta prende sempre la grandezza del testo intorno: regole come «.ulc i{font-size:72px}» la gonfiavano (premio degli sblocchi) */
+i.ico-coin{font-size:inherit!important;animation:none!important}
 #coins .ico-coin{width:1.1em;height:1.1em;vertical-align:-.16em;filter:drop-shadow(0 0 6px #ffb02e88)}
 .pt .ico-coin,.cfly .ico-coin{width:1em;height:1em}
 /* Trascinamento: il mostro segue il dito, la cella di partenza si svuota, quella sotto si illumina (verde = unione) */
@@ -608,3 +610,6 @@ em.mon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;font-s
 .xcd.got{opacity:1;background:#2f8a4a44;border-color:#6cc22a88}.xcd.got i{color:#8be04a;font-weight:900}
 .xcd.miss{opacity:.35}
 .evsi.xmsi{background:linear-gradient(#5a1a2a,#2c1420)}
+/* telefoni stretti: meno spazio tra le 8 icone in alto, così le etichette restano leggibili */
+@media (max-width:430px){#tools{gap:4px}#tools .tb,#tools .tb:not(.ic){padding-left:1px;padding-right:1px}}
+@media (max-width:380px){#tools .tb span{display:none}#tools .tb b{font-size:24px}#tools .tb,#tools .tb:not(.ic){padding:7px 1px}}
