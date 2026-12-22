@@ -2,7 +2,38 @@
 // The SDK script is injected as the first script in <head> by the Vite plugin (window.bridge).
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { GAME_VERSION } from '../core/version'
+import bridgeConfig from '../../public/playgama-bridge-config.json'
 const b = (): any => (window as any).bridge
+
+// Advanced banners are drawn by the platform outside the game, where the config places them. The game works out
+// the same rectangle (same choice of layout as the Bridge) so cards and bubbles can keep clear of it (rules 2.3.2, 1.6.4).
+type Len = string | number | undefined
+interface BannerBox { width?: Len; height?: Len; top?: Len; bottom?: Len; left?: Len; right?: Len }
+const BANNERS = ((bridgeConfig as any).advertisement?.advancedBanners ?? {}) as Record<string, any>
+const len = (v: Len, total: number): number | undefined => v === undefined ? undefined : typeof v === 'number' ? v : String(v).trim().endsWith('%') ? (parseFloat(String(v)) / 100) * total : parseFloat(String(v))
+const cmp = (v: number, op: string, t: number) => (op === '>' ? v > t : op === '<' ? v < t : op === '>=' ? v >= t : op === '<=' ? v <= t : false)
+/** the layout the Bridge picks for this screen: best score of device (4), orientation (2, never on a square window), sizes (1+) */
+function bannerLayout(entry: Record<string, unknown>, device: string, W: number, H: number): BannerBox | null {
+  const orient = H > W ? 'portrait' : 'landscape'
+  let best = 'default', box: unknown = entry.default ?? null, score = -1
+  for (const key of Object.keys(entry)) {
+    if (key === 'action' || key === 'default') continue
+    let sc = 0, ok = true
+    for (const tok of key.split(':')) {
+      if (['desktop', 'mobile', 'tablet', 'tv'].includes(tok)) { if (tok !== device) { ok = false; break } sc += 4; continue }
+      if (tok === 'portrait' || tok === 'landscape') { if (tok !== orient || W === H) { ok = false; break } sc += 2; continue }
+      const m = /^([wh])([><]=?)(\d+)$/.exec(tok), a = /^ar([><]=?)(\d+(?:\.\d+)?)$/.exec(tok)
+      if (m) { const v = m[1] === 'w' ? W : H, t = +m[3]; if (!cmp(v, m[2], t)) { ok = false; break } sc += 1 + 0.9 / (1 + Math.abs(v - t)); continue }
+      if (a) { const v = W / H, t = +a[2]; if (!cmp(v, a[1], t)) { ok = false; break } sc += 1 + 0.9 / (1 + Math.abs(v - t) * 1000); continue }
+      ok = false; break
+    }
+    if (!ok) continue
+    if (sc > score || (sc === score && key.split(':').length > best.split(':').length)) { score = sc; best = key; box = entry[key] }
+  }
+  return Array.isArray(box) && box.length ? (box[0] as BannerBox) : null
+}
+/** the placement whose banner is on screen now (ours, or the Bridge's own on level_paused) */
+let bannerPlacement: string | null = null
 
 type Listener<T> = (v: T) => void
 const pauseListeners: Listener<boolean>[] = []
@@ -81,6 +112,10 @@ export const platform = {
   },
   message(name: 'level_started' | 'level_completed' | 'level_failed' | 'level_paused' | 'level_resumed', world?: string) {
     if (!ready) return
+    // the config shows or hides banners on some messages by itself
+    const act = BANNERS[name]?.action
+    if (act === 'show' && this.bannersSupported) bannerPlacement = name
+    else if (act === 'hide') bannerPlacement = null
     try {
       b().platform.sendMessage(name, world ? { world, level: '1' } : undefined)
     } catch { /* optional */ }
@@ -148,12 +183,31 @@ export const platform = {
    *  body.ads-on + data-ads (the placement) let the CSS keep toasts and cards clear of the banner. */
   showBanners(placement = 'island') {
     try {
-      if (ready && b().advertisement?.isAdvancedBannersSupported) { document.body.classList.add('ads-on'); document.body.dataset.ads = placement; b().advertisement.showAdvancedBanners(placement) }
+      if (this.bannersSupported) { bannerPlacement = placement; document.body.classList.add('ads-on'); document.body.dataset.ads = placement; b().advertisement.showAdvancedBanners(placement) }
     } catch { /* optional */ }
   },
   hideBanners() {
+    bannerPlacement = null
     document.body.classList.remove('ads-on'); delete document.body.dataset.ads
-    try { if (ready && b().advertisement?.isAdvancedBannersSupported) b().advertisement.hideAdvancedBanners() } catch { /* optional */ }
+    try { if (this.bannersSupported) b().advertisement.hideAdvancedBanners() } catch { /* optional */ }
+  },
+  get bannersSupported(): boolean {
+    try { return ready && !!b().advertisement?.isAdvancedBannersSupported } catch { return false }
+  },
+  /** the placement on screen now, or null */
+  get bannerPlacement(): string | null { return bannerPlacement },
+  /** where the banner on screen is drawn, in CSS pixels of the game (null when there is none) */
+  bannerRect(): { x: number; y: number; w: number; h: number } | null {
+    if (!bannerPlacement || !this.bannersSupported) return null
+    const entry = BANNERS[bannerPlacement]
+    if (!entry || typeof entry !== 'object' || entry.action === 'hide') return null
+    const W = window.innerWidth, H = window.innerHeight
+    const box = bannerLayout(entry, this.deviceType, W, H)
+    if (!box) return null
+    const w = len(box.width, W) ?? 0, h = len(box.height, H) ?? 0
+    const x = box.left !== undefined ? len(box.left, W)! : W - (len(box.right, W) ?? 0) - w
+    const y = box.top !== undefined ? len(box.top, H)! : H - (len(box.bottom, H) ?? 0) - h
+    return w > 0 && h > 0 ? { x, y, w, h } : null
   },
   // ---------------------------------------------------------------- payments (cosmetics only, all permanent)
   get paymentsSupported(): boolean {

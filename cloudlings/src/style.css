@@ -60,7 +60,7 @@ body {
 .tray-empty { padding: 0 1em; opacity: 0.7; }
 .fly { background: var(--coral); color: #fff; height: 92px; min-width: 112px; font-size: 1.35em; border-radius: 26px; flex-direction: column; gap: 0; }
 .fly .ic { width: 36px; height: 36px; }
-.portrait .side { flex-direction: row; top: auto; bottom: calc(116px + var(--sa-b)); left: calc(10px + var(--sa-l)); right: calc(10px + var(--sa-r)); justify-content: space-between; }
+.portrait .side { flex-direction: row; top: auto; bottom: calc(126px + var(--sa-b)); left: calc(10px + var(--sa-l)); right: calc(10px + var(--sa-r)); justify-content: space-between; }
 .portrait .side-btn { flex: 1; width: auto; max-width: 96px; min-width: 0; }
 .portrait .fly { min-width: 92px; }
 .pulse { animation: pulse 0.9s ease-in-out infinite; }
@@ -118,7 +118,7 @@ body {
 .hint { bottom: auto; top: calc(14px + var(--sa-t)); }
 .in-flight .hint { top: 30%; }
 .portrait .hint { top: auto; }
-.portrait .hint { bottom: calc(196px + var(--sa-b)); }
+.portrait .hint { bottom: calc(206px + var(--sa-b)); }
 /* upright phones in flight: the glider sits low on the screen (flight camera), so the tip goes up into the open sky */
 #ui.portrait.in-flight .hint { top: calc(30% + var(--sa-t)); bottom: auto; }
 .wiggle { animation: wiggle 1s ease-in-out infinite; }
@@ -133,6 +133,8 @@ body {
 /* modals */
 .modal-layer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(43, 45, 74, 0.45); padding: calc(10px + var(--sa-t)) 10px calc(10px + var(--sa-b)); }
 .modal-layer.on { display: flex; pointer-events: auto !important; }
+/* room for the platform banner on its side of the screen (Game.applyAdSpace) */
+.modal-layer { padding: calc(10px + var(--sa-t) + var(--ad-pt, 0px)) calc(10px + var(--ad-pr, 0px)) calc(10px + var(--sa-b) + var(--ad-pb, 0px)) calc(10px + var(--ad-pl, 0px)); }
 .card { background: var(--paper); border-radius: 26px; width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; box-shadow: 0 8px 0 rgba(43, 45, 74, 0.25); animation: popIn 0.18s ease-out; }
 @keyframes popIn { from { transform: scale(0.9); opacity: 0; } }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 6px 20px; }
@@ -179,7 +181,7 @@ body {
 .m-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ok { color: var(--mint); } .shop-ic { color: var(--sky); width: 2em; height: 2em; }
 .toggles { display: flex; gap: 8px; flex-wrap: wrap; }
-.toggle { flex: 1; background: #e9edf8; opacity: 0.6; }
+.toggle { flex: 1 1 92px; background: #e9edf8; opacity: 0.6; }
 .toggle.on { background: #dff5dc; opacity: 1; }
 .lang-head { align-self: center; color: #6a6f9a; }
 .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
@@ -219,8 +221,7 @@ body {
 .toasts { position: absolute; top: calc(62px + var(--sa-t)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(92vw, 420px); z-index: 5; }
 @media (orientation: portrait) { body[data-ads=island] .toasts { top: calc(23vh + 6px + var(--sa-t)); } }
 /* small banner under (portrait) or right of (landscape) the results and second-chance cards */
-@media (orientation: portrait) { body[data-ads=results] .modal-layer, body[data-ads=revive] .modal-layer { padding-bottom: calc(9vh + var(--sa-b)); } }
-@media (orientation: landscape) { body[data-ads=results] .modal-layer, body[data-ads=revive] .modal-layer { padding-right: 15vw; } }
+/* (v2.12: the room for banners beside cards is set by Game.applyAdSpace from the banner's real place) */
 .toast { background: var(--ink); color: #fff; border-radius: 999px; padding: 0.45em 1em 0.45em 0.6em; display: flex; gap: 0.5em; align-items: center; font-size: 0.9em; animation: toastIn 0.25s ease-out; box-shadow: var(--shadow); max-width: 100%; }
 .toast .ic { color: var(--sun); }
 .toast.out { opacity: 0; transform: translateY(-8px); transition: 0.4s; }
@@ -524,7 +525,7 @@ body {
 .portrait .side.rows2 { flex-wrap: wrap; justify-content: center; }
 .portrait .side.rows2 .side-btn { flex: 0 0 calc((100% - (var(--sbc, 4) - 1) * 6px) / var(--sbc, 4)); max-width: none; height: 54px; font-size: 0.72em; padding: 3px 2px; }
 .portrait .side.rows2 .side-btn .ic { width: 24px; height: 24px; }
-#ui.side2.portrait:not(.in-flight) .hint { bottom: calc(244px + var(--sa-b)); }
+#ui.side2.portrait:not(.in-flight) .hint { bottom: calc(254px + var(--sa-b)); }
 /* square and narrow windows: the tip would cover the top bar, so it sits above the tray instead (Game.measureTop) */
 #ui.hint-low:not(.portrait):not(.in-flight) .hint { top: auto; bottom: calc(132px + var(--sa-b)); }
 

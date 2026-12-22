@@ -112,6 +112,9 @@ export class Game {
   /** highest point the bottom of a bubble may reach (above the tray), and the side buttons' column bubbles keep clear of */
   private bubbleMaxY = 1e9
   private sideBox: { r: number; t: number; b: number } | null = null
+  /** the platform banner on screen (cards and bubbles keep clear of it) */
+  private adBox: { x: number; y: number; w: number; h: number } | null = null
+  private adKey = ''
   private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement; private elPlace!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
@@ -163,12 +166,14 @@ export class Game {
     rollChallengeDay(save)
     if (hadDaily !== save.daily.day) saveManager.touch()
 
-    platform.onPause((p) => { this.platformPaused = p; audio.set({ paused: p }); if (p) saveManager.flush() })
+    // the platform's pause (another tab, its own menu, an ad): sound off and the flight stops with the pause card
+    // open; the island, the nest and the gardens keep living in real time and catch up when the game comes back
+    platform.onPause((p) => { this.platformPaused = p; audio.set({ paused: p }); if (p) { saveManager.flush(); this.autoPause() } })
     platform.onAudio((a) => audio.set({ platformOn: a }))
     if (platform.isAdOpen) { this.platformPaused = true; audio.set({ paused: true }) }
     document.addEventListener('visibilitychange', () => {
-      // the flight is not paused when the player looks at another page: it goes on from where it was as soon as they are back
-      if (document.hidden) { saveManager.flush(); this.input.reset() }
+      // another page in front: the flight waits with the pause card open; the island keeps its real time
+      if (document.hidden) { saveManager.flush(); this.input.reset(); this.autoPause() }
       else this.tickSecond(true)
     })
     window.addEventListener('resize', () => this.resize())
@@ -201,7 +206,7 @@ export class Game {
     return new Promise((res) => { this.onFirstFrame = res; requestAnimationFrame((ts) => this.loop(ts)) })
   }
 
-  /** The browser stops drawing a hidden page: a worker timer (not throttled like the page's own) keeps the game running meanwhile. */
+  /** The browser stops drawing a hidden page: a worker timer (not throttled like the page's own) keeps the island's real time going meanwhile. */
   private startBackgroundTicker() {
     const tick = () => { if (document.hidden) this.backgroundStep() }
     try {
@@ -214,20 +219,21 @@ export class Game {
     }
   }
   private backgroundStep() {
-    if (this.platformPaused && platform.isAdOpen) return
     const real = Date.now()
     let gap = (real - this.lastReal) / 1000
     this.lastReal = real
     if (gap <= 0) return
-    // a long gap (computer asleep) is handled like time away; the flight itself only goes on for a few seconds of it
+    // a long gap (computer asleep) is handled like time away
     if (gap > 60) { this.catchUp(gap); gap = 0 }
     if (this.save.nest && this.save.nest.remaining > 0) this.save.nest.remaining = Math.max(0, this.save.nest.remaining - gap)
     this.secT += gap
     if (this.secT >= 1) { this.secT = 0; this.tickSecond(false) }
-    if (this.mode === 'flight') {
-      this.island.grow(gap)
-      if (!this.userPaused) for (let t = Math.min(gap, 2); t > 1e-4 && this.mode === 'flight'; t -= 1 / 60) this.flight.update(Math.min(1 / 60, t))
-    } else this.island.grow(gap)
+    // real time for the island while the page is hidden; a flight waits for the player (paused)
+    this.island.grow(gap)
+  }
+  /** A flight in progress stops with the pause card when the platform pauses the game or the page is hidden. */
+  private autoPause() {
+    if (this.mode === 'flight' && this.flight.state === 'fly' && !this.userPaused) this.pause(true)
   }
 
   // ------------------------------------------------------------------ loop
@@ -235,8 +241,15 @@ export class Game {
     requestAnimationFrame((x) => this.loop(x))
     const dt = Math.min(0.05, (ts - this.last) / 1000 || 0)
     this.last = ts
-    // only an ad stops the game; the platform's pause signal (other window, lost focus) just mutes the sound
-    if ((this.platformPaused && platform.isAdOpen) || document.hidden) return
+    // an ad, the platform's pause or a hidden page stop the game; real time is caught up when it comes back
+    if (this.platformPaused || platform.isAdOpen || document.hidden) {
+      // a game that starts paused still shows its first frame (and gets past the loading screen)
+      if (!this.firstFrame && !document.hidden) {
+        this.renderer.render(this.mode === 'flight' ? this.flight.scene : this.island.scene, this.mode === 'flight' ? this.flight.camera : this.island.camera)
+        this.firstFrame = true; this.onFirstFrame()
+      }
+      return
+    }
     // another window, tab or an ad was in front: the island kept living in the meantime
     const real = Date.now(), gap = (real - this.lastReal) / 1000
     this.lastReal = real
@@ -322,8 +335,8 @@ export class Game {
     this.ui.classList.toggle('portrait', w / hh < 0.8)
     this.ui.classList.toggle('narrow', w < 520)
     this.hidePop()
-    requestAnimationFrame(() => { this.fitLabels(); this.fitSide() })
-    void document.fonts?.ready.then(() => { this.fitLabels(); this.fitSide() })
+    requestAnimationFrame(() => { this.fitSide(); this.applyAdSpace() })
+    void document.fonts?.ready.then(() => this.fitSide())
   }
   /** The side buttons fit between the top bar and the tray: one column, or two or three narrower ones on short
    *  screens (desktop 720p, phones held sideways), so none of them hides behind the Cloudlings tray. */
@@ -337,10 +350,10 @@ export class Game {
     // narrow upright phones: two rows above the tray (one row of seven made the labels too small to read)
     if (this.ui.classList.contains('portrait')) {
       if (this.ui.classList.contains('narrow') && n > 4) { side.classList.add('rows2'); side.style.setProperty('--sbc', String(Math.ceil(n / 2))); this.ui.classList.add('side2') }
-      return
+      return this.fitLabels()
     }
     side.style.removeProperty('top')
-    if (this.mode !== 'island' || !n) return
+    if (this.mode !== 'island' || !n) return this.fitLabels()
     const sr = side.getBoundingClientRect()
     // the tray's label sits 14px above it
     const limit = this.elBottom.getBoundingClientRect().top - 22
@@ -362,11 +375,35 @@ export class Game {
       side.style.top = Math.round(nav.bottom + 6) + 'px'
       p = plan(nav.bottom + 6)
     }
-    if (!p) return
+    if (!p) return this.fitLabels()
     if (p.cols > 1) side.classList.add('cols' + p.cols)
     if (p.bh < 60) side.classList.add('tight')
     side.style.setProperty('--sbh', p.bh + 'px')
     side.style.setProperty('--sbw', p.bw + 'px')
+    this.fitLabels()
+  }
+  /** Keep cards and bubbles clear of the platform's banner: the modal layer gets room on the banner's side. */
+  private applyAdSpace() {
+    const r = platform.bannerRect()
+    const key = r ? [r.x, r.y, r.w, r.h].map(Math.round).join(',') : ''
+    if (key === this.adKey) return
+    this.adKey = key; this.adBox = r
+    const W = window.innerWidth, H = window.innerHeight, m = 8
+    let pt = 0, pr = 0, pb = 0, pl = 0
+    if (r) {
+      // the side of the screen the banner hugs: a tall one on the left or right, a wide one at the top or bottom
+      if (r.h >= r.w) { if (W - (r.x + r.w) <= r.x) pr = W - r.x + m; else pl = r.x + r.w + m }
+      else if (H - (r.y + r.h) <= r.y) pb = H - r.y + m
+      else pt = r.y + r.h + m
+    }
+    const st = this.ui.style
+    st.setProperty('--ad-pt', pt + 'px'); st.setProperty('--ad-pr', pr + 'px'); st.setProperty('--ad-pb', pb + 'px'); st.setProperty('--ad-pl', pl + 'px')
+  }
+  /** banners on the island: shown when the island is in view without a panel (panels never sit under a banner) */
+  private islandBanner(on: boolean) {
+    if (on) { if (this.mode === 'island' && this.adsReady() && !this.modalKind && platform.bannerPlacement !== 'island') platform.showBanners('island') }
+    else if (platform.bannerPlacement === 'island') platform.hideBanners()
+    this.applyAdSpace()
   }
   /** visitor and balloon bubbles stay under the top bar and the island switcher, above the tray and clear of
    *  the side buttons; the tip leaves the top bar when it would cover its pills (square and narrow windows) */
@@ -472,7 +509,7 @@ export class Game {
     this.setMode(this.mode)
     this.lastDrops = -1; this.lastXp = -1; this.lastLevel = -1
     if (keep === 'settings') this.openSettings()
-    requestAnimationFrame(() => { this.fitLabels(); this.fitSide() })
+    requestAnimationFrame(() => this.fitSide())
   }
 
   private setMode(m: Mode) {
@@ -485,8 +522,9 @@ export class Game {
     this.island.enabled = m === 'island'
     this.userPaused = false
     this.hidePop()
-    // advanced banners: on the island (after the tutorial), never during a flight
-    if (m === 'island' && this.adsReady()) platform.showBanners('island'); else platform.hideBanners()
+    // advanced banners: on the island (after the tutorial, never under a panel), never during a flight
+    if (m === 'island' && this.adsReady() && !this.modalKind) platform.showBanners('island'); else platform.hideBanners()
+    this.applyAdSpace()
     if (m === 'island') {
       this.island.refreshSky(); this.island.sync(); this.renderTray()
       this.island.balloon.visible = balloonReady(this.save)
@@ -554,11 +592,20 @@ export class Game {
     want(this.balloonBtn, this.island.balloon.visible ? this.island.balloonAnchor() : null)
     // small screens: bubbles that would cover each other move apart sideways
     // never under the side buttons (a visitor left of the island on square windows) nor under the tray
-    const sb = this.sideBox
+    const sb = this.sideBox, ad = this.adBox
     const keep = (q: { x: number; y: number }) => {
+      // a banner strip at the top: bubbles go under it; at the bottom: above it
+      if (ad && ad.w > ad.h && q.x + 27 > ad.x && q.x - 27 < ad.x + ad.w) {
+        if (ad.y < window.innerHeight / 2) q.y = Math.max(q.y, ad.y + ad.h + 60); else q.y = Math.min(q.y, ad.y - 6)
+      }
       q.y = Math.min(q.y, this.bubbleMaxY)
       const minX = sb && q.y - 54 < sb.b && q.y > sb.t ? sb.r + 33 : 34
-      q.x = Math.min(window.innerWidth - 34, Math.max(minX, q.x))
+      // a banner on the right or left side: bubbles stay beside it
+      let maxX = window.innerWidth - 34, lowX = minX
+      if (ad && ad.h >= ad.w && q.y > ad.y && q.y - 54 < ad.y + ad.h) {
+        if (ad.x > window.innerWidth / 2) maxX = Math.min(maxX, ad.x - 33); else lowX = Math.max(lowX, ad.x + ad.w + 33)
+      }
+      q.x = Math.min(maxX, Math.max(lowX, q.x))
     }
     for (const q of spots) keep(q)
     for (let pass = 0; pass < 3; pass++) {
@@ -673,6 +720,8 @@ export class Game {
   private modal(kind: string, title: string, body: (HTMLElement | null)[], closable = true, onClose?: () => void): HTMLDivElement {
     this.hidePop()
     this.modalKind = kind
+    // a panel on the island never sits under the island banner: it goes while the panel is open
+    if (this.mode === 'island') this.islandBanner(false); else this.applyAdSpace()
     this.modalTick = null
     const close = () => { this.closeModal(); onClose?.() }
     const card = h('div', 'card ' + kind,
@@ -692,6 +741,8 @@ export class Game {
     this.refreshHint()
     const next = this.queue.shift()
     if (next) setTimeout(next, 120)
+    // back to the island with nothing else to show: its banner comes back
+    else setTimeout(() => { if (!this.modalKind) this.islandBanner(true) }, 300)
   }
   /** Show a panel now, or after the one already open. */
   private enqueue(fn: () => void) {
@@ -888,17 +939,18 @@ export class Game {
     platform.track('mode_started', { mode: challenge ? 'challenge' : this.flight.mode, biome: biome.id, diff: challenge ? 'normal' : this.flight.df.id })
   }
   private pause(on: boolean) {
-    if (!on) { this.userPaused = false; this.closeModal(); platform.message('level_resumed'); return }
+    if (!on) { this.userPaused = false; this.closeModal(); platform.message('level_resumed'); this.applyAdSpace(); return }
     // only while actually flying: during landing, "out of breath" or the results the pause card would replace them
     if (this.flight.state !== 'fly' || this.userPaused) return
     this.userPaused = true
     platform.message('level_paused')
     this.input.reset()
+    this.applyAdSpace()
     this.modal('pause', t('paused'), [
       ...this.settingsRows(),
       btn('primary', () => this.pause(false), icon('play'), h('span', '', t('resume'))),
       this.save.flights > 0 ? btn('ghost', () => { this.userPaused = false; this.flight.giveUp(); this.showResults() }, icon('home'), h('span', '', t('endFlight'))) : null,
-    ], true, () => { this.userPaused = false; platform.message('level_resumed') })
+    ], true, () => { this.userPaused = false; platform.message('level_resumed'); this.applyAdSpace() })
   }
   private onDown() {
     const ad = !this.flight.revived && !this.challengeRun ? this.adBtn(t('adRevive'), 'revive', () => { platform.hideBanners(); this.closeModal(); this.flight.revive() }) : null
@@ -907,6 +959,7 @@ export class Game {
     this.modal('down', t('outOfBreath'), [ad, btn('ghost', () => this.showResults(), icon('home'), h('span', '', t('landNow')))], false)
     // small banner beside the second-chance card (not in the tutorial)
     if (this.adsReady()) platform.showBanners('revive')
+    this.applyAdSpace()
   }
   private showResults() {
     const r = this.flight.result
@@ -963,6 +1016,7 @@ export class Game {
     ], false)
     // small banner beside the results (not in the tutorial); back on the island the island banner takes over
     if (this.adsReady()) platform.showBanners('results')
+    this.applyAdSpace()
     // count the score up, then pop the stars
     const t0 = performance.now()
     this.modalTick = () => {

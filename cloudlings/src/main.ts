@@ -11,8 +11,9 @@ async function boot() {
   platform.loadingProgress(10)
   const save = await saveManager.load()
   platform.loadingProgress(25)
-  // English is the main language: the game starts in English until the player picks another one in the settings
-  await setLang(save.settings.lang || 'en')
+  // the player's own choice in the settings first, else the platform's language (rule 3.4.2); English is the
+  // default and the fallback for any language the game does not have
+  await setLang(save.settings.lang || platform.language)
   platform.loadingProgress(35)
   void audio.init(save.settings.music, save.settings.sfx, platform.isAudioEnabled)
   // the 3D engine and the game: the biggest part of the download

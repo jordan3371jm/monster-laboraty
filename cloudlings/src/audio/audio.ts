@@ -9,6 +9,7 @@ const lastPlayed = new Map<string, number>()
 let musicEl: HTMLAudioElement | null = null
 let musicName = ''
 let manifest: Manifest = { sfx: [], music: [] }
+let manifestLoaded = false
 const ext = (() => {
   const a = document.createElement('audio')
   return a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3'
@@ -35,12 +36,15 @@ export const audio = {
     try {
       manifest = await (await fetch('./audio/manifest.json')).json()
     } catch { return }
+    manifestLoaded = true
     if (!manifest.sfx?.length && !manifest.music?.length) return
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     ctx = new AC()
     master = ctx.createGain()
     master.connect(ctx.destination)
     apply()
+    // the game may have asked for its music before the list of files arrived (a returning player starts on the island)
+    if (musicName && !musicEl) { const n = musicName; musicName = ''; audio.music(n) }
     // sound effects are tiny; load them in the background after the first frame
     for (const name of manifest.sfx) {
       fetch(`./audio/${name}.${ext}`).then((r) => r.arrayBuffer()).then((b) => ctx!.decodeAudioData(b)).then((buf) => buffers.set(name, buf)).catch(() => {})
@@ -65,7 +69,8 @@ export const audio = {
     if (name === musicName) return
     musicName = name
     if (musicEl) { musicEl.pause(); musicEl = null }
-    if (!manifest.music.includes(name)) return
+    // not known yet: started by init once the list of files is in
+    if (!manifestLoaded || !manifest.music.includes(name)) return
     musicEl = new Audio(`./audio/${name}.${ext}`)
     musicEl.loop = true
     musicEl.volume = 0.45
