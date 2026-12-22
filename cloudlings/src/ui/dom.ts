@@ -50,7 +50,7 @@ const P: Record<string, string> = {
   trophy: '<path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/>',
   medal: '<path d="M8 3l2.5 6M16 3l-2.5 6"/><circle cx="12" cy="14.5" r="5.5" fill="currentColor"/><path d="M12 12v5" stroke="#fff"/>',
   chest: '<rect x="3.5" y="9" width="17" height="10" rx="2" fill="currentColor"/><path d="M3.5 9a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4"/><rect x="10.5" y="11" width="3" height="4" rx="1" fill="#fff" stroke="none"/>',
-  flame: '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3.2-.5-5.5.5-8z" fill="currentColor" stroke-linejoin="round"/>',
+  flame: '<path d="M12.6 2.4c.7 3.2 3.6 5 4.9 8 1 2.3.9 4.8-.3 6.7a6.3 6.3 0 0 1-11.2-.6c-1-2.4-.5-5 1.1-7.1.3 1.5 1.1 2.6 2.2 3.1-.5-3.6.9-7.2 3.3-10.1z" fill="currentColor" stroke-width="1.6"/><path d="M12.3 11.8c1.4 1.4 2.7 2.8 2.7 4.5a2.7 2.7 0 0 1-5.4.1c0-1.5 1.1-2.9 2.7-4.6z" fill="#fff" stroke="none" opacity=".7"/>',
   journal: '<path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h5.5M9.5 11h4"/><path d="M15 14.5l1.2 2.3 2.3.3-1.7 1.6.4 2.3"/>',
   stamp: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
   left: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',

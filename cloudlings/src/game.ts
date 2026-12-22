@@ -29,6 +29,7 @@ import { loreOf, loadLore } from './ui/lore'
 import { audio } from './audio/audio'
 import { h, btn, icon } from './ui/dom'
 import { t, setLang, lang, LANGS } from './ui/i18n'
+import { GAME_VERSION } from './core/version'
 
 type Mode = 'flight' | 'island'
 const RARITY_RANK = Object.fromEntries(RARITIES.map((r, i) => [r, i]))
@@ -104,7 +105,9 @@ export class Game {
   private elEnergy!: HTMLDivElement; private elProg!: HTMLDivElement; private elFlock!: HTMLSpanElement; private elFDrops!: HTMLSpanElement
   private elScore!: HTMLSpanElement; private elCombo!: HTMLDivElement; private elComboN!: HTMLSpanElement; private elComboM!: HTMLSpanElement; private elComboBar!: HTMLDivElement
   private elDash!: HTMLButtonElement; private elHint!: HTMLDivElement; private elModal!: HTMLDivElement; private elStats!: HTMLDivElement
-  private elBottom!: HTMLDivElement
+  private elBottom!: HTMLDivElement; private elSide!: HTMLDivElement
+  /** lowest point (screen y) the bottom of a visitor or balloon bubble may reach: under the top bar and the island switcher */
+  private bubbleMinY = 118
   private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement; private elPlace!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
@@ -315,14 +318,45 @@ export class Game {
     this.ui.classList.toggle('portrait', w / hh < 0.8)
     this.ui.classList.toggle('narrow', w < 520)
     this.hidePop()
-    requestAnimationFrame(() => this.fitLabels())
-    void document.fonts?.ready.then(() => this.fitLabels())
+    requestAnimationFrame(() => { this.fitLabels(); this.fitSide() })
+    void document.fonts?.ready.then(() => { this.fitLabels(); this.fitSide() })
+  }
+  /** The side buttons fit between the top bar and the tray: one column, or two or three narrower ones on short
+   *  screens (desktop 720p, phones held sideways), so none of them hides behind the Cloudlings tray. */
+  private fitSide() {
+    const side = this.elSide
+    if (!side) return
+    side.classList.remove('cols2', 'cols3', 'tight')
+    side.style.removeProperty('--sbh'); side.style.removeProperty('--sbw')
+    if (this.mode !== 'island' || this.ui.classList.contains('portrait')) return
+    const n = [...side.children].filter((b) => (b as HTMLElement).style.display !== 'none').length
+    const top = side.getBoundingClientRect().top
+    // the tray's label sits 14px above it
+    const avail = this.elBottom.getBoundingClientRect().top - 22 - top
+    if (!n || avail <= 0) return
+    for (const cols of [1, 2, 3]) {
+      const rows = Math.ceil(n / cols), gap = cols === 1 ? 10 : 6
+      const hgt = Math.floor((avail - (rows - 1) * gap) / rows)
+      if (hgt >= (cols === 1 ? 60 : 50) || cols === 3) {
+        const bh = Math.max(40, Math.min(72, hgt))
+        if (cols > 1) side.classList.add('cols' + cols)
+        if (bh < 60) side.classList.add('tight')
+        side.style.setProperty('--sbh', bh + 'px')
+        side.style.setProperty('--sbw', Math.round(Math.max(60, Math.min(84, bh * 1.2))) + 'px')
+        return
+      }
+    }
+  }
+  /** visitor and balloon bubbles stay under the top bar and the island switcher */
+  private measureTop() {
+    const nav = this.elIsleNav.style.display !== 'none' ? this.elIsleNav.getBoundingClientRect().bottom : 0
+    this.bubbleMinY = Math.max(this.elTop.getBoundingClientRect().bottom, nav) + 62
   }
   /** A long word (Cloudpedia, Leaderboard, Fusionsnest) is shrunk to fit its button instead of being cut in two. */
   private fitLabels() {
     for (const el of this.ui.querySelectorAll<HTMLElement>('.side-btn .lbl')) {
       el.style.fontSize = ''
-      for (let k = 0.95; k >= 0.7 && el.scrollWidth > el.clientWidth; k -= 0.05) el.style.fontSize = k + 'em'
+      for (let k = 0.95; k >= 0.6 && el.scrollWidth > el.clientWidth; k -= 0.05) el.style.fontSize = k + 'em'
     }
   }
 
@@ -352,7 +386,7 @@ export class Game {
     this.elIsleNav = h('div', 'isle-nav', this.elIslePrev, btn('pill isle-pill', () => this.openIsles(), icon('island'), this.elIsleName, this.elIsleBadge), this.elIsleNext)
     this.elIsland = h('div', 'island-ui',
       this.elIsleNav,
-      h('div', 'side',
+      this.elSide = h('div', 'side',
         btn('side-btn sb-report', () => this.openReport(), icon('report'), h('span', 'lbl', t('report')), this.elBadge),
         btn('side-btn sb-album', () => this.openAlbum(), icon('book'), h('span', 'lbl', t('album'))),
         this.elNestBtn,
@@ -400,8 +434,9 @@ export class Game {
     this.buildUi()
     this.input.rebind(this.ui)
     this.setMode(this.mode)
-    this.lastDrops = -1; this.lastXp = -1
+    this.lastDrops = -1; this.lastXp = -1; this.lastLevel = -1
     if (keep === 'settings') this.openSettings()
+    requestAnimationFrame(() => { this.fitLabels(); this.fitSide() })
   }
 
   private setMode(m: Mode) {
@@ -419,21 +454,22 @@ export class Game {
     if (m === 'island') {
       this.island.refreshSky(); this.island.sync(); this.renderTray()
       this.island.balloon.visible = balloonReady(this.save)
+      requestAnimationFrame(() => { this.fitSide(); this.measureTop() })
     }
     audio.music(m === 'island' ? 'music_island' : 'music_flight')
     this.refreshHint()
   }
 
   // ------------------------------------------------------------------ hud
-  private lastDrops = -1; private lastXp = -1; private hudT = 0
+  private lastDrops = -1; private lastXp = -1; private lastLevel = -1; private hudT = 0
   private updateIslandHud() {
     const s = this.save
     if (s.drops !== this.lastDrops) {
       if (this.lastDrops >= 0 && s.drops > this.lastDrops) { this.elDrops.parentElement!.classList.remove('bump'); void this.elDrops.offsetWidth; this.elDrops.parentElement!.classList.add('bump') }
       this.lastDrops = s.drops; this.elDrops.textContent = String(s.drops)
     }
-    if (s.xp !== this.lastXp) {
-      this.lastXp = s.xp
+    if (s.xp !== this.lastXp || s.level !== this.lastLevel) {
+      this.lastXp = s.xp; this.lastLevel = s.level
       this.elLevel.textContent = String(s.level)
       this.elXp.style.width = Math.min(100, (s.xp / xpNeed(s.level)) * 100) + '%'
     }
@@ -443,11 +479,13 @@ export class Game {
       this.elBadge.style.display = c ? '' : 'none'; this.elBadge.textContent = String(c)
       this.elNestBadge.style.display = s.nest && s.nest.remaining <= 0 ? '' : 'none'; this.elNestBadge.textContent = '!'
       this.elJBadge.style.display = journalReady(s) ? '' : 'none'; this.elJBadge.textContent = '!'
-      this.elStarterBtn.style.display = s.tut >= 4 && starterLeft(s) > 0 ? '' : 'none'
+      const starterShow = s.tut >= 4 && starterLeft(s) > 0 ? '' : 'none'
+      if (this.elStarterBtn.style.display !== starterShow) { this.elStarterBtn.style.display = starterShow; requestAnimationFrame(() => this.fitSide()) }
       const sr = starterReady(s); this.elStarterBadge.style.display = sr ? '' : 'none'; this.elStarterBadge.textContent = String(sr)
       if (this.popPlot >= 0) this.showPop(this.popPlot)
       this.updateTopChips()
       this.updateIsleNav()
+      this.measureTop()
     }
   }
   private updateTopChips() {
@@ -467,21 +505,28 @@ export class Game {
   private placeBubbles() {
     const s = this.save
     const busy = !!this.modalKind
-    VISITOR_SPOTS.forEach((_, i) => {
-      const b = this.visitorBtns[i]
-      const a = s.visitors[i] ? this.island.visitorAnchor(i) : null
+    // where each bubble wants to be: on screen, under the top bar and the island switcher
+    const spots: { b: HTMLButtonElement; x: number; y: number }[] = []
+    const want = (b: HTMLButtonElement, a: THREE.Vector3 | null) => {
       if (!a || busy) { b.style.display = 'none'; return }
       const p = this.island.worldScreen(a)
-      b.style.display = p.behind ? 'none' : ''
-      b.style.transform = `translate(${Math.min(window.innerWidth - 34, Math.max(34, p.x))}px, ${Math.max(118, p.y)}px) translate(-50%, -100%)`
-    })
-    if (this.island.balloon.visible && !busy) {
-      const p = this.island.worldScreen(this.island.balloonAnchor())
-      this.balloonBtn.style.display = p.behind ? 'none' : ''
-      // keep it under the top bar and on screen, even on short landscape phones where the balloon flies high
-      const x = Math.min(window.innerWidth - 34, Math.max(34, p.x)), y = Math.max(118, p.y)
-      this.balloonBtn.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
-    } else this.balloonBtn.style.display = 'none'
+      if (p.behind) { b.style.display = 'none'; return }
+      b.style.display = ''
+      spots.push({ b, x: Math.min(window.innerWidth - 34, Math.max(34, p.x)), y: Math.max(this.bubbleMinY, p.y) })
+    }
+    VISITOR_SPOTS.forEach((_, i) => want(this.visitorBtns[i], s.visitors[i] ? this.island.visitorAnchor(i) : null))
+    want(this.balloonBtn, this.island.balloon.visible ? this.island.balloonAnchor() : null)
+    // small screens: bubbles that would cover each other move apart sideways
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+        const a = spots[i], c = spots[j], dx = c.x - a.x
+        if (Math.abs(dx) >= 60 || Math.abs(c.y - a.y) >= 58) continue
+        const push = (60 - Math.abs(dx)) / 2, dir = dx >= 0 ? 1 : -1
+        a.x -= push * dir; c.x += push * dir
+      }
+      for (const q of spots) q.x = Math.min(window.innerWidth - 34, Math.max(34, q.x))
+    }
+    for (const q of spots) q.b.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`
   }
   private updateFlightHud() {
     const f = this.flight.hud
@@ -606,7 +651,7 @@ export class Game {
   private chip(key: string, count = 0, onClick?: () => void, cls = ''): HTMLButtonElement {
     const { sp, mut } = splitKey(key)
     const img = h('img'); img.src = portrait(key); img.alt = sp.name; img.draggable = false
-    const b = btn(`chip r-${sp.rarity} ${mut ? 'mut' : ''} ${cls}`, () => onClick?.(), img, h('span', 'chip-name', sp.name), count > 1 ? h('span', 'chip-n', 'x' + count) : null)
+    const b = btn(`chip r-${sp.rarity} ${mut ? 'mut' : ''} ${cls}`, () => onClick?.(), img, h('span', 'chip-name' + (sp.name.length > 10 ? ' long' : ''), sp.name), count > 1 ? h('span', 'chip-n', 'x' + count) : null)
     b.dataset.key = key
     return b
   }
@@ -1016,6 +1061,7 @@ export class Game {
         }
       }
       const pos = this.island.plotScreen(i)
+      this.island.harvestFx(i)
       this.float('+' + def.yield, pos.x, pos.y)
       audio.sfx('harvest')
       if (s.tut === 2) { s.tut = 3; platform.track('tutorial_step', { step: 4 }) }
@@ -1073,53 +1119,66 @@ export class Game {
     const { sp, mut } = splitKey(v.key)
     const img = h('img', 'reveal-img'); img.src = portrait(v.key)
     const giftEl = h('span', 'big-num', '+' + gift)
-    let mult = 1
+    let mult = 1, done = false
     const ad = this.adBtn(t('adGift'), 'greet_extra', () => { mult = 3; giftEl.textContent = '+' + gift * 3; ad?.remove() })
+    const welcome = (closed = false) => {
+      if (done) return
+      done = true
+      // by identity: a visitor who left while the card was open shifts the others in the list
+      const at = s.visitors.indexOf(v)
+      if (at >= 0) s.visitors.splice(at, 1)
+      addCloudling(s, v.key)
+      s.drops += gift * mult
+      s.stats.visitors++
+      missionProgress(s, 'visitor', 1)
+      audio.sfx('hatch')
+      this.island.sync(); this.renderTray()
+      if (!closed) this.closeModal()
+      if (closed) this.toast('+' + gift * mult, 'drop')
+      this.checkAch()
+      saveManager.touch(); saveManager.flush()
+      platform.track('visitor_greeted', { rarity: sp.rarity })
+    }
     this.modal('reveal', t('visitorTitle'), [
       img,
       h('p', 'big-text', t('visitorSays', { n: sp.name })),
       h('div', 'tags', h('span', 'tag r-' + sp.rarity, t('rar_' + sp.rarity)), mut ? h('span', 'tag mut', t('mut_' + mut)) : null, s.album[sp.id]?.includes(mut) ? null : h('span', 'tag new', t('newSpecies'))),
       h('div', 'res-row', icon('drop'), giftEl),
       ad,
-      btn('primary', () => {
-        s.visitors.splice(i, 1)
-        addCloudling(s, v.key)
-        s.drops += gift * mult
-        s.stats.visitors++
-        missionProgress(s, 'visitor', 1)
-        audio.sfx('hatch')
-        this.island.sync(); this.renderTray()
-        this.closeModal()
-        this.checkAch()
-        saveManager.touch(); saveManager.flush()
-        platform.track('visitor_greeted', { rarity: sp.rarity })
-      }, icon('heart'), h('span', '', t('welcome'))),
-    ], true)
+      btn('primary', () => welcome(), icon('heart'), h('span', '', t('welcome'))),
+    // after an ad the reward is never lost: closing the card welcomes the visitor too
+    ], true, () => { if (mult > 1) welcome(true) })
   }
   private openBalloon() {
     const s = this.save
     if (!balloonReady(s)) return
     const rw = balloonReward(s)
-    let mult = 1
+    let mult = 1, done = false
     const dropsEl = h('span', 'big-num', '+' + rw.drops)
     const ad = this.adBtn(t('adDoubleGift'), 'double_gift', () => { mult = 2; dropsEl.textContent = '+' + rw.drops * 2; ad?.remove() })
+    const collect = (closed = false) => {
+      if (done) return
+      done = true
+      if (!balloonReady(s)) { if (!closed) this.closeModal(); return }
+      s.drops += rw.drops * mult
+      s.balloonAt = now() + BALLOON_MS
+      this.island.balloon.visible = false
+      audio.sfx('gift')
+      if (!closed) this.closeModal()
+      this.toast('+' + rw.drops * mult, 'drop')
+      if (rw.egg) this.grantEgg('uncommon')
+      saveManager.touch(); saveManager.flush()
+      this.toast(t('giftIn', { t: fmtTime(BALLOON_MS / 1000) }), 'gift')
+      platform.track('balloon_claimed', { doubled: mult > 1 })
+    }
     this.modal('balloon', t('balloonTitle'), [
       h('div', 'egg-big ready', icon('gift')),
       h('p', 'big-text', t('balloonText')),
       h('div', 'res-row', icon('drop'), dropsEl, rw.egg ? h('span', 'tag mut', icon('egg'), t('egg')) : null),
       ad,
-      btn('primary', () => {
-        s.drops += rw.drops * mult
-        s.balloonAt = now() + BALLOON_MS
-        this.island.balloon.visible = false
-        audio.sfx('gift')
-        this.closeModal()
-        if (rw.egg) this.grantEgg('uncommon')
-        saveManager.touch(); saveManager.flush()
-        this.toast(t('giftIn', { t: fmtTime(BALLOON_MS / 1000) }), 'gift')
-        platform.track('balloon_claimed', { doubled: mult > 1 })
-      }, icon('gift'), h('span', '', t('collect'))),
-    ])
+      btn('primary', () => collect(), icon('gift'), h('span', '', t('collect'))),
+    // after an ad the gift is never lost: closing the card collects it too
+    ], true, () => { if (mult > 1) collect(true) })
   }
   private openWeather() {
     const cw = currentWeather()
@@ -1802,6 +1861,7 @@ export class Game {
         saveManager.touch(); saveManager.flush()
         this.rebuildUi(); requestAnimationFrame(() => this.fitLabels())
       }, name))),
+      h('p', 'muted small center version', 'Cloudlings ' + GAME_VERSION),
     ])
   }
 }

@@ -234,3 +234,25 @@ Il volo Classico si può fare in tre difficoltà, scelte nel pannello "Scegli un
   - interfaccia: pannelli rossi con una ghirlanda di lucine, pulsante Vola a bastoncino di zucchero, neve sui pulsanti.
 - **Evento Natale nel Cielo** (14 dicembre - 6 gennaio, sostituisce l'evento settimanale, per tutti anche col tema spento): tre Cloudlings nuovi con agrifoglio e campanellino (Jinglepuff non comune, Tinseltwirl raro, Starnoel epico), cielo speciale Vette Gelate, premio per averli presi tutti, e un **regalo di Natale ogni giorno** (gocce; il 24 e il 25 dicembre anche un uovo raro). Telemetria `xmas_gift`.
 - Storie dei tre Cloudlings e testi in 8 lingue.
+
+## 2.12.0: correzioni, grafica e SDK nuovo
+
+- **Bug corretti**
+  - Computer 720p e telefoni in orizzontale: il pulsante Classifica finiva sotto la barra dei Cloudlings. Ora i pulsanti laterali si adattano all'altezza dello schermo: una colonna, oppure due o tre più piccole (`Game.fitSide`).
+  - Telefoni piccoli in verticale (alti 640 px o meno): i pulsanti laterali diventavano una griglia enorme sopra l'isola. Ora restano in una riga sopra la barra, e tutti e 7 entrano anche a 360 px.
+  - Le bolle dei visitatori e del pallone non coprono più la barra in alto e il selettore delle isole, e non si sovrappongono tra loro.
+  - Visitatore e pallone: se guardi la pubblicità e poi chiudi la scheda con la X (o toccando fuori), il premio triplo/doppio viene dato comunque.
+  - Visitatore: se un altro visitatore se ne andava mentre la scheda era aperta, veniva tolto quello sbagliato.
+  - Il numero del livello si aggiorna sempre dopo un passaggio di livello.
+  - Tablet riconosciuti come computer (iPad): ora valgono i comandi touch, compreso il suggerimento "trascina per sterzare" del primo volo.
+  - Se il browser non può avviare la grafica 3D, appare un messaggio con il pulsante Riprova invece di una barra di caricamento infinita.
+- **Grafica**
+  - Piante pronte da raccogliere: una grande goccia lucida con alone sopra il Cloudling e un anello luminoso intorno all'aiuola (prima era un cristallino quasi invisibile). Raccogliendo, le gocce saltano fuori dall'aiuola e il Cloudling fa un saltello.
+  - Volo sui telefoni in verticale: telecamera più vicina e più alta, l'aliante è circa il doppio più grande e sta più in basso, con più cielo davanti. Il suggerimento del primo volo è in alto nel cielo.
+  - Icona della fiamma (cielo Estremo) ridisegnata: prima sembrava una goccia; nel riepilogo del volo ora è rossa.
+  - Tema natalizio: albero con le luci e regali anche sull'isola di atterraggio a fine volo.
+- **Playgama**
+  - SDK Bridge aggiornato da 2.4.1 a 2.5.3: Playgama ora raccoglie gli errori dei giocatori (dalla 2.4.4), supporta le aree sicure dei telefoni e non resta bloccato se il suo script non si carica.
+  - Avanzamento del caricamento comunicato alla schermata di Playgama (`setGameLoadingProgress`, passo obbligatorio dell'ordine di avvio).
+  - Versione del gioco inviata con ogni evento e ogni errore (`bridge.gameVersion`, `src/core/version.ts`) e scritta in fondo alle Impostazioni.
+- Testi nuovi in 8 lingue: `tools/i18n_add14.py`.

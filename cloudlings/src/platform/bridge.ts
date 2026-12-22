@@ -1,6 +1,7 @@
 // The ONLY file that talks to the Playgama Bridge SDK.
 // The SDK script is injected as the first script in <head> by the Vite plugin (window.bridge).
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { GAME_VERSION } from '../core/version'
 const b = (): any => (window as any).bridge
 
 type Listener<T> = (v: T) => void
@@ -14,6 +15,8 @@ let rewardedGranted = false
 export const platform = {
   async init(): Promise<void> {
     try {
+      // the version goes with every analytics event and error report, so a fix can be checked version by version
+      try { b().gameVersion = GAME_VERSION } catch { /* older SDK */ }
       await b().initialize()
       ready = true
     } catch (e) {
@@ -52,7 +55,9 @@ export const platform = {
   },
   get isTouchDevice(): boolean {
     const t = this.deviceType
-    return t === 'mobile' || t === 'tablet'
+    if (t === 'mobile' || t === 'tablet') return true
+    // some tablets (iPad) are reported as 'desktop': a finger as the main pointer means a touch screen
+    try { return matchMedia('(pointer: coarse)').matches } catch { return false }
   },
   get isRewardedSupported(): boolean {
     return ready && !!b().advertisement.isRewardedSupported
@@ -62,6 +67,11 @@ export const platform = {
   },
   onAudio(l: Listener<boolean>) {
     audioListeners.push(l)
+  },
+  /** Loading progress (0-100) for the platform's loading screen; it hides once 100 is reached and the game is ready. */
+  loadingProgress(percent: number) {
+    if (!ready) return
+    try { b().setGameLoadingProgress?.(Math.max(0, Math.min(100, Math.round(percent)))) } catch { /* optional */ }
   },
   /** Call once, when the first playable frame is on screen. */
   gameReady() {

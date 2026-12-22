@@ -3,6 +3,7 @@ import { G, part, merge, toonMat, glowMat, dotTexture } from '../gfx/toon'
 import { Sky, CloudSea, makeGlider, skyColors, addLights, mixVivid } from '../gfx/world'
 import { scenesOf, sceneProp, AmbientField, FLOATERS, XMAS_PROPS, XMAS_SNOW, type Scene } from './scenes'
 import { theme } from '../core/theme'
+import { treeParts, presentParts } from '../gfx/xmas'
 import { makeCloudling } from '../creatures/cloudling'
 import { BASE, SPECIES, ELEMENT_COLOR, makeKey, rollMutation, splitKey, type Biome, type Species } from '../creatures/species'
 import { seeded } from '../core/time'
@@ -137,6 +138,15 @@ const goalGeo = merge([
   part(G.cyl, '#f5ead0', { p: [4.5, 1.6, 0], s: [0.12, 2.4, 0.12] }), part(G.box, '#ffd23f', { p: [5.1, 2.4, 0], s: [1.1, 0.6, 0.06] }),
   part(G.cone, '#2f8a6a', { p: [6.5, 1.6, -1.5], s: [1, 2.4, 1] }), part(G.cone, '#3f9a78', { p: [-6.8, 1.4, -1], s: [0.9, 2, 0.9] }),
 ])
+/** Christmas look: a lit tree and presents wait on the landing island (built the first time it is needed) */
+let goalXmasGeo: THREE.BufferGeometry | null = null
+const goalXmas = () => (goalXmasGeo ??= merge([
+  ...treeParts(3.4).map((g) => g.translate(3.4, 0.5, -2.2)),
+  ...presentParts(2.0, -0.6, 0.6, '#ff4a5a', '#ffd23f', 0.3).map((g) => g.translate(0, 0.5, 0)),
+  ...presentParts(4.6, -0.4, 0.45, '#5fb8ff', '#ffffff', -0.5).map((g) => g.translate(0, 0.5, 0)),
+  ...presentParts(-2.6, -1.6, 0.55, '#b094f0', '#ffffff', 0.6).map((g) => g.translate(0, 0.5, 0)),
+  ...presentParts(-3.3, -0.7, 0.4, '#8fe08a', '#ff4a5a', -0.2).map((g) => g.translate(0, 0.5, 0)),
+]))
 const gateGeo = new THREE.TorusGeometry(3.4, 0.35, 6, 24)
 const dropGeo = merge([part(G.octa, '#8fd9ff', { s: [0.24, 0.36, 0.24] })])
 const goldGeo = merge([part(G.octa, '#ffd23f', { s: [0.34, 0.5, 0.34] }), part(G.octa, '#fff3b0', { s: [0.16, 0.24, 0.16], p: [0, 0, 0.08] })])
@@ -354,7 +364,8 @@ export class Flight {
   resize(w: number, h: number) {
     const a = w / h
     this.camera.aspect = a
-    this.fovBase = a < 0.8 ? 78 : a < 1.25 ? 68 : 60
+    // phones held upright: a narrower view from a little closer and higher (see the camera in update)
+    this.fovBase = a < 0.8 ? 66 : a < 1.25 ? 68 : 60
     this.camera.fov = this.fovBase
     this.camera.updateProjectionMatrix()
   }
@@ -708,7 +719,9 @@ export class Flight {
         const islandAhead = this.mode !== 'rush' && this.mode !== 'endless'
         if ((islandAhead && this.dist >= o.goal * (this.o.biome.goal ?? 1) + SPAWN_Z) || tutDone) {
           this.goalSpawned = true
-          this.add('goal', new THREE.Mesh(goalGeo, toonMat), 0, 1.5, SPAWN_Z - 10, 0)
+          const goal = new THREE.Mesh(goalGeo, toonMat)
+          if (theme.xmas) goal.add(new THREE.Mesh(goalXmas(), toonMat))
+          this.add('goal', goal, 0, 1.5, SPAWN_Z - 10, 0)
         }
       }
       // sparkle trail from the wing tips
@@ -949,9 +962,11 @@ export class Flight {
     this.shake = Math.max(0, this.shake - dt * 2.5)
     this.fovKick = Math.max(0, this.fovKick - dt * 1.6)
     const sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake
+    // upright phones: the camera comes closer and a little higher, so the glider is bigger and sits lower on the
+    // screen, with more of the sky ahead above it and less empty cloud sea under it
     const portraitish = this.camera.aspect < 0.8
-    this.camera.position.set(this.px * 0.72 + sx, this.py * 0.6 + 3.4 + sy, portraitish ? 11.5 : 10)
-    this.camera.lookAt(this.px * 0.86, this.py * 0.82 + 0.4, -14)
+    this.camera.position.set(this.px * 0.72 + sx, this.py * 0.6 + (portraitish ? 4.4 : 3.4) + sy, portraitish ? 9.6 : 10)
+    this.camera.lookAt(this.px * (portraitish ? 0.9 : 0.86), this.py * 0.82 + (portraitish ? 1.5 : 0.4), -14)
     const fov = this.fovBase + (this.dashT > 0 ? 8 : 0) * Math.min(1, this.dashT * 3) + this.fovKick * 2
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 8); this.camera.updateProjectionMatrix() }
     this.sky.follow(this.camera, this.t)

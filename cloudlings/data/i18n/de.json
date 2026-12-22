@@ -455,5 +455,7 @@
  "xmasGift": "Heutiges Weihnachtsgeschenk",
  "xmasGiftSub": "Öffnen: +{n} Tropfen",
  "xmasGiftBig": "Weihnachtsüberraschung: +{n} Tropfen und ein seltenes Ei!",
- "xmasGiftDone": "Geöffnet. Komm morgen für ein neues Geschenk wieder!"
+ "xmasGiftDone": "Geöffnet. Komm morgen für ein neues Geschenk wieder!",
+ "bootFail": "Cloudlings konnte in diesem Browser nicht starten. Versuche es erneut oder öffne das Spiel in einem anderen Browser.",
+ "retry": "Erneut versuchen"
 }

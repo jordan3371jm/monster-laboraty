@@ -455,5 +455,7 @@
  "xmasGift": "Presente de Natal de hoje",
  "xmasGiftSub": "Abra: +{n} gotas",
  "xmasGiftBig": "Surpresa de Natal: +{n} gotas e um ovo raro!",
- "xmasGiftDone": "Aberto. Volte amanhã para outro presente!"
+ "xmasGiftDone": "Aberto. Volte amanhã para outro presente!",
+ "bootFail": "Cloudlings não conseguiu iniciar neste navegador. Tente de novo ou abra o jogo em outro navegador.",
+ "retry": "Tentar de novo"
 }

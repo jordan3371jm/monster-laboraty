@@ -26,7 +26,15 @@ const PLOT_POS: [number, number][] = []
 for (const z of [0, -2.5, 2.5]) for (const x of [-1.25, 1.25, -3.75, 3.75]) PLOT_POS.push([x, z])
 
 const eggGeo = merge([part(G.ball1, '#fff6e0', { s: [0.42, 0.55, 0.42] }), part(G.ball0, '#ffd0e0', { p: [0.15, 0.2, 0.3], s: 0.1 }), part(G.ball0, '#c9e6ff', { p: [-0.2, -0.05, 0.32], s: 0.12 })])
-const gemGeo = merge([part(G.octa, '#8fd9ff', { s: [0.2, 0.3, 0.2] })])
+/** the drop that says "ready to harvest": a big shiny drop with a white sticker outline, over the Cloudling */
+const readyDropGeo = merge([
+  part(G.ball2, '#3fb4ff', { s: 0.34 }), part(G.cone, '#3fb4ff', { p: [0, 0.4, 0], s: [0.3, 0.5, 0.3] }),
+  part(G.ball1, '#ffffff', { p: [-0.12, 0.08, 0.26], s: [0.07, 0.11, 0.05] }),
+])
+const readyEdgeGeo = merge([part(G.ball2, '#ffffff', { s: 0.42 }), part(G.cone, '#ffffff', { p: [0, 0.44, 0], s: [0.37, 0.62, 0.37] })])
+const readyEdgeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide })
+const readyRingGeo = new THREE.RingGeometry(1.08, 1.3, 32).rotateX(-Math.PI / 2)
+const BURST = 48
 const rainbowGeo = (() => {
   const parts: THREE.BufferGeometry[] = []
   const cols = ['#ff7a7a', '#ffb866', '#ffe866', '#8fe08a', '#7ab8ff', '#b094f0']
@@ -34,7 +42,9 @@ const rainbowGeo = (() => {
   return merge(parts)
 })()
 
-interface PlotView { group: THREE.Group; base: THREE.Mesh; cloud: THREE.Mesh | null; cloudKey: string | null; plant: THREE.Mesh | null; plantId: string; gem: THREE.Mesh }
+interface PlotView { group: THREE.Group; base: THREE.Mesh; cloud: THREE.Mesh | null; cloudKey: string | null; plant: THREE.Mesh | null; plantId: string
+  /** ready to harvest: drop + halo over the Cloudling, a glowing ring round the bed */
+  gem: THREE.Group; ring: THREE.Mesh; hop: number }
 
 export class Island {
   scene = new THREE.Scene()
@@ -46,6 +56,9 @@ export class Island {
   private rainbow = new THREE.Mesh(rainbowGeo, glowMat)
   private particles: THREE.Points
   private pPos: Float32Array; private pCol: Float32Array
+  /** harvest burst: drops that jump out of the bed */
+  private burst: THREE.Points
+  private bPos = new Float32Array(BURST * 3); private bVel = new Float32Array(BURST * 3); private bLife = new Float32Array(BURST); private bNext = 0
   private ray = new THREE.Raycaster()
   private az = 0.5; private pol = 1.0; private dist = 24; private zoom = 1
   private t = 0
@@ -114,7 +127,12 @@ export class Island {
     pg.setAttribute('color', new THREE.BufferAttribute(this.pCol, 3))
     this.particles = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.2, map: dotTexture, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }))
     this.particles.frustumCulled = false
-    this.scene.add(this.particles, this.decorGroup, this.balloon)
+    const bg = new THREE.BufferGeometry()
+    bg.setAttribute('position', new THREE.BufferAttribute(this.bPos, 3))
+    this.burst = new THREE.Points(bg, new THREE.PointsMaterial({ size: 0.34, map: dotTexture, color: '#7fd0ff', transparent: true, opacity: 0.95, depthWrite: false }))
+    this.burst.frustumCulled = false
+    this.burst.visible = false
+    this.scene.add(this.particles, this.burst, this.decorGroup, this.balloon)
     this.balloon.visible = false
     // weather particles around the island
     for (let i = 0; i < WP; i++) this.wPos.set([(Math.random() - 0.5) * 22, Math.random() * 14 - 2, (Math.random() - 0.5) * 22], i * 3)
@@ -161,11 +179,17 @@ export class Island {
       group.position.set(x, 0, z)
       const base = new THREE.Mesh(this.view.plot, toonMat)
       base.userData.plot = i
-      const gem = new THREE.Mesh(gemGeo, glowMat)
+      const gem = new THREE.Group()
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture, color: '#fff6c0', transparent: true, opacity: 0.8, depthWrite: false }))
+      halo.scale.setScalar(1.5)
+      gem.add(halo, new THREE.Mesh(readyEdgeGeo, readyEdgeMat), new THREE.Mesh(readyDropGeo, glowMat))
       gem.visible = false
-      group.add(base, gem)
+      const ring = new THREE.Mesh(readyRingGeo, new THREE.MeshBasicMaterial({ color: '#fff3a0', transparent: true, opacity: 0.8, depthWrite: false }))
+      ring.position.y = 0.06
+      ring.visible = false
+      group.add(base, gem, ring)
       this.scene.add(group)
-      this.plots.push({ group, base, cloud: null, cloudKey: null, plant: null, plantId: '', gem })
+      this.plots.push({ group, base, cloud: null, cloudKey: null, plant: null, plantId: '', gem, ring, hop: 0 })
     }
     s.plots.forEach((p, i) => {
       const v = this.plots[i]
@@ -237,6 +261,20 @@ export class Island {
 
   /** Advance plant growth by dt seconds (also used for the offline catch-up). */
   grow(dt: number) { growAll(this.save, dt, this.weather) }
+  /** a harvest: drops jump out of the bed and its Cloudling hops for joy */
+  harvestFx(i: number) {
+    const v = this.plots[i]
+    if (!v) return
+    v.hop = 1
+    const x = v.group.position.x, z = v.group.position.z
+    for (let k = 0; k < 14; k++) {
+      const j = this.bNext++ % BURST, a = Math.random() * Math.PI * 2, sp = 1.2 + Math.random() * 1.6
+      this.bPos.set([x, 1.2, z], j * 3)
+      this.bVel.set([Math.cos(a) * sp, 4 + Math.random() * 3, Math.sin(a) * sp], j * 3)
+      this.bLife[j] = 0.7 + Math.random() * 0.3
+    }
+    this.burst.visible = true
+  }
   isReady(i: number) { const p = this.save.plots[i]; return !!p.cloud && p.progress >= plantFor(p.cloud).seconds }
   remaining(i: number) { const p = this.save.plots[i]; return p.cloud ? (plantFor(p.cloud).seconds - p.progress) / this.rate(p.cloud) : 0 }
   readyCount() { return this.save.plots.filter((_, i) => this.isReady(i)).length }
@@ -372,15 +410,24 @@ export class Island {
     const col = new THREE.Color()
     this.save.plots.forEach((p, i) => {
       const v = this.plots[i]
-      if (!v || !p.cloud || !v.cloud || !v.plant) { if (v) v.gem.visible = false; return }
+      if (!v || !p.cloud || !v.cloud || !v.plant) { if (v) v.gem.visible = v.ring.visible = false; return }
       const def = plantFor(p.cloud), k = Math.min(1, p.progress / def.seconds), ready = k >= 1
-      v.cloud.position.y = 2.5 + Math.sin(this.t * 1.6 + i) * 0.14
+      v.hop = Math.max(0, v.hop - dt * 2.2)
+      v.cloud.position.y = 2.5 + Math.sin(this.t * 1.6 + i) * 0.14 + Math.sin(v.hop * Math.PI) * 0.9
       v.cloud.rotation.y = Math.atan2(this.camera.position.x - v.group.position.x, this.camera.position.z - v.group.position.z)
       const s = 0.18 + k * 0.82
       v.plant.scale.setScalar(s * (ready ? 1 + Math.sin(this.t * 5 + i) * 0.05 : 1))
-      v.gem.visible = ready
-      v.gem.position.y = 1.75 + Math.sin(this.t * 3 + i) * 0.1
-      v.gem.rotation.y = this.t * 2.5
+      v.gem.visible = v.ring.visible = ready
+      if (ready) {
+        // the drop floats over the Cloudling, faces the camera and bounces now and then; the bed's ring breathes
+        const bounce = Math.max(0, Math.sin(this.t * 3.2 + i * 1.7))
+        v.gem.position.y = 4.05 + Math.sin(this.t * 2.4 + i) * 0.12 + bounce * bounce * 0.28
+        v.gem.rotation.y = v.cloud.rotation.y
+        const pulse = 0.5 + 0.5 * Math.sin(this.t * 3 + i)
+        v.gem.children[0].scale.setScalar(1.35 + pulse * 0.35)
+        v.ring.scale.setScalar(0.96 + pulse * 0.08)
+        ;(v.ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + pulse * 0.45
+      }
       // weather particles under the cloud
       const el = splitKey(p.cloud).sp.el[0]
       col.set(el === 'sun' ? '#fff0a0' : el === 'snow' || el === 'fog' ? '#ffffff' : ELEMENT_COLOR[el])
@@ -393,6 +440,18 @@ export class Island {
         n++
       }
     })
+    // harvest burst
+    if (this.burst.visible) {
+      let alive = 0
+      for (let j = 0; j < BURST; j++) {
+        if (this.bLife[j] <= 0) { this.bPos[j * 3 + 1] = -999; continue }
+        this.bLife[j] -= dt; alive++
+        this.bVel[j * 3 + 1] -= 14 * dt
+        for (let a = 0; a < 3; a++) this.bPos[j * 3 + a] += this.bVel[j * 3 + a] * dt
+      }
+      this.burst.visible = alive > 0
+      this.burst.geometry.attributes.position.needsUpdate = true
+    }
     const g = this.particles.geometry
     g.setDrawRange(0, n)
     g.attributes.position.needsUpdate = true

@@ -455,5 +455,7 @@
  "xmasGift": "Bugünün Noel hediyesi",
  "xmasGiftSub": "Aç: +{n} damla",
  "xmasGiftBig": "Noel sürprizi: +{n} damla ve nadir bir yumurta!",
- "xmasGiftDone": "Açıldı. Yeni bir hediye için yarın gel!"
+ "xmasGiftDone": "Açıldı. Yeni bir hediye için yarın gel!",
+ "bootFail": "Cloudlings bu tarayıcıda başlatılamadı. Tekrar dene ya da oyunu başka bir tarayıcıda aç.",
+ "retry": "Tekrar dene"
 }
