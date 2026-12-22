@@ -446,7 +446,7 @@
  "stTomorrow": "Öffnet morgen",
  "stInDays": "Öffnet in {n} Tagen",
  "moreModes": "Weitere Modi",
- "adRareEgg": "Seltenes Ei",
+ "adRareEgg": "Video ansehen: ein seltenes Ei erhalten",
  "rareEggWon": "Seltenes Ei gewonnen! Es schlüpft auf deiner Insel",
  "xmasLook": "Weihnachtslook",
  "eventXmas": "Weihnachts-Event",
@@ -457,5 +457,6 @@
  "xmasGiftBig": "Weihnachtsüberraschung: +{n} Tropfen und ein seltenes Ei!",
  "xmasGiftDone": "Geöffnet. Komm morgen für ein neues Geschenk wieder!",
  "bootFail": "Cloudlings konnte in diesem Browser nicht starten. Versuche es erneut oder öffne das Spiel in einem anderen Browser.",
- "retry": "Erneut versuchen"
+ "retry": "Erneut versuchen",
+ "dashKey": "Leertaste"
 }

@@ -92,6 +92,11 @@ body {
 .dash { position: absolute; right: calc(18px + var(--sa-r)); bottom: calc(22px + var(--sa-b)); width: 92px; height: 92px; border-radius: 50%; background: var(--sun); padding: 0; }
 .dash .ic { width: 46px; height: 46px; }
 .dash.cool { opacity: calc(0.35 + var(--cd, 1) * 0.4); }
+.dash .key { display: none; }
+/* desktop: the dash is Space or a click; the corner only shows the key and the cooldown, it is not a button */
+.dash.keyhint { width: auto; height: 44px; padding: 0 14px 0 10px; border-radius: 16px; gap: 6px; pointer-events: none !important; font-weight: 800; font-size: 0.95em; }
+.dash.keyhint .ic { width: 24px; height: 24px; }
+.dash.keyhint .key { display: inline; }
 .stick { display: none; position: fixed; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); border: 3px solid rgba(255, 255, 255, 0.7); }
 .knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
@@ -516,6 +521,12 @@ body {
 .portrait .side-btn { font-size: 0.64em; }
 /* narrow phones: seven buttons in one row, the labels get the whole width of their button */
 .portrait.narrow .side-btn { padding-left: 1px; padding-right: 1px; }
+.portrait .side.rows2 { flex-wrap: wrap; justify-content: center; }
+.portrait .side.rows2 .side-btn { flex: 0 0 calc((100% - (var(--sbc, 4) - 1) * 6px) / var(--sbc, 4)); max-width: none; height: 54px; font-size: 0.72em; padding: 3px 2px; }
+.portrait .side.rows2 .side-btn .ic { width: 24px; height: 24px; }
+#ui.side2.portrait:not(.in-flight) .hint { bottom: calc(244px + var(--sa-b)); }
+/* square and narrow windows: the tip would cover the top bar, so it sits above the tray instead (Game.measureTop) */
+#ui.hint-low:not(.portrait):not(.in-flight) .hint { top: auto; bottom: calc(132px + var(--sa-b)); }
 
 /* ---------------- Christmas look (body.xmas; off in the settings brings back the usual look) */
 body.xmas .card { border-color: #fff; }

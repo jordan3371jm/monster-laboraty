@@ -256,3 +256,10 @@ Il volo Classico si può fare in tre difficoltà, scelte nel pannello "Scegli un
   - Avanzamento del caricamento comunicato alla schermata di Playgama (`setGameLoadingProgress`, passo obbligatorio dell'ordine di avvio).
   - Versione del gioco inviata con ogni evento e ogni errore (`bridge.gameVersion`, `src/core/version.ts`) e scritta in fondo alle Impostazioni.
 - Testi nuovi in 8 lingue: `tools/i18n_add14.py`.
+- **Controllo sui requisiti di Playgama** (prima del QA):
+  - 3.2.1: la difficoltà scelta (Normale, Difficile, Estremo) era salvata in `localStorage`; ora è nel salvataggio del Bridge (`save.flightDiff`).
+  - 1.5.4: sul computer niente pulsante touch del dash in volo; nell'angolo resta solo l'indicazione "⚡ Spazio" con la ricarica (il dash si fa con Spazio o con un clic). Sui telefoni e tablet il pulsante resta.
+  - 2.2.1: il pulsante pubblicitario dell'uovo raro dice che parte un video ("Guarda un video: ricevi un uovo raro").
+  - 1.6.7: sui telefoni stretti in verticale i 7 pulsanti laterali sono su due righe, con scritte leggibili (prima scendevano fino a 6 px).
+  - 1.6.4 e 1.6.8: nelle finestre quadrate e strette il suggerimento non copre più la barra in alto (va sopra la barra dei Cloudlings), le bolle dei visitatori non finiscono sotto i pulsanti laterali e i pulsanti non coprono il selettore delle isole.
+  - Testi: `tools/i18n_add15.py`.

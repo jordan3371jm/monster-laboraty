@@ -446,7 +446,7 @@
  "stTomorrow": "Yarın açılır",
  "stInDays": "{n} gün sonra açılır",
  "moreModes": "Diğer modlar",
- "adRareEgg": "Nadir yumurta",
+ "adRareEgg": "Video izle: nadir bir yumurta kazan",
  "rareEggWon": "Nadir yumurta kazandın! Adanda çatlayacak",
  "xmasLook": "Noel teması",
  "eventXmas": "Noel etkinliği",
@@ -457,5 +457,6 @@
  "xmasGiftBig": "Noel sürprizi: +{n} damla ve nadir bir yumurta!",
  "xmasGiftDone": "Açıldı. Yeni bir hediye için yarın gel!",
  "bootFail": "Cloudlings bu tarayıcıda başlatılamadı. Tekrar dene ya da oyunu başka bir tarayıcıda aç.",
- "retry": "Tekrar dene"
+ "retry": "Tekrar dene",
+ "dashKey": "Boşluk"
 }

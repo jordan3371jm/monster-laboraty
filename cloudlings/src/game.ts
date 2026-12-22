@@ -86,8 +86,9 @@ export class Game {
   private elStarterBtn!: HTMLElement; private elStarterBadge!: HTMLElement
   private challengeRun = false
   private flightMode: FlightMode = 'classic'
-  /** chosen difficulty of the next Classic flight (remembered on this device) */
-  private flightDiff = Math.min(2, Math.max(0, Number((() => { try { return localStorage.getItem('cl_diff') } catch { return 0 } })()) || 0))
+  /** chosen difficulty of the next Classic flight (kept in the save) */
+  private get flightDiff() { return this.save.flightDiff }
+  private set flightDiff(v: number) { this.save.flightDiff = v }
   private elFInfo!: HTMLSpanElement
   private pendingLogin: ReturnType<typeof startDay> = null
   private firstFrame = false
@@ -108,6 +109,9 @@ export class Game {
   private elBottom!: HTMLDivElement; private elSide!: HTMLDivElement
   /** lowest point (screen y) the bottom of a visitor or balloon bubble may reach: under the top bar and the island switcher */
   private bubbleMinY = 118
+  /** highest point the bottom of a bubble may reach (above the tray), and the side buttons' column bubbles keep clear of */
+  private bubbleMaxY = 1e9
+  private sideBox: { r: number; t: number; b: number } | null = null
   private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement; private elPlace!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
@@ -326,31 +330,63 @@ export class Game {
   private fitSide() {
     const side = this.elSide
     if (!side) return
-    side.classList.remove('cols2', 'cols3', 'tight')
-    side.style.removeProperty('--sbh'); side.style.removeProperty('--sbw')
-    if (this.mode !== 'island' || this.ui.classList.contains('portrait')) return
+    side.classList.remove('cols2', 'cols3', 'tight', 'rows2')
+    side.style.removeProperty('--sbh'); side.style.removeProperty('--sbw'); side.style.removeProperty('--sbc')
+    this.ui.classList.remove('side2')
     const n = [...side.children].filter((b) => (b as HTMLElement).style.display !== 'none').length
-    const top = side.getBoundingClientRect().top
-    // the tray's label sits 14px above it
-    const avail = this.elBottom.getBoundingClientRect().top - 22 - top
-    if (!n || avail <= 0) return
-    for (const cols of [1, 2, 3]) {
-      const rows = Math.ceil(n / cols), gap = cols === 1 ? 10 : 6
-      const hgt = Math.floor((avail - (rows - 1) * gap) / rows)
-      if (hgt >= (cols === 1 ? 60 : 50) || cols === 3) {
-        const bh = Math.max(40, Math.min(72, hgt))
-        if (cols > 1) side.classList.add('cols' + cols)
-        if (bh < 60) side.classList.add('tight')
-        side.style.setProperty('--sbh', bh + 'px')
-        side.style.setProperty('--sbw', Math.round(Math.max(60, Math.min(84, bh * 1.2))) + 'px')
-        return
-      }
+    // narrow upright phones: two rows above the tray (one row of seven made the labels too small to read)
+    if (this.ui.classList.contains('portrait')) {
+      if (this.ui.classList.contains('narrow') && n > 4) { side.classList.add('rows2'); side.style.setProperty('--sbc', String(Math.ceil(n / 2))); this.ui.classList.add('side2') }
+      return
     }
+    side.style.removeProperty('top')
+    if (this.mode !== 'island' || !n) return
+    const sr = side.getBoundingClientRect()
+    // the tray's label sits 14px above it
+    const limit = this.elBottom.getBoundingClientRect().top - 22
+    const nav = this.elIsleNav.style.display !== 'none' ? this.elIsleNav.getBoundingClientRect() : null
+    const plan = (top: number) => {
+      for (const cols of [1, 2, 3]) {
+        const rows = Math.ceil(n / cols), gap = cols === 1 ? 10 : 6
+        const hgt = Math.floor((limit - top - (rows - 1) * gap) / rows)
+        if (hgt >= (cols === 1 ? 60 : 50) || cols === 3) {
+          const bh = Math.max(40, Math.min(72, hgt)), bw = Math.round(Math.max(60, Math.min(84, bh * 1.2)))
+          return { cols, bh, bw, right: sr.left + cols * bw + (cols - 1) * gap }
+        }
+      }
+      return null
+    }
+    let p = plan(sr.top)
+    // tiny windows: columns that would reach the island switcher start under it instead
+    if (p && nav && nav.width && p.right > nav.left - 6 && sr.top < nav.bottom + 6) {
+      side.style.top = Math.round(nav.bottom + 6) + 'px'
+      p = plan(nav.bottom + 6)
+    }
+    if (!p) return
+    if (p.cols > 1) side.classList.add('cols' + p.cols)
+    if (p.bh < 60) side.classList.add('tight')
+    side.style.setProperty('--sbh', p.bh + 'px')
+    side.style.setProperty('--sbw', p.bw + 'px')
   }
-  /** visitor and balloon bubbles stay under the top bar and the island switcher */
+  /** visitor and balloon bubbles stay under the top bar and the island switcher, above the tray and clear of
+   *  the side buttons; the tip leaves the top bar when it would cover its pills (square and narrow windows) */
   private measureTop() {
     const nav = this.elIsleNav.style.display !== 'none' ? this.elIsleNav.getBoundingClientRect().bottom : 0
     this.bubbleMinY = Math.max(this.elTop.getBoundingClientRect().bottom, nav) + 62
+    this.bubbleMaxY = this.elBottom.getBoundingClientRect().top - 24
+    const portrait = this.ui.classList.contains('portrait')
+    const sr = this.elSide.getBoundingClientRect()
+    this.sideBox = portrait || !sr.width ? null : { r: sr.right, t: sr.top, b: sr.bottom }
+    if (!portrait && this.elHint.style.display !== 'none') {
+      const W = window.innerWidth, hw = this.elHint.offsetWidth
+      let left = 0, right = W
+      for (const el of this.elTop.children as HTMLCollectionOf<HTMLElement>) {
+        if (el.classList.contains('spacer') || el.style.display === 'none') continue
+        const r = el.getBoundingClientRect()
+        if (r.left > W / 2) right = Math.min(right, r.left); else left = Math.max(left, r.right)
+      }
+      this.ui.classList.toggle('hint-low', W / 2 - hw / 2 < left + 8 || W / 2 + hw / 2 > right - 8)
+    }
   }
   /** A long word (Cloudpedia, Leaderboard, Fusionsnest) is shrunk to fit its button instead of being cut in two. */
   private fitLabels() {
@@ -402,7 +438,7 @@ export class Game {
     this.elFlock = h('span', '', '0'); this.elFDrops = h('span', '', '0'); this.elScore = h('span', '', '0')
     this.elComboN = h('span', 'c-n'); this.elComboM = h('span', 'c-m'); this.elComboBar = h('div', 'c-bar')
     this.elCombo = h('div', 'combo', this.elComboM, h('span', 'c-lbl', this.elComboN), h('div', 'c-track', this.elComboBar))
-    this.elDash = btn('dash', () => this.input.dash(), icon('bolt'))
+    this.elDash = btn('dash', () => this.input.dash(), icon('bolt'), h('span', 'key', t('dashKey')))
     this.elFlight = h('div', 'flight-ui',
       h('div', 'f-bars',
         h('div', 'f-row', icon('wing'), h('div', 'bar', this.elEnergy)),
@@ -517,6 +553,14 @@ export class Game {
     VISITOR_SPOTS.forEach((_, i) => want(this.visitorBtns[i], s.visitors[i] ? this.island.visitorAnchor(i) : null))
     want(this.balloonBtn, this.island.balloon.visible ? this.island.balloonAnchor() : null)
     // small screens: bubbles that would cover each other move apart sideways
+    // never under the side buttons (a visitor left of the island on square windows) nor under the tray
+    const sb = this.sideBox
+    const keep = (q: { x: number; y: number }) => {
+      q.y = Math.min(q.y, this.bubbleMaxY)
+      const minX = sb && q.y - 54 < sb.b && q.y > sb.t ? sb.r + 33 : 34
+      q.x = Math.min(window.innerWidth - 34, Math.max(minX, q.x))
+    }
+    for (const q of spots) keep(q)
     for (let pass = 0; pass < 3; pass++) {
       for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
         const a = spots[i], c = spots[j], dx = c.x - a.x
@@ -524,7 +568,13 @@ export class Game {
         const push = (60 - Math.abs(dx)) / 2, dir = dx >= 0 ? 1 : -1
         a.x -= push * dir; c.x += push * dir
       }
-      for (const q of spots) q.x = Math.min(window.innerWidth - 34, Math.max(34, q.x))
+      for (const q of spots) keep(q)
+    }
+    // no room sideways (tiny windows): the later bubble goes under the other one
+    for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+      const a = spots[i], c = spots[j]
+      if (Math.abs(c.x - a.x) >= 56 || Math.abs(c.y - a.y) >= 56) continue
+      c.y = a.y + 58 <= this.bubbleMaxY ? a.y + 58 : a.y - 58
     }
     for (const q of spots) q.b.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`
   }
@@ -540,6 +590,8 @@ export class Game {
     this.elFInfo.textContent = m === 'rush' ? Math.ceil(f.time) + 's' : m === 'endless' ? t('distance', { n: Math.round(f.dist) }) : m === 'flock' ? `${f.flock} / ${FLOCK_SIZE}` : ''
     this.elFInfo.classList.toggle('warn', (m === 'rush' && f.time < 10) || (m === 'flock' && f.flock < FLOCK_SIZE))
     this.elProg.classList.toggle('timer', m === 'rush')
+    // desktop (by device type, rule 1.5.4): no touch button, only a small "Space" hint with the cooldown
+    this.elDash.classList.toggle('keyhint', !(platform.isTouchDevice || this.input.usedTouch))
     this.elDash.classList.toggle('cool', f.dash < 1)
     this.elDash.style.setProperty('--cd', String(f.dash))
     const on = f.combo >= 3
@@ -568,6 +620,7 @@ export class Game {
     this.elHint.style.display = key ? '' : 'none'
     this.elHint.replaceChildren()
     if (key) this.elHint.append(icon(ic, 'wiggle'), h('span', '', text))
+    if (key && this.mode === 'island') requestAnimationFrame(() => this.measureTop())
   }
   /** Tutorial without walls of text: one short hint that follows what the player should try next. */
   private refreshHint() {
@@ -769,7 +822,7 @@ export class Game {
       const open = s.level >= d.level
       return btn('mode-btn diff-' + d.id + (this.flightDiff === i ? ' on' : '') + (open ? '' : ' locked'), () => {
         if (!open) { audio.sfx('error'); this.toast(t('locked', { n: d.level }), 'lock'); return }
-        this.flightDiff = i; try { localStorage.setItem('cl_diff', String(i)) } catch { /* private mode */ }
+        this.flightDiff = i; saveManager.touch()
         this.closeModal(); this.flyPressed()
       }, icon(open ? d.icon : 'lock'), h('span', '', t('diff_' + d.id)), i ? h('span', 'diff-x', '×' + d.score) : null)
     }))

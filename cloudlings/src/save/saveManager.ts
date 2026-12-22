@@ -74,6 +74,8 @@ export interface Save {
   scenes: string[]
   /** v2.11: last day the Christmas gift was opened */
   xmasGift: number
+  /** v2.12: difficulty chosen for the next Classic flight (0 normal, 1 hard, 2 extreme) */
+  flightDiff: number
   /** v2.10.1: First steps goals (start day, goals collected) */
   starter: { start: number; done: number[] }
   journal: { vol: number; start: number; base: Record<number, Record<string, number>>; done: string[]; miles: number; endDay: number }
@@ -97,6 +99,7 @@ export function freshSave(): Save {
     isleDry: {},
     scenes: [],
     xmasGift: -1,
+    flightDiff: 0,
     starter: { start: utcDay(), done: [] },
     journal: { vol: 1, start: utcDay(), base: {}, done: [], miles: 0, endDay: -1 },
   }
@@ -140,6 +143,7 @@ function migrate(raw: unknown): Save {
   // v2.9: skies already flown count as seen places (their classic look), so they are not 'new' again
   if (!Array.isArray(r.scenes)) s.scenes = BIOMES.filter((b) => Object.keys(s.bests || {}).some((k) => k.split(':').pop() === b.id)).map((b) => b.id)
   for (const k of Object.keys(s.inv)) if (!knownKey(k) || !(s.inv[k] > 0)) delete s.inv[k]
+  s.flightDiff = [0, 1, 2].includes(s.flightDiff) ? s.flightDiff : 0
   return s
 }
 

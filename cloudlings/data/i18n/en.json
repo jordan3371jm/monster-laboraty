@@ -446,7 +446,7 @@
  "stTomorrow": "Opens tomorrow",
  "stInDays": "Opens in {n} days",
  "moreModes": "More modes",
- "adRareEgg": "Rare egg",
+ "adRareEgg": "Watch a video: get a rare egg",
  "rareEggWon": "Rare egg won! It hatches on your island",
  "xmasLook": "Christmas look",
  "eventXmas": "Christmas event",
@@ -457,5 +457,6 @@
  "xmasGiftBig": "Christmas surprise: +{n} drops and a rare egg!",
  "xmasGiftDone": "Opened. Come back tomorrow for another present!",
  "bootFail": "Cloudlings could not start in this browser. Try again, or open the game in another browser.",
- "retry": "Try again"
+ "retry": "Try again",
+ "dashKey": "Space"
 }

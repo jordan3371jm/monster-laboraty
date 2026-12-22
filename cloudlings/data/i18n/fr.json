@@ -446,7 +446,7 @@
  "stTomorrow": "Ouvre demain",
  "stInDays": "Ouvre dans {n} jours",
  "moreModes": "Autres modes",
- "adRareEgg": "Œuf rare",
+ "adRareEgg": "Regarde une vidéo : gagne un œuf rare",
  "rareEggWon": "Œuf rare gagné ! Il éclot sur ton île",
  "xmasLook": "Thème de Noël",
  "eventXmas": "Événement de Noël",
@@ -457,5 +457,6 @@
  "xmasGiftBig": "Surprise de Noël : +{n} gouttes et un œuf rare !",
  "xmasGiftDone": "Ouvert. Reviens demain pour un autre cadeau !",
  "bootFail": "Cloudlings n'a pas pu démarrer dans ce navigateur. Réessaie, ou ouvre le jeu dans un autre navigateur.",
- "retry": "Réessayer"
+ "retry": "Réessayer",
+ "dashKey": "Espace"
 }
