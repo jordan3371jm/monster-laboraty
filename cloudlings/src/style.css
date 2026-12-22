@@ -395,6 +395,31 @@ body {
 .mission, .shop-row { transition: transform 0.12s; }
 /* results: golden ribbon when landing */
 .card.results .stars { filter: drop-shadow(0 3px 0 rgba(240, 164, 0, 0.35)); }
+/* results: the numbers, then what was caught and the buttons; side by side on landscape screens up to
+   760px high (phones held sideways, laptops), so the way back to the island shows without scrolling the card */
+.res-a, .res-b { display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 0; }
+/* when the results are taller than the screen (a hard landing with a new best on a small phone), the way back
+   to the island stays at the bottom of the card and the offers scroll under it */
+.card.results .res-b > .primary { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 4px 0 #d4563e, 0 12px 0 12px var(--paper); }
+.card.results .res-b > .primary:active { box-shadow: 0 12px 0 12px var(--paper); }
+@media (orientation: landscape) and (max-height: 760px) {
+  .card.results { width: min(780px, 100%); }
+  .card.results .card-body { flex-direction: row; align-items: flex-start; gap: 16px; }
+  .res-a, .res-b { flex: 1 1 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .res-a, .res-b { gap: 10px; }
+  .card.results .stars .st .ic { width: 42px; height: 42px; }
+  .card.results .stars .st:nth-child(2) .ic { width: 52px; height: 52px; margin-top: -8px; }
+}
+/* small phones held upright: a little tighter, so even the fullest results fit */
+@media (orientation: portrait) and (max-height: 700px) {
+  .card.results .card-body, .res-a, .res-b { gap: 8px; }
+  .card.results .stars .st .ic { width: 44px; height: 44px; }
+  .card.results .stars .st:nth-child(2) .ic { width: 54px; height: 54px; margin-top: -8px; }
+}
+/* flight pieces a banner would cover, while a card is open over the flight (Game.hudClearOfAd) */
+.under-ad { visibility: hidden !important; }
 /* island side buttons with their own colour */
 .side-btn { background: linear-gradient(#fff, var(--paper)); border: 2px solid #fff; }
 .sb-report .ic { color: #3fae7c; } .sb-album .ic { color: #8a6fe8; } .sb-nest .ic { color: #ff6f9f; } .sb-shop .ic { color: #ff7f50; }

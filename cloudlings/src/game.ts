@@ -115,6 +115,9 @@ export class Game {
   /** the platform banner on screen (cards and bubbles keep clear of it) */
   private adBox: { x: number; y: number; w: number; h: number } | null = null
   private adKey = ''
+  private elGear!: HTMLButtonElement
+  /** the flight's own pieces that step aside when the banner would cover them */
+  private hudAd: HTMLElement[] = []
   private elPop!: HTMLDivElement; private elBadge!: HTMLSpanElement; private elJBadge!: HTMLSpanElement; private elNestBadge!: HTMLSpanElement; private elWow!: HTMLDivElement; private elPlace!: HTMLDivElement
   private elFlyBtn!: HTMLButtonElement; private elNestBtn!: HTMLButtonElement; private elFlash!: HTMLDivElement
   private elToasts!: HTMLDivElement; private elBubbles!: HTMLDivElement
@@ -385,6 +388,7 @@ export class Game {
   /** Keep cards and bubbles clear of the platform's banner: the modal layer gets room on the banner's side. */
   private applyAdSpace() {
     const r = platform.bannerRect()
+    this.hudClearOfAd(r)
     const key = r ? [r.x, r.y, r.w, r.h].map(Math.round).join(',') : ''
     if (key === this.adKey) return
     this.adKey = key; this.adBox = r
@@ -398,6 +402,20 @@ export class Game {
     }
     const st = this.ui.style
     st.setProperty('--ad-pt', pt + 'px'); st.setProperty('--ad-pr', pr + 'px'); st.setProperty('--ad-pb', pb + 'px'); st.setProperty('--ad-pl', pl + 'px')
+  }
+  /** In a flight the banner only shows with a card open (pause, second chance, results), when the flight's own
+   *  pieces have nothing to do: the ones it would cover (the dash under a bottom banner, the combo beside a side
+   *  banner) are hidden meanwhile. Measured on every call, so leaving the flight always brings them back. */
+  private hudClearOfAd(r: { x: number; y: number; w: number; h: number } | null) {
+    const m = 6
+    for (const el of this.hudAd) {
+      let hit = false
+      if (r && this.mode === 'flight') {
+        const b = el.getBoundingClientRect()
+        hit = b.width > 0 && b.height > 0 && b.right > r.x - m && b.left < r.x + r.w + m && b.bottom > r.y - m && b.top < r.y + r.h + m
+      }
+      el.classList.toggle('under-ad', hit)
+    }
   }
   /** banners on the island: shown when the island is in view without a panel (panels never sit under a banner) */
   private islandBanner(on: boolean) {
@@ -446,7 +464,7 @@ export class Game {
       h('div', 'pill level', icon('star'), this.elLevel, h('div', 'xp', this.elXp)),
       this.elWeather, this.elGift,
       h('div', 'spacer'),
-      btn('round', () => (this.mode === 'flight' ? this.pause(true) : this.openSettings()), icon('gear')),
+      this.elGear = btn('round', () => (this.mode === 'flight' ? this.pause(true) : this.openSettings()), icon('gear')),
     )
     // island
     this.elBadge = h('span', 'badge'); this.elNestBadge = h('span', 'badge')
@@ -485,6 +503,7 @@ export class Game {
       this.elCombo,
       this.elDash,
     )
+    this.hudAd = [this.elCombo, this.elDash, ...this.elFlight.querySelectorAll<HTMLElement>('.f-bars, .f-counts'), this.elGear]
     this.elHint = h('div', 'hint'); this.elPop = h('div', 'pop'); this.elWow = h('div', 'wow'); this.elPlace = h('div', 'place')
     this.elModal = h('div', 'modal-layer'); this.elStats = h('div', 'stats'); this.elFlash = h('div', 'flash')
     this.elToasts = h('div', 'toasts'); this.elBubbles = h('div', 'bubbles'); this.elFade = h('div', 'isle-fade')
@@ -953,7 +972,7 @@ export class Game {
     ], true, () => { this.userPaused = false; platform.message('level_resumed'); this.applyAdSpace() })
   }
   private onDown() {
-    const ad = !this.flight.revived && !this.challengeRun ? this.adBtn(t('adRevive'), 'revive', () => { platform.hideBanners(); this.closeModal(); this.flight.revive() }) : null
+    const ad = !this.flight.revived && !this.challengeRun ? this.adBtn(t('adRevive'), 'revive', () => { platform.hideBanners(); this.closeModal(); this.applyAdSpace(); this.flight.revive() }) : null
     if (!ad) return this.showResults()
     // opt-in continue, offered once per flight; declining is always possible
     this.modal('down', t('outOfBreath'), [ad, btn('ghost', () => this.showResults(), icon('home'), h('span', '', t('landNow')))], false)
@@ -994,25 +1013,29 @@ export class Game {
       : mode === 'zen' ? (r.landed ? t('nextStarZen', { n: ZEN_GOAL[r.stars - 1] ?? ZEN_GOAL[1] }) : null)
       : r.landed ? t('nextStar', { n: (this.challengeRun ? lines : own)[r.stars - 1] ?? own[1] }) : null
     this.modal('results', t(title), [
-      first ? null : stars,
-      first || mode === 'zen' ? null : h('div', 'score-row', scoreEl, newBest ? h('span', 'tag new', t('newBest')) : null),
-      this.flight.df.id !== 'normal' && !this.challengeRun ? h('div', 'mode-line diff-line diff-' + this.flight.df.id, icon(this.flight.df.icon), t('diffTag', { d: t('diff_' + this.flight.df.id), n: this.flight.df.score })) : null,
-      mode === 'endless' ? h('div', 'mode-line', icon('wind'), t('distance', { n: Math.round(r.distance) }), prevBest && !newBest ? h('span', 'muted', ' · ' + t('bestDist', { n: prevBest })) : null) : null,
-      mode === 'zen' ? h('div', 'mode-line', icon('cloud'), t('zenGathered', { n: r.score })) : null,
-      mode === 'flock' ? h('div', 'mode-line', icon('cloud'), t('flockSaved', { a: r.delivered, b: FLOCK_SIZE }), rescue ? h('span', 'tag', t('flockBonus', { n: rescue })) : null) : null,
-      next ? h('p', 'muted center', next) : null,
-      h('div', 'res-grid',
-        h('div', 'res-cell', icon('drop'), dropsEl, r.landed && mode !== 'rush' ? h('span', 'tag', t('landBonus')) : null),
-        h('div', 'res-cell', icon('bolt'), h('span', 'mid-num', String(r.bestCombo)), h('span', 'muted', t('bestCombo'))),
-        h('div', 'res-cell', icon('wind'), h('span', 'mid-num', String(r.nearMiss)), h('span', 'muted', t('nearMisses'))),
+      h('div', 'res-a',
+        first ? null : stars,
+        first || mode === 'zen' ? null : h('div', 'score-row', scoreEl, newBest ? h('span', 'tag new', t('newBest')) : null),
+        this.flight.df.id !== 'normal' && !this.challengeRun ? h('div', 'mode-line diff-line diff-' + this.flight.df.id, icon(this.flight.df.icon), t('diffTag', { d: t('diff_' + this.flight.df.id), n: this.flight.df.score })) : null,
+        mode === 'endless' ? h('div', 'mode-line', icon('wind'), t('distance', { n: Math.round(r.distance) }), prevBest && !newBest ? h('span', 'muted', ' · ' + t('bestDist', { n: prevBest })) : null) : null,
+        mode === 'zen' ? h('div', 'mode-line', icon('cloud'), t('zenGathered', { n: r.score })) : null,
+        mode === 'flock' ? h('div', 'mode-line', icon('cloud'), t('flockSaved', { a: r.delivered, b: FLOCK_SIZE }), rescue ? h('span', 'tag', t('flockBonus', { n: rescue })) : null) : null,
+        next ? h('p', 'muted center', next) : null,
+        h('div', 'res-grid',
+          h('div', 'res-cell', icon('drop'), dropsEl, r.landed && mode !== 'rush' ? h('span', 'tag', t('landBonus')) : null),
+          h('div', 'res-cell', icon('bolt'), h('span', 'mid-num', String(r.bestCombo)), h('span', 'muted', t('bestCombo'))),
+          h('div', 'res-cell', icon('wind'), h('span', 'mid-num', String(r.nearMiss)), h('span', 'muted', t('nearMisses'))),
+        ),
+        medalsGot.length ? h('div', 'medals big', ...medalsGot.map((i) => h('span', 'medal on m' + i, icon('medal'), h('span', '', t('medal' + i))))) : null,
       ),
-      medalsGot.length ? h('div', 'medals big', ...medalsGot.map((i) => h('span', 'medal on m' + i, icon('medal'), h('span', '', t('medal' + i))))) : null,
-      h('div', 'res-label', t('caught')),
-      keys.length ? h('div', 'chips', ...keys.map(([k, n]) => this.chip(k, n, undefined, s.album[splitKey(k).sp.id]?.includes(splitKey(k).mut) ? '' : 'new'))) : h('p', 'muted center', '-'),
-      ad,
-      egg,
-      newBest && !first ? this.shareBtn('record', { title: t('shareRecord'), line: t('mode_' + mode) + ' · ' + t('biome_' + r.biome) + ' · ' + (mode === 'endless' ? t('distance', { n: Math.round(r.distance) }) : String(r.score)), footer: 'Cloudlings: Sky Shepherd', sky: BIOMES.find((b) => b.id === r.biome)?.sky }, 'record') : null,
-      btn('primary', () => this.backToIsland(r, base * (this.flightDouble ? 2 : 1), medalsGot, newBest ? measure : 0), icon('home'), h('span', '', t('backIsland'))),
+      h('div', 'res-b',
+        h('div', 'res-label', t('caught')),
+        keys.length ? h('div', 'chips', ...keys.map(([k, n]) => this.chip(k, n, undefined, s.album[splitKey(k).sp.id]?.includes(splitKey(k).mut) ? '' : 'new'))) : h('p', 'muted center', '-'),
+        ad,
+        egg,
+        newBest && !first ? this.shareBtn('record', { title: t('shareRecord'), line: t('mode_' + mode) + ' · ' + t('biome_' + r.biome) + ' · ' + (mode === 'endless' ? t('distance', { n: Math.round(r.distance) }) : String(r.score)), footer: 'Cloudlings: Sky Shepherd', sky: BIOMES.find((b) => b.id === r.biome)?.sky }, 'record') : null,
+        btn('primary', () => this.backToIsland(r, base * (this.flightDouble ? 2 : 1), medalsGot, newBest ? measure : 0), icon('home'), h('span', '', t('backIsland'))),
+      ),
     ], false)
     // small banner beside the results (not in the tutorial); back on the island the island banner takes over
     if (this.adsReady()) platform.showBanners('results')
