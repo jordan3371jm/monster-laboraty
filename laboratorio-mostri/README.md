@@ -233,7 +233,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - Sul PC: Esc o un clic sullo sfondo scuro chiudono la finestra (prima il clic premeva i pulsanti che stavano dietro), barra spaziatrice e Invio premono il pulsante scelto.
 - L'Evocazione oscura chiede un secondo tocco; le finestre dell'avvio si aprono una per volta; i messaggi stanno in alto e non coprono più «Evoca uovo».
 
-**Correzioni** (ognuna con una prova in `scripts/`)
+**Correzioni** (quelle di logica hanno ognuna una prova in `scripts/`; l'impaginazione è stata controllata in Chromium, perché jsdom non la calcola)
 - Con la memoria della piattaforma lenta o in errore si ripartiva da zero e si cancellavano i progressi veri (vedi «Avvio robusto»).
 - Azzerare dalla Battaglia lasciava il gioco senza menu e cancellava il Premium del Pass.
 - Dopo l'Evocazione oscura la squadra perdeva per minuti contro il livello record.
