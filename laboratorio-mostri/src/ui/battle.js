@@ -84,7 +84,7 @@ function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);setT('stg',(ivOn()?'🔥 '
  // abilità: si vedono solo quelle sbloccate (niente riga di lucchetti all'inizio)
  let any=0;for(let i=0;i<3;i++){const on=skOn(i),k=$('sk'+i),rdy=on&&F.cd[i]<=0&&F.wait<=0;if(on)any=1;
   k.style.display=on?'':'none';k.classList.toggle('lock',!on);k.classList.toggle('rdy',rdy);k.firstChild.style.width=on?(F.cd[i]>0?(1-F.cd[i]/(SK[i].cd*(1-.08*S.pk.a)*cdMul()))*100:100)+'%':'0%';
-  setT('skl'+i,on?'<em>'+SK[i].ic+'</em><span>'+tr('sk'+i)+'</span>'+(F.cd[i]>0?'<u>'+Math.ceil(F.cd[i])+'s</u>':''):'🔒 '+EL[i])}
+  setT('skl'+i,on?(F.cd[i]>0?'<u>'+Math.ceil(F.cd[i])+'s</u>':'')+'<em>'+SK[i].ic+'</em><span>'+tr('sk'+i)+'</span>':'🔒 '+EL[i])}
  $('sks').style.display=any?'':'none';setT('skh',any&&S.ach.ab<25?tr('skHint'):''); // il suggerimento serve solo le prime volte
  setT('team',(leaders().length?'<span class="ldr">'+leaders().map(i=>ci(i)).join('')+'<sup>👑</sup></span>':'')+(squad().map(t=>{const m=advM(elOf(t),eEl(s));return'<span class="m'+(m>1?' up':m<1?' dn':'')+'" style="--h:'+hueOf(t)+'">'+E[t-1]+'<sup>'+EL[elOf(t)]+'</sup></span>'}).join('')||'<span class="nt0">'+tr('noteam')+'</span>')+'<small class="ed">✏️ '+(S.sq.length?tr('sqMan'):tr('sqAutoL'))+'</small>');
  txt('ts','⚔️ '+tr('atk')+' '+fmt(tAtk(),1)+'/s  ·  🎯 '+Math.round(critC()*100)+'% ×'+critD().toFixed(1)+(regen()>0?'  ·  💚 '+(regen()*100).toFixed(1)+'%/s':'')+'  ·  +'+Math.round(3*(S.bs-1))+'% '+tr('stb')+(faction()>1?'  ·  🔰 '+tr('facB')+' +'+Math.round((faction()-1)*100)+'%':''))}

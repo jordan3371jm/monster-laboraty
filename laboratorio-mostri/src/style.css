@@ -665,10 +665,10 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 
 /* Schermi bassi in verticale: si toglie il superfluo prima che l'arena o le vasche diventino troppo piccole */
 @media (max-aspect-ratio:5/4) and (max-height:740px){#skh{display:none}#batV,#bctl,#ctl{gap:7px}#ctl{flex-direction:row}#fmr{flex:1.35}#mrow{flex:1}#mrow span{display:none}#mrow .b{font-size:17px;padding:5px 0}#mrow .b b{font-size:18px}#fmr .b:first-child,#fmr .b:last-child{flex-basis:38px}#fmr #fmB{font-size:11.5px}}
-@media (max-aspect-ratio:5/4) and (max-height:640px){#app{gap:7px;padding:8px 10px}#ts{display:none}#arena{padding:7px 9px;gap:3px}#trt{position:absolute;left:0;right:0;top:54px;z-index:1}.sk{min-height:0;padding:4px 4px 7px}.sk em{display:none}#spawn{padding:10px 8px}#adr .b{padding:7px 3px 7px 22px}nav{padding:3px}nav button b{font-size:19px}#tools .tb b{font-size:19px}#tools .tb,#tools .tb:not(.ic){padding:4px 2px}}
+@media (max-aspect-ratio:5/4) and (max-height:640px){#app{gap:7px;padding:8px 10px}#ts{display:none}#arena{padding:7px 9px;gap:3px}#trt{position:absolute;left:0;right:0;top:54px;z-index:1}.sk{min-height:0;padding:4px 4px 7px}#spawn{padding:10px 8px}#adr .b{padding:7px 3px 7px 22px}nav{padding:3px}nav button b{font-size:19px}#tools .tb b{font-size:19px}#tools .tb,#tools .tb:not(.ic){padding:4px 2px}}
 @media (max-aspect-ratio:5/4) and (max-height:570px){#app:has(#batV.on) #goal,#app:has(#batV.on) #tools{display:none!important}}
 @media (max-width:350px){#tools .tb span{display:none}}
-@media (max-width:419px){#stg span{display:none}}
+@media (max-width:419px){#stg span{display:none}#inc{font-size:11px}}
 #adr .b{font-size:min(3.15vw,12.5px)}
 /* Orizzontale (PC, tablet e telefoni girati) */
 @media (min-aspect-ratio:1/1){body::before{background:linear-gradient(#0a061459,#0a061480 55%,#0a0614c7),var(--scene) 50% 25%/cover no-repeat,#0a0614}}
@@ -684,15 +684,15 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 /* Telefono girato: tre colonne. A sinistra i comandi del gioco, al centro vasche o arena a tutta altezza, a destra le azioni */
 @media (min-aspect-ratio:5/4) and (min-width:480px) and (max-height:520px){
  #app{grid-template-columns:clamp(142px,24vw,214px) minmax(0,1fr);column-gap:9px;row-gap:6px;padding:7px max(9px,env(safe-area-inset-right)) 7px max(9px,env(safe-area-inset-left))}
- #top{padding:5px 6px 6px 9px;gap:1px 4px}#top .ib{flex:none;width:32px;height:32px;font-size:15px;border-radius:10px}#top #coins{font-size:clamp(12.5px,2.08vw,21px)}#top #inc{font-size:10px;overflow:hidden}#top #inc .x2{margin-left:2px}
- #top #stg,#top #ess{margin-top:1px;font-size:11px;padding:2px 7px;min-height:24px}#top #stg{display:inline-flex;align-items:center}#stg span{display:none}
+ #top{padding:5px 6px 6px 9px;gap:1px 4px}#top .ib{flex:none;width:32px;height:32px;font-size:15px;border-radius:10px}#top #coins{font-size:clamp(12.5px,2.08vw,21px)}#top #inc{grid-area:2/1/3/4;font-size:10.5px}#top #tMute{grid-area:1/2}#top #tSet{grid-area:1/3}
+ #top #stg,#top #ess{margin-top:1px;font-size:clamp(9.5px,1.65vw,11px);padding:2px clamp(4px,1.05vw,7px);min-height:24px}#top #stg{display:inline-flex;align-items:center}#stg span{display:none}
  #tools,#tools:is([data-n="7"],[data-n="8"]){grid-template-columns:repeat(4,1fr);gap:4px}#tools .tb b{font-size:18px}#tools:is([data-n]) .tb:not(.ic){padding:4px 0}
  #goal{font-size:11px;min-height:0;padding:5px 8px}#goal span{-webkit-line-clamp:2}
  nav{padding:3px;gap:3px}nav button{padding:5px 0}nav button b{font-size:20px}nav button.lk::after{top:2px;right:6px;transform:none;font-size:10px}
  #labV.on,#batV.on{flex-direction:row;gap:9px}#batV{max-width:none}#grid{padding:6px;border-radius:18px}
  #lctl,#bctl{width:clamp(100px,17vw,158px);flex:none;align-self:stretch;justify-content:center;gap:7px}
  #lctl .row{flex-direction:column;gap:7px;width:100%}#spawn{flex:none;padding:12px 6px;font-size:14px;white-space:normal}#mall{flex:none;padding:9px 6px;font-size:13px}#adr .b{padding:8px 3px 8px 22px;font-size:11.5px}
- #sks{flex-direction:column;gap:7px}.sk{flex:none;min-height:0;padding:6px 6px 9px}.sk em{display:none}#skh,#ts{display:none}
+ #sks{flex-direction:column;gap:7px}.sk{flex:none;min-height:0;padding:5px 5px 8px}#skh,#ts{display:none}
  #ctl{flex-direction:column;gap:7px}#fmr,#mrow{flex:none;flex-wrap:wrap;gap:6px}#fmr #stPrev{order:1;flex:1}#fmr #stNext{order:2;flex:1}#fmr #fmB{flex:1 0 100%;font-size:11.5px;padding:7px 2px}#fmr .b{padding:5px 0}
  #mrow span{display:none}#mrow .b{flex:1;font-size:16px;padding:4px 0}
  #arena{padding:7px 9px;gap:3px}#trt{position:absolute;left:0;right:0;top:54px;z-index:1}
@@ -722,3 +722,9 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 .cm,.sqc{container-type:inline-size}.cm em.mon{width:76cqw;height:76cqw}.sqc em.mon{width:68cqw;height:68cqw}
 /* La scheda «Nuovo mostro» non copre un pannello aperto nel frattempo */
 #app:has(.ov.on,#ups.on) #cele{display:none}
+/* Abilità sugli schermi bassi: icona e nome affiancati; durante la ricarica i secondi prendono il posto dell'icona (prima coprivano la fine del nome) */
+@media (max-aspect-ratio:5/4) and (max-height:640px),(min-aspect-ratio:5/4) and (min-width:480px) and (max-height:520px){
+ .sk{font-size:11px}.sk b{flex-direction:row;justify-content:center;gap:4px;text-align:left}.sk span{min-width:0}
+ .sk em,.sk u{position:static;flex:none;width:22px;height:22px;line-height:22px;font-size:13px;padding:0;border-radius:50%;text-align:center}.sk u{font-size:11px}.sk u+em{display:none}
+}
+@media (max-width:374px) and (max-height:640px),(min-aspect-ratio:5/4) and (min-width:480px) and (max-width:720px) and (max-height:520px){.sk{padding-left:2px;padding-right:2px;font-size:clamp(9.6px,3vw,10.4px)}.sk b{gap:3px}.sk em,.sk u{width:18px;height:18px;line-height:18px;font-size:11px}.sk u{font-size:10px}}
