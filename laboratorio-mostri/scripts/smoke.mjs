@@ -5,7 +5,7 @@ const P=fileURLToPath(new URL('..',import.meta.url)).replace(/\/$/,'');
 const js=(()=>{const d=P+'/dist/assets/';return fs.readFileSync(d+fs.readdirSync(d).find(f=>f.endsWith('.js')),'utf8')})();
 const html=fs.readFileSync(P+'/index.html','utf8').replace(/<script[\s\S]*?<\/script>/g,'');
 let fails=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fails++};
-async function boot(save,{bridge=false,lang='it',bx=null}={}){
+async function boot(save,{bridge=false,lang='it',bx=null,nav=''}={}){
  let clock=1.8e12,seed=7;const timers=[];let id=1;const calls=[];
  const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://x.test/'});const w=dom.window;
  const D=w.Date;w.Date=class extends D{constructor(...a){a.length?super(...a):super(clock)}static now(){return clock}};
@@ -16,6 +16,7 @@ async function boot(save,{bridge=false,lang='it',bx=null}={}){
  if(bridge)w.bridge={initialize:async()=>{},platform:{language:lang,on(){},sendMessage(){},isAudioEnabled:true},advertisement:{on(){},showInterstitial:p=>{calls.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()},storage:{get:async k=>w.localStorage.getItem(k),set:async(k,v)=>{w.localStorage.setItem(k,v)}},EVENT_NAME:{}}; // Storage simulato: come l'SDK senza cloud (memoria locale, stessa chiave)
  if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls,w))}
  if(save)w.localStorage.setItem('ml_save_v1',JSON.stringify({ls:clock-1000,...save}));
+ if(nav)Object.defineProperty(w.navigator,'language',{value:nav,configurable:true});
  w.eval(js);const flush=()=>new Promise(r=>setImmediate(r));
  const adv=async ms=>{const end=clock+ms;for(;;){let n=null;for(const t of timers)if(t.t<=end&&(!n||t.t<n.t))n=t;if(!n)break;clock=Math.max(clock,n.t);if(n.rep)n.t+=n.ms;else timers.splice(timers.indexOf(n),1);try{n.f()}catch(e){errs.push('T:'+e.stack)}await flush()}clock=end};
  await flush();await flush();await adv(500);
@@ -393,6 +394,29 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(rs);ok(w.localStorage.getItem('ml_save_v1')===sv&&!!sv,'gioco non partito: un solo tocco non azzera il salvataggio');
  t.click(rs);await t.flush();ok(w.localStorage.getItem('ml_save_v1')===null&&w.localStorage.getItem('ml_save_v1_old')===sv,'gioco non partito: il secondo tocco azzera, ma resta una copia');}
 
+{const mem={ml_save_v1:JSON.stringify({...base,ls:1.8e12-1000})},car=[],t=await boot(null,{bridge:true,lang:'fr',nav:'it-IT',bx:()=>({setGameLoadingProgress:v=>{car.push(v)},storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v},delete:async k=>{delete mem[k]}}})});await t.adv(2000);
+ const src=fs.readFileSync(P+'/index.html','utf8').match(/<script>\s*\/\/ Schermata di caricamento[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g,''),w=t.w,b=w.document.createElement('div');b.id='boot';w.document.body.append(b);w.eval(src);w.__ready=0;car.length=0;w.__fatal(new Error('rotto'));
+ ok(car.join()==='100','gioco non partito: la piattaforma toglie la sua schermata di caricamento, che altrimenti coprirebbe «Riprova»');
+ ok(/Réessayer/.test(t.$('bootRt').textContent),'gioco non partito: messaggio nella lingua della piattaforma, non del browser ('+t.$('bootRt').textContent+')');
+ w.dispatchEvent(new w.Event('pagehide'));w.localStorage.setItem('ml_save_v1','copia locale dell\'SDK');const sv=mem.ml_save_v1,rs=t.$('bootRs');t.click(rs);t.click(rs);for(let i=0;i<9;i++)await t.flush();w.dispatchEvent(new w.Event('pagehide'));await t.flush();
+ ok(mem.ml_save_v1===undefined&&mem.ml_save_v1_old===sv,'gioco non partito: sulla piattaforma il reset azzera davvero (la pagina che si chiude non riscrive il salvataggio) e lascia una copia');
+ ok(w.localStorage.length===1&&w.localStorage.getItem('ml_save_v1')==='copia locale dell\'SDK','gioco non partito: con il Bridge localStorage non viene toccato');}
+// --- avvio come chiede Playgama: prima il Bridge (finché non è pronto non si vede nulla del gioco), poi il caricamento comunicato fino a 100, poi game_ready
+{const s=[...fs.readFileSync(P+'/dist/index.html','utf8').matchAll(/<script\b([^>]*)>/g)].map(m=>m[1]);
+ ok(/bridge\.playgama\.com/.test(s[0])&&!/async|defer/.test(s[0]),'il Bridge è il primo script della pagina, caricato normalmente');}
+{const t=await boot({...base},{bridge:true,nav:'en-US',bx:(calls,w)=>({initialize:()=>new Promise(r=>w.setTimeout(()=>{calls.push('pronto');r()},2000)),setGameLoadingProgress:v=>{calls.push('car:'+v)}})});
+ const seen=()=>{const b=t.q('#boot .bt-in');return !!b&&t.w.getComputedStyle(b).visibility!=='hidden'};
+ ok(t.calls.length===0&&!!t.q('#boot .bt-in')&&!seen(),'avvio: finché il Bridge non è pronto non si vede nulla del gioco');
+ await t.adv(1700);ok(seen()&&/LABORATORIO.*MOSTRI/.test(t.$('bootT').textContent)&&/Caricamento/.test(t.$('bootPct').textContent),'avvio: poi compare la schermata di caricamento, nella lingua della piattaforma');
+ await t.adv(3000);const c=t.calls,i=c.findIndex(x=>x.startsWith('car:'));
+ ok(c[0]==='pronto'&&i>0&&c.indexOf('car:100')>0&&c.indexOf('car:100')<c.indexOf('msg:game_ready'),'avvio: avanzamento comunicato al Bridge fino a 100, poi game_ready ('+c.slice(0,4).join(' → ')+')');}
+// --- lingua: solo dal Bridge (3.4.2), mai dal browser
+{const t=await boot({...base,introSeen:1,dl:dl0({last:dn})},{nav:'it-IT'});await t.adv(600);ok(t.w.document.documentElement.lang==='en','lingua: senza la piattaforma si parte in inglese, mai in quella del browser');
+ const car=[],late=(t,language)=>{t.w.bridge={initialize:async()=>{},setGameLoadingProgress:v=>car.push(v),platform:{language,on(){},sendMessage:async()=>{},isAudioEnabled:true},advertisement:{on(){}},storage:{get:async()=>null,set:async()=>{}}}};
+ late(t,'it');await t.adv(4000);ok(t.w.document.documentElement.lang==='it'&&/Battaglia/.test(t.$('n1').textContent),'lingua: il Bridge arrivato tardi porta quella della piattaforma');
+ ok(car.pop()===100,'avvio: anche al Bridge arrivato tardi si comunica che il caricamento è finito');
+ const t2=await boot({...base,introSeen:1,lp:'fr',dl:dl0({last:dn})},{});await t2.adv(600);late(t2,'it');await t2.adv(4000);ok(t2.w.document.documentElement.lang==='fr','lingua: quella scelta nelle impostazioni resta');}
+
 // --- premio a ogni sblocco e offerta a tempo del Pacchetto iniziale (72 ore dopo la prima Evocazione oscura)
 {const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0,c:0},{});await t.adv(600);
  const t0=(t.S().ch&&t.S().ch.t)||0,c0=t.S().c;const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
@@ -443,10 +467,10 @@ for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'
 { // pannello Squadra aperto: si aggiorna quando il laboratorio cambia
  const t=await boot({...base,am:1,g:[4,4,3,2,...z(16)],up:{l:0,d:0,o:0,a:0,m:9},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n1'));t.click(t.$('team'));await t.adv(10);const h0=t.$('sqB').innerHTML;await t.adv(16000);
  ok(t.$('sqp').classList.contains('on')&&t.$('sqB').innerHTML!==h0,'squadra: il pannello segue le unioni fatte nel frattempo')}
-{ // tastiera e mouse sul PC: Esc e clic fuori chiudono il pannello, la barra spaziatrice preme il pulsante attivo
+{ // tastiera e mouse sul PC: il clic fuori chiude il pannello, la barra spaziatrice preme il pulsante attivo. Esc no: Playgama lo riserva all'uscita dallo schermo intero (1.5.2)
  const t=await boot({...base,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);const key=(k,el)=>{const e=new t.w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});(el||t.w.document.body).dispatchEvent(e);return e};
- t.click(t.$('n2'));key('Escape');ok(!t.$('ups').classList.contains('on'),'Esc chiude i Potenziamenti');t.click(t.$('tMis'));key('Escape');ok(!t.$('mis').classList.contains('on'),'Esc chiude un pannello');
- t.click(t.$('n2'));t.click(t.$('app'));ok(!t.$('ups').classList.contains('on'),'clic fuori dalla finestra: si chiude');
+ t.click(t.$('n2'));const es=key('Escape');ok(t.$('ups').classList.contains('on')&&!es.defaultPrevented,'Esc non fa nulla nel gioco: serve al browser per uscire dallo schermo intero');
+ t.click(t.$('app'));ok(!t.$('ups').classList.contains('on'),'clic fuori dalla finestra: si chiude');
  ok(!key(' ',t.$('spawn')).defaultPrevented&&key(' ').defaultPrevented,'spazio: preme il pulsante selezionato, ma non fa scorrere la pagina');ok(t.errs.length===0,'tastiera: nessun errore JS '+t.errs.slice(0,2))}
 { // finestre dell'avvio una alla volta: introduzione, poi (chiusa quella) il bonus del giorno
  const t=await boot({...base,introSeen:0,dl:dl0({last:dn-1})},{});await t.adv(4000);const n=()=>t.qa('.ov.on').map(x=>x.id).join();

@@ -10,6 +10,7 @@ import {ulMigrate} from './game/unlocks.js';
 // e, quando il cloud riesce, cancella la copia locale con la stessa chiave. localStorage diretto solo se il Bridge non c'è (offline).
 const brSt=()=>R.inited&&window.bridge&&window.bridge.storage&&typeof window.bridge.storage.set==='function'?window.bridge.storage:null;
 function save(force){if(!R.loaded)return; // prima di load() S è lo stato vuoto: non deve sovrascrivere il salvataggio vero
+ if(window.__dead&&!window.__ready)return; // avvio fallito (schermata d'errore): lo stato in memoria non è affidabile
  const st=brSt();if(st&&!R.rd)return; // piattaforma non ancora letta (lenta o in errore): scrivere ora cancellerebbe i progressi veri
  if(st&&!force&&Date.now()-R.lastB<10000)return; // sulla piattaforma ogni 10s (e subito quando serve)
  S.ls=Date.now();const j=JSON.stringify(S);

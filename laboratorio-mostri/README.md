@@ -31,7 +31,11 @@ Gioco idle/merge per Playgama (Playgama Bridge v2).
 La simulazione usa le stesse formule del gioco, ma è un modello semplificato (abilità attive, forzieri, offline e pubblicità non contano): serve a confrontare prima e dopo, non a prevedere i giocatori veri.
 
 ## Caricamento su Playgama
-Comprimi il **contenuto** di `dist` in uno zip, con `index.html` nella radice dello zip.
+Comprimi il **contenuto** di `dist` in uno zip, con `index.html` nella radice dello zip. Caricare non pubblica nulla: i giocatori vedono la versione nuova solo dopo la pubblicazione.
+
+Prima di ogni caricamento si ricontrollano i requisiti (wiki.playgama.com, «Game Requirements»): cambiano e valgono anche per gli aggiornamenti. Al 23 dicembre 2026 restano aperti, e contano per entrare nel catalogo:
+- **3.3.2**: la musica di sottofondo è generata dal codice (`sched()` in `audio.js`); serve un brano vero in ogg o mp3. Gli effetti sono già file mp3.
+- **4.3.2**: molte icone dell'interfaccia sono emoji.
 
 ## Funzioni
 - **Schede**: i pannelli con più sezioni mostrano una sezione per volta, con schede in alto e un pallino rosso dove c'è qualcosa da fare (`tabs()` in `ui/common.js`): Missioni (Giornaliere / Settimanali / Mensili), Timer (Spedizioni / Nidi / Ordini / Evento), Portale (Evoca / Campioni / Equipaggiamento), Collezione (Mostri / Album), Potenziamenti (Laboratorio / Essenze, la seconda solo dopo le prime Essenze o lo sblocco dell'Evocazione oscura), Impostazioni (Gioco / Account). All'apertura si va sulla scheda che ha qualcosa da riscuotere.
@@ -68,7 +72,7 @@ Comprimi il **contenuto** di `dist` in uno zip, con `index.html` nella radice de
 I salvataggi esistenti restano compatibili (stessa chiave `ml_save_v1`): i campi nuovi vengono aggiunti con valori di default, le Essenze già possedute diventano spendibili e restano valide per il +10%, e chi ha già giocato salta il tutorial.
 
 ## Lingue
-Inglese (predefinito), italiano, spagnolo, francese, russo e cinese semplificato. All'avvio si usa la lingua della piattaforma (Playgama Bridge) o del browser se è una di queste, altrimenti l'**inglese**; la scelta nelle impostazioni ha la precedenza. Ogni testo mancante in una lingua ricade sull'inglese (`tr()` in `text.js`). Anche la schermata d'errore iniziale (`index.html`) è nelle 5 lingue.
+Inglese (predefinito), italiano, spagnolo, francese, russo e cinese semplificato. All'avvio si usa la lingua che dà il Playgama Bridge se è una di queste, altrimenti l'**inglese**: il gioco non guarda mai quella del browser (regola 3.4.2). Se il Bridge arriva tardi si parte in inglese e poi si passa alla sua lingua; la scelta nelle impostazioni ha la precedenza. Ogni testo mancante in una lingua ricade sull'inglese (`tr()` in `text.js`). Anche la schermata d'errore iniziale (`index.html`) è nelle 6 lingue.
 - Per aggiungere una lingua: un file in `src/data/i18n/` con `tx` (testi), `vr` (varianti dei messaggi), `lore` (26 mostri) e `ch` (18 campioni), poi registrarlo in `text.js` (`MORE`, `LANGS`, `LANGN`) e `lore.js`.
 - `npm test` → `check-text.mjs` controlla tutte le lingue: chiavi uguali all'inglese, stessi segnaposto (`{n}`, `{e}`…), varianti, storie e nomi completi, ed elenca le frasi rimaste identiche all'inglese.
 
@@ -113,8 +117,8 @@ Tutto in `S.ch` (in `KEEP`: resta dopo l'Evocazione oscura). Il laboratorio rest
 
 ## Avvio robusto (correzioni «pagina bianca»)
 - **Doppio clic**: aprire l'`index.html` della radice (sorgente) reindirizza a `dist/index.html`. Il blocco `<!--DEV-ONLY-->` viene tolto dal build da `vite.config.js`, quindi non finisce nello zip per Playgama.
-- **Schermata di caricamento** (`#boot`) e **schermata d'errore** (`window.__fatal`, in `index.html`): la pagina non resta mai bianca. Il pulsante principale è «Riprova»; «Azzera il salvataggio» chiede un secondo tocco, vale anche per il salvataggio sulla piattaforma e lascia una copia in `ml_save_v1_old`.
-- **Playgama Bridge non bloccante**: script `async`; `main.js` lo attende al massimo 2,5s (niente attesa se il tag manca o il caricamento è fallito) e `initialize()` al massimo 4s.
+- **Schermata di caricamento** (`#boot`) e **schermata d'errore** (`window.__fatal`, in `index.html`): la pagina non resta mai bianca. Il pulsante principale è «Riprova»; «Azzera il salvataggio» chiede un secondo tocco, vale anche per il salvataggio sulla piattaforma e lascia una copia in `ml_save_v1_old`. Con il Bridge copia e azzeramento passano solo da `bridge.storage`, e finché c'è l'errore non si salva (`__dead`): prima la pagina che si chiudeva riscriveva il salvataggio appena azzerato e la copia non c'era.
+- **Prima il Bridge, poi il gioco** (ordine obbligatorio per Playgama): lo script del Bridge è il primo della pagina, senza `async`. Finché `initialize()` non ha finito si vede solo lo sfondo scuro; poi `bootShow()` mostra la schermata di caricamento, partono le immagini e l'avanzamento va al Bridge (`setGameLoadingProgress`), fino a 100 prima di `game_ready`. Il gioco non resta mai bloccato: `main.js` aspetta il Bridge al massimo 5s (niente attesa se non si è caricato) e `initialize()` al massimo 6s.
 - **Salvataggio**: `sanitize()` in `save.js` corregge tipi sbagliati, `null` e valori fuori limite; `save()` non scrive finché `load()` non ha letto il salvataggio (`R.loaded`), così lo stato vuoto non sovrascrive quello vero durante l'avvio. Con il Bridge serve anche che la piattaforma abbia risposto (`R.rd`): se `storage.get` è lento (oltre 5s) o dà errore il gioco parte lo stesso, ma `lateLoad()` continua a leggere e finché non ci riesce non si scrive nulla; appena arriva il salvataggio vero, se è più avanti della partita in corso, si riparte da quello. Negozio e acquisti da ripristinare aspettano (`settle()` in `main.js`).
 - **Tutorial**: il banner `#tut` è nel flusso della pagina e non copre più pulsanti e griglia.
 
@@ -167,7 +171,7 @@ Anche i potenziamenti arrivano man mano: Sonno profondo (mostro 5), Laboratorio 
 ### Cellulare, tablet e PC (in fondo a `style.css`)
 - **Cellulare in verticale**: colonna unica (la base).
 - **Tablet in verticale** (≥600px di larghezza): colonna fino a 720px, testi, icone e pulsanti più grandi.
-- **Orizzontale** (PC, tablet e cellulari girati, almeno 480px e più largo che alto): barra laterale a sinistra con monete, icone, obiettivo e navigazione; a destra il laboratorio o la battaglia. I pannelli diventano finestre centrate con lo sfondo scurito (un clic fuori o Esc le chiude).
+- **Orizzontale** (PC, tablet e cellulari girati, almeno 480px e più largo che alto): barra laterale a sinistra con monete, icone, obiettivo e navigazione; a destra il laboratorio o la battaglia. I pannelli diventano finestre centrate con lo sfondo scurito (un clic fuori le chiude).
 - **Cellulare girato** (altezza ≤520px): tre colonne, barra laterale compatta (solo icone), vasche o arena a tutta altezza, azioni a destra.
 - **Vasche**: `fitGrid()` in `ui/lab.js` prova da 3 a 10 colonne e sceglie quelle con le vasche più grandi per lo spazio che c'è (variabili `--gc`, `--gr`, `--cw`, `--ch`, `--cs` su `#grid`), quindi anche con «Laboratorio ampliato» i mostri non vengono tagliati.
 - **Schermi bassi**: prima di rimpicciolire l'arena si tolgono i testi secondari (suggerimento, statistiche, etichette).
@@ -182,7 +186,7 @@ Anche i potenziamenti arrivano man mano: Sonno profondo (mostro 5), Laboratorio 
 
 ## Playgama Bridge (`src/platform.js`, `src/ui/shop.js`, `public/playgama-bridge-config.json`)
 Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checklist del gioco, API v2, guida alla monetizzazione) e sul codice sorgente dell'SDK (github.com/Playgama/bridge). Ogni chiamata è protetta: senza Bridge (in locale) non succede nulla.
-- **Avvio**: `initialize()` (max 4s), lingua della piattaforma, `game_ready` quando il gioco è pronto.
+- **Avvio**: `initialize()` (max 6s), lingua della piattaforma, avanzamento del caricamento, `game_ready` quando il gioco è pronto (vedi «Avvio robusto»).
 - **Messaggi**: `gameplay_started` / `gameplay_stopped` (pagina nascosta, pausa della piattaforma, pubblicità aperta); `level_started` / `level_completed` / `level_failed` sul livello di battaglia record (`world` = mondo); `player_got_achievement` per ogni trofeo.
 - **Pubblicità**: rewarded con placement (`boost`, `bonus`, `merge5`, `daily`, `offline`, `chest`, `speed`, `pull`, `pass`); interstitial ogni **50 unioni** (a mano, «Unisci tutto» o automatiche, `merge`, contatore `S.mga`): il gioco non ha pause naturali, quindi (come consiglia la guida di Playgama) aspetta 1,5s senza tocchi e poi mostra «📺 Pubblicità tra 3…2…1»; poi all'Evocazione oscura e al cambio mondo. Almeno **120s** tra due interstitial (`minimumDelayBetweenInterstitial`, la guida consiglia 120–240s). Durante ogni pubblicità a schermo intero il gioco è **in pausa** e muto. I pulsanti dei video hanno l'icona 📺 e, nella fila del laboratorio, l'etichetta «AD».
 - **Video in laboratorio** (fila sotto «Evoca uovo»): ▶ **x2 per 5 minuti** (si accumula fino a 15), ▶ **+5 minuti di guadagni**, ▶ **Unione 5 minuti** (`S.amAd`): una coppia di mostri qualsiasi ogni 10 secondi per 5 minuti; quest'ultimo pulsante sparisce quando si sblocca l'Unione automatica.
@@ -206,7 +210,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - `alt/`: le copertine alternative disegnate interamente col codice (`alt/cover.html`, stessi parametri), con i mostri e i campioni del gioco.
 
 ## Schermata di caricamento e moneta
-- **Caricamento** (`#boot` in `index.html`, `src/preload.js`): sopra l'illustrazione del laboratorio (`public/boot-v.webp` sul telefono, `boot-h.webp` sugli schermi larghi, ~175 KB l'una) il nome del gioco nella lingua del dispositivo e una barra «Caricamento dei mostri… 45%». Mentre l'SDK si avvia e il salvataggio si carica, si scaricano e decodificano tutte le 99 immagini dei mostri (`public/m`, ~3,3 MB, elenco preso da `CH` e `W`); solo alla fine la schermata sfuma e parte `game_ready` (la wiki vuole `game_ready` quando il gioco è davvero giocabile). Tetto di 25s con una rete lentissima. Il logo di Playgama compare prima e sparisce da solo dopo l'avvio dell'SDK.
+- **Caricamento** (`#boot` in `index.html`, `src/preload.js`): sopra l'illustrazione del laboratorio (`public/boot-v.webp` sul telefono, `boot-h.webp` sugli schermi larghi, ~175 KB l'una) il nome del gioco nella lingua della piattaforma e una barra «Caricamento dei mostri… 45%». Appena il Bridge è pronto, mentre il salvataggio si carica, si scaricano e decodificano tutte le 99 immagini dei mostri (`public/m`, ~3,3 MB, elenco preso da `CH` e `W`); solo alla fine la schermata sfuma e parte `game_ready` (la wiki vuole `game_ready` quando il gioco è davvero giocabile). Tetto di 25s con una rete lentissima. Con l'SDK la sua schermata (logo di Playgama, riempito dal nostro avanzamento) sta sopra a questa e sparisce dopo `game_ready`: la nostra si vede solo quando l'SDK non c'è o arriva tardi.
 - **Moneta disegnata** (`src/assets/coin.svg`, inclusa nel bundle): al posto dell'emoji 🪙, brutta o mancante su molti dispositivi. `src/ui/coin.js` sostituisce ogni 🪙 che entra nella pagina con `<x-coin class="ico-coin">`, quindi testi e traduzioni restano uguali. Ha un elemento suo e non un `<i>` perché le schede ingrandiscono i loro `<i>` (icone, barre) e la moneta nei testi diventava gigante.
 
 ## Novità: trascinamento, mostri disegnati, Mondo 3, russo, suoni, premi
@@ -230,7 +234,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 **Comodità**
 - Tenere premuto «Evoca uovo» o un potenziamento a monete ripete l'azione (`hold()` in `ui/common.js`).
 - Scegliendo un mostro si illuminano quelli uguali; dopo 9 secondi senza fare nulla due mostri uguali saltellano.
-- Sul PC: Esc o un clic sullo sfondo scuro chiudono la finestra (prima il clic premeva i pulsanti che stavano dietro), barra spaziatrice e Invio premono il pulsante scelto.
+- Sul PC: un clic sullo sfondo scuro chiude la finestra (prima premeva i pulsanti che stavano dietro), barra spaziatrice e Invio premono il pulsante scelto. Il tasto Esc non è usato: Playgama lo riserva all'uscita dallo schermo intero (1.5.2).
 - L'Evocazione oscura chiede un secondo tocco; le finestre dell'avvio si aprono una per volta; i messaggi stanno in alto e non coprono più «Evoca uovo».
 
 **Correzioni** (quelle di logica hanno ognuna una prova in `scripts/`; l'impaginazione è stata controllata in Chromium, perché jsdom non la calcola)
