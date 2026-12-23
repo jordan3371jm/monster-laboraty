@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { showFail, hideFail } from './ui/failBox'
 import { platform } from './platform/bridge'
 import { saveManager, type Save } from './save/saveManager'
 import { secondsAway, OFFLINE_CAP_S, fmtTime, utcDay, now } from './core/time'
@@ -135,7 +136,14 @@ export class Game {
     const saver = save.settings.saver
     if (saver) this.lowQ = true
     const quality = saver ? 0 : this.lowQ ? 1 : 2
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lowQ, powerPreference: saver ? 'low-power' : 'high-performance' })
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lowQ, powerPreference: saver ? 'low-power' : 'high-performance' })
+    } catch {
+      // some browsers refuse the full request but give a lighter one
+      this.lowQ = true
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'low-power' })
+    }
+    this.watchGraphics()
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, saver ? 1 : this.lowQ ? 1.5 : 2)
     this.weather = currentWeather().w
     this.weatherSlot = slotOf()
@@ -329,6 +337,19 @@ export class Game {
     saveManager.touch()
   }
 
+  /** The graphics card can stop answering in the middle of a game (driver reset, too many tabs): the progress is
+   *  saved and the flight paused; if the picture is not back in 3 seconds, a message offers to reload. */
+  private watchGraphics() {
+    let timer = 0
+    this.canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault()
+      saveManager.flush()
+      this.autoPause()
+      clearTimeout(timer)
+      timer = window.setTimeout(() => showFail(t('graphicsLost')), 3000)
+    })
+    this.canvas.addEventListener('webglcontextrestored', () => { clearTimeout(timer); hideFail(); this.resize() })
+  }
   private resize() {
     const w = window.innerWidth, hh = window.innerHeight
     this.renderer.setPixelRatio(this.pixelRatio)

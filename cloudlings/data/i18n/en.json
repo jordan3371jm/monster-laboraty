@@ -457,6 +457,8 @@
  "xmasGiftBig": "Christmas surprise: +{n} drops and a rare egg!",
  "xmasGiftDone": "Opened. Come back tomorrow for another present!",
  "bootFail": "Cloudlings could not start in this browser. Try again, or open the game in another browser.",
+ "noGraphics": "Your browser has turned 3D graphics off. Close all browser windows and open it again, or turn on “hardware acceleration” in its settings. Your progress is safe.",
+ "graphicsLost": "The graphics stopped responding. Your progress is saved: reload the game to go on.",
  "retry": "Try again",
  "dashKey": "Space"
 }

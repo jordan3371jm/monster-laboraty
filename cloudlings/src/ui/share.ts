@@ -21,7 +21,7 @@ function bigCloudling(key: string, size = 560): HTMLCanvasElement {
   r.render(scene, cam)
   const out = document.createElement('canvas'); out.width = out.height = size
   out.getContext('2d')!.drawImage(r.domElement, 0, 0)
-  r.dispose()
+  r.dispose(); r.forceContextLoss() // browsers allow few 3D contexts: give this one back now
   return out
 }
 

@@ -3,6 +3,7 @@ import { platform } from './platform/bridge'
 import { saveManager } from './save/saveManager'
 import { setLang, t } from './ui/i18n'
 import { audio } from './audio/audio'
+import { showFail } from './ui/failBox'
 
 // Order matters: Bridge -> language -> saves -> only then the 3D engine is loaded.
 // The loading progress is reported to the platform's loading screen at every step (Bridge startup order).
@@ -31,16 +32,7 @@ boot().catch((e) => {
   console.error(e)
   // let the platform's loading screen go, so the message below can be seen
   platform.loadingProgress(100)
-  // the game could not start (no 3D graphics in this browser, or a network failure): say so with a way to
-  // try again, instead of a loading bar that never ends
-  const b = document.getElementById('boot')
-  if (!b || b.querySelector('.boot-fail')) return
-  b.classList.add('failed')
-  const box = document.createElement('div'), p = document.createElement('p'), again = document.createElement('button')
-  box.className = 'boot-fail'
-  p.textContent = t('bootFail')
-  again.type = 'button'; again.textContent = t('retry')
-  again.addEventListener('click', () => location.reload())
-  box.append(p, again)
-  b.append(box)
+  // the game could not start: say why with a way to try again, instead of a loading bar that never ends.
+  // No 3D graphics (the browser turned them off, often after the graphics card crashed) has its own advice
+  showFail(t(/webgl/i.test(String(e?.message ?? e)) ? 'noGraphics' : 'bootFail'))
 })

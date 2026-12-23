@@ -457,6 +457,8 @@
  "xmasGiftBig": "Surpresa de Natal: +{n} gotas e um ovo raro!",
  "xmasGiftDone": "Aberto. Volte amanhã para outro presente!",
  "bootFail": "Cloudlings não conseguiu iniciar neste navegador. Tente de novo ou abra o jogo em outro navegador.",
+ "noGraphics": "O navegador desativou os gráficos 3D. Feche todas as janelas e abra-o de novo, ou ative a «aceleração de hardware» nas configurações. Seu progresso está seguro.",
+ "graphicsLost": "Os gráficos pararam de responder. Seu progresso está salvo: recarregue o jogo para continuar.",
  "retry": "Tentar de novo",
  "dashKey": "Espaço"
 }

@@ -457,6 +457,8 @@
  "xmasGiftBig": "Noel sürprizi: +{n} damla ve nadir bir yumurta!",
  "xmasGiftDone": "Açıldı. Yeni bir hediye için yarın gel!",
  "bootFail": "Cloudlings bu tarayıcıda başlatılamadı. Tekrar dene ya da oyunu başka bir tarayıcıda aç.",
+ "noGraphics": "Tarayıcı 3B grafikleri kapattı. Tüm tarayıcı pencerelerini kapatıp yeniden aç veya ayarlardan “donanım hızlandırma”yı etkinleştir. İlerlemen güvende.",
+ "graphicsLost": "Grafikler yanıt vermiyor. İlerlemen kaydedildi: devam etmek için oyunu yeniden yükle.",
  "retry": "Tekrar dene",
  "dashKey": "Boşluk"
 }
