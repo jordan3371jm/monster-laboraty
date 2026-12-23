@@ -14,7 +14,7 @@ async function boot(save,{bridge=false,lang='it',bx=null}={}){
  w.clearTimeout=w.clearInterval=i=>{const k=timers.findIndex(x=>x.id===i);if(k>=0)timers.splice(k,1)};
  const errs=[];w.addEventListener('error',e=>errs.push(String(e.message)));
  if(bridge)w.bridge={initialize:async()=>{},platform:{language:lang,on(){},sendMessage(){},isAudioEnabled:true},advertisement:{on(){},showInterstitial:p=>{calls.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()},storage:{get:async k=>w.localStorage.getItem(k),set:async(k,v)=>{w.localStorage.setItem(k,v)}},EVENT_NAME:{}}; // Storage simulato: come l'SDK senza cloud (memoria locale, stessa chiave)
- if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls))}
+ if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls,w))}
  if(save)w.localStorage.setItem('ml_save_v1',JSON.stringify({ls:clock-1000,...save}));
  w.eval(js);const flush=()=>new Promise(r=>setImmediate(r));
  const adv=async ms=>{const end=clock+ms;for(;;){let n=null;for(const t of timers)if(t.t<=end&&(!n||t.t<n.t))n=t;if(!n)break;clock=Math.max(clock,n.t);if(n.rep)n.t+=n.ms;else timers.splice(timers.indexOf(n),1);try{n.f()}catch(e){errs.push('T:'+e.stack)}await flush()}clock=end};
@@ -22,7 +22,9 @@ async function boot(save,{bridge=false,lang='it',bx=null}={}){
  const $=i=>w.document.getElementById(i);const click=el=>{if(!el)throw new Error('no el');el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}))};
  // con il Bridge si salva sulla piattaforma al massimo ogni 10s: per leggere lo stato attuale si forza un salvataggio (come alla chiusura della pagina)
  const S=()=>{w.dispatchEvent(new w.Event('pagehide'));return JSON.parse(w.localStorage.getItem('ml_save_v1'))};
- return {jump:ms=>{clock+=ms;timers.forEach(x=>x.t+=ms)},w,$,click,adv,errs,calls,S,flush,q:(s)=>w.document.querySelector(s),qa:s=>[...w.document.querySelectorAll(s)]};
+ const prestige=()=>{click($('pr'));click($('pr'))}; // il primo tocco chiede conferma
+ const down=el=>el.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true})),up=el=>el.dispatchEvent(new w.MouseEvent('pointerup',{bubbles:true}));
+ return {prestige,down,up,jump:ms=>{clock+=ms;timers.forEach(x=>x.t+=ms)},w,$,click,adv,errs,calls,S,flush,q:(s)=>w.document.querySelector(s),qa:s=>[...w.document.querySelectorAll(s)]};
 }
 const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:30,up:{l:3,d:2,o:1,a:2},ess:4,run:3e6,boost:0,st:8,disc:[1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],tut:3,dl:{d:-1,m:[],last:-1,st:2,dbl:1,lr:null},essT:4,lt:2e7,wd:1,pk:{s:1,a:1,o:0,g:1,b:1},ach:{mg:60,sp:120,ev:3,pr:1,wn:3,ch:2},sq:[]};
 
@@ -75,7 +77,7 @@ const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:3
  for(let r=0;r<80&&t.S().ach.mg-60<55;r++){t.click(t.$('spawn'));for(let i=0;i<20;i++)for(let j=i+1;j<20;j++){t.click(cells[i]);t.click(cells[j])}}
  ok(!t.calls.includes('merge'),'l\'interstitial non parte mentre si sta toccando');await t.adv(2000);ok(/📺/.test(t.$('toast').textContent)&&!t.calls.includes('merge'),'prima della pubblicità il conto alla rovescia: '+t.$('toast').textContent);await t.adv(4000);
  const merges=t.S().ach.mg-60;ok(merges>=50&&t.calls.filter(c=>c==='merge').length===1,'dopo '+merges+' unioni un interstitial «merge» ('+t.calls+')');
- t.click(t.$('pr'));ok(t.calls[t.calls.length-1]==='prestige','Evocazione oscura → interstitial «prestige» ('+t.calls+')');}
+ t.prestige();ok(t.calls[t.calls.length-1]==='prestige','Evocazione oscura → interstitial «prestige» ('+t.calls+')');}
 {const t=await boot({...base,g:[13,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],disc:Array(26).fill(0).map((_,i)=>i<13?1:0)},{bridge:true});
  const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(300);
  ok(t.$('wb').classList.contains('on')&&t.calls.length===0,'nuovo mondo: finestra aperta, ancora nessun interstitial');
@@ -92,7 +94,7 @@ const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:3
  const vis=()=>t.qa('#grid .c').filter(c=>c.style.display!=='none').length;
  ok(t.qa('#grid .c').length===28&&vis()===20,'28 celle create, 20 visibili ('+vis()+')');
  t.click(t.$('u4'));ok(t.S().up.c===1&&vis()===21,'«Laboratorio ampliato»: +1 cella ('+vis()+')');
- t.click(t.$('pr'));await t.adv(300);ok(t.S().bs>=8&&t.S().up.c===0&&vis()===20,'dopo l\'Evocazione oscura: livello migliore tenuto, celle di nuovo 20');
+ t.prestige();await t.adv(300);ok(t.S().bs>=8&&t.S().up.c===0&&vis()===20,'dopo l\'Evocazione oscura: livello migliore tenuto, celle di nuovo 20');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
 
 // --- farm, ritirata e avanzamento
@@ -167,7 +169,7 @@ const dl0=o=>({d:-1,m:[],last:-1,st:0,dbl:1,lr:null,wk:-1,w:null,...o});
  ok(t.$('cele').classList.contains('on')&&!!t.q('#cele .ci .evs .old')&&!!t.q('#cele .ci .evs .nw'),'mostro nuovo: scheda con l\'evoluzione (mostro di prima → mostro nuovo)');await t.adv(800);ok(t.qa('#cele .pt').length>0,'dopo il lampo dell\'evoluzione: particelle');
  const an=t.S().an;ok(an.f.first_merge>0&&an.ss===1&&an.d.length===1,'analytics: prima unione registrata (a '+an.f.first_merge+'s), 1 sessione, 1 giorno');
  await t.adv(2200);ok(!t.$('cele').classList.contains('on'),'la scheda sparisce da sola');
- t.click(t.$('pr'));await t.adv(300);ok(t.S().an.id===an.id&&t.S().an.f.prestige>0,'analytics: ID e cronologia restano dopo l\'Evocazione oscura');
+ t.prestige();await t.adv(300);ok(t.S().an.id===an.id&&t.S().an.f.prestige>0,'analytics: ID e cronologia restano dopo l\'Evocazione oscura');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
 
 // --- motivi per tornare (interfaccia): spedizioni, uova, ordini, evento, serie lunga
@@ -209,7 +211,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 // --- Evocazione oscura con timer in corso: spedizioni e uova restano, gli ordini aperti si rinnovano, il resto della partita si azzera
 {const t=await boot({...base,introSeen:1,dl:{d:-1,m:[],last:dn2,st:2,dbl:1,lr:null},exp:{run:[{q:1,st:1.8e12-1000,et:1.8e12+9e6,v:500}]},inc:{r:[{k:1,t:1,st:1.8e12-1000,b:100}],h:2,nes:1,k:[0,1,2,3]},ord:{list:[],n:7,best:6,tier:3,miss:0,hot:0}},{});
  await t.adv(1500);const oldOrd=t.S().ord.list.map(o=>o.et).join();
- t.click(t.$('n2'));t.click(t.$('pr'));await t.adv(6000);const S2=t.S();
+ t.click(t.$('n2'));t.prestige();await t.adv(6000);const S2=t.S();
  ok(S2.exp.run.length===1&&S2.exp.run[0].et===1.8e12+9e6,'prestigio: la spedizione in corso resta con il suo orario');
  ok(S2.inc.r.length===1&&S2.inc.h===2,'prestigio: il nido e le schiuse restano');
  ok(S2.ord.n===7&&S2.ord.tier===3&&S2.ord.list.map(o=>o.et).join()!==oldOrd,'prestigio: grado e conteggio ordini restano, quelli aperti si rinnovano');
@@ -226,11 +228,11 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
  ok(t.S().ul.includes('ads')&&!t.S().ul.includes('bat')&&t.$('ulp').classList.contains('on')&&t.$('adr').style.display!=='none','mostro di livello 4 → boost con video sbloccati con la finestra «Nuova funzione»');
  t.click(t.q('#ulp [data-a=go]'));ok(!t.$('ulp').classList.contains('on'),'«Andiamo!» chiude la finestra');
- t.click(t.$('n2'));t.click(t.$('pr'));ok(t.S().ach.pr===0,'senza abbastanza monete niente Evocazione oscura');
+ t.click(t.$('n2'));t.prestige();ok(t.S().ach.pr===0,'senza abbastanza monete niente Evocazione oscura');
  ok(t.errs.length===0,'sblocchi: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({g:[5,5,...z(18)],tut:3,disc:[1,1,1,1,1,1,1,0,...z(18)],ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1},{});await t.adv(600);
  ok(t.$('n1').classList.contains('lk'),'prima dell\'Evocazione oscura la Battaglia è chiusa');
- t.click(t.$('n2'));t.click(t.$('pr'));await t.adv(1500);
+ t.click(t.$('n2'));t.prestige();await t.adv(1500);
  ok(t.S().ach.pr===1&&t.S().ul.includes('bat')&&t.S().ul.includes('por')&&t.$('ulp').classList.contains('on'),'prima Evocazione oscura → Battaglia (e Portale) sbloccati');
  t.click(t.q('#ulp [data-a=go]'));ok(t.$('batV').classList.contains('on'),'«Andiamo!» apre la Battaglia');
  ok(t.errs.length===0,'sblocchi dopo l\'Evocazione: nessun errore JS '+t.errs.slice(0,2));}
@@ -297,7 +299,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  await t.adv(15000*5);ok(cnt(1)===0&&cnt(3)===0,'livello di unione 0: i mostri di livello 2 non si uniscono (livello 2: '+cnt(2)+')');
  t.click(t.$('u6'));await t.adv(15200);ok(t.S().up.m===1&&cnt(3)===1,'«Livello di unione» 1: ora si uniscono anche i livello 2');
  const a0=t.S().up.a;t.click(t.$('u3'));ok(t.S().up.a===a0+1&&/14\.5s/.test(t.$('u3').textContent),'«Velocità di unione»: 15s → 14,5s');
- t.click(t.$('n2'));t.click(t.$('pr'));await t.adv(600);ok(t.S().am===1&&t.S().up.a===0,'dopo l\'Evocazione oscura l\'unione automatica resta, i potenziamenti a monete si azzerano');
+ t.click(t.$('n2'));t.prestige();await t.adv(600);ok(t.S().am===1&&t.S().up.a===0,'dopo l\'Evocazione oscura l\'unione automatica resta, i potenziamenti a monete si azzerano');
  ok(t.errs.length===0,'unione automatica: nessun errore JS '+t.errs.slice(0,2));}
 
 // --- Playgama Bridge (simulato): messaggi, acquisti, account e condivisione
@@ -352,6 +354,45 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 {const mem={ml_save_v1:JSON.stringify({...base,c:777777,ls:1.8e12-1000})};const st=()=>({storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v}}});
  const t=await boot(null,{bridge:true,bx:st});await t.adv(600);ok(/7[78]\d\.\dK/.test(t.$('coins').textContent),'caricamento tramite bridge.storage ('+t.$('coins').textContent+')');}
 
+// --- la moneta nei testi non prende gli stili delle icone (<i>) del contenitore
+{const t=await boot({c:0,g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2'],introSeen:1});await t.adv(400);const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
+ const c=t.q('#ulpB .ico-coin'),px=c&&parseFloat(t.w.getComputedStyle(c).fontSize);ok(!!c&&c.nodeName!=='I'&&!(px>30),'premio dello sblocco: moneta grande come il testo');
+ t.w.document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'));const sp=t.q('#goal span');sp.innerHTML='Guadagna 🪙 35K';await t.flush();const g=t.q('#goal .ico-coin');
+ ok(!!g&&t.w.getComputedStyle(g).position!=='absolute','barra obiettivo: la moneta nel testo si vede');}
+// --- ogni pannello si apre dal suo pulsante e il suo «Chiudi» lo chiude (un commento aveva inghiottito quello della Squadra)
+{const t=await boot({...base,st:30,bs:30,wd:2,introSeen:1,ach:{...base.ach,wn:40},dl:dl0({last:dn}),ch:{t:5,own:{0:2,3:3},cp:{},ld:[0],pr:0,pl:0,n:1,free:1.8e12,adD:-1,adN:0}});await t.adv(800);
+ for(const [id,btn,cl] of [['ups','n2','closeUps'],['daily','tDaily','dClose'],['mis','tMis','misClose'],['col','tCol','cClose'],['trop','tTr','trClose'],['tm','tExp','tmClose'],['por','tPor','porClose'],['pas','tPas','pasClose'],['shop','tShop','shopClose'],['set','tSet','setClose'],['tow','bTow','towClose'],['tri','bTri','triClose'],['inv','bInv','invClose'],['sqp','team','sqClose']]){
+  t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$(btn));const a=t.$(id).classList.contains('on');t.click(t.$(cl));
+  ok(a&&!t.$(id).classList.contains('on'),'pannello '+id+': si apre e «Chiudi» lo chiude'+(a?'':' (non si è aperto)'))}
+ ok(t.qa('#porB .vtx i').length===3&&t.qa('#porB .vtx .q').length===3&&/Ombriel/.test(t.q('#towB .hro b').textContent)&&/Dullaghan/.test(t.q('#invB .hro b').textContent)&&/Mezzanotte/.test(t.q('#pasB .hro b').textContent),'vortice del Portale con tre leggendari in sagoma; Torre, Invasione e Pass mostrano il loro campione esclusivo');
+ const z=c=>{const e=t.w.document.createElement('div');e.className=c;t.$('app').appendChild(e);const v=+t.w.getComputedStyle(e).zIndex;e.remove();return v};
+ ok(['orb','shock','lvup','fly','cfly'].every(c=>z(c)<+t.w.getComputedStyle(t.$('por')).zIndex),'globi e lampi degli effetti passano sotto i pannelli aperti');
+ ok(t.errs.length===0,'pannelli: nessun errore JS '+t.errs.slice(0,2));}
+{const t=await boot({...base,introSeen:1,up:{l:3,d:2,o:1,a:2,c:8},dl:dl0({last:dn})});await t.adv(600);t.click(t.$('n2'));
+ ok(t.$('u4').classList.contains('mx')&&!t.$('u0').classList.contains('mx')&&t.$('upsH').textContent.length>10,'potenziamento al massimo evidenziato e suggerimento «tieni premuto» visibile');}
+{const t=await boot({...base,introSeen:1,g:[1,1,...z(18)],st:30,bs:30,dl:dl0({last:dn})});t.click(t.$('n1'));const seen=[];
+ for(let i=0;i<240&&!seen.length;i++){await t.adv(500);const s=t.q('.say.l');if(s&&/Troppo forte|Too strong/.test(s.textContent))seen.push(s.textContent,t.S().st)}
+ ok(seen.length===2&&seen[0].endsWith(' '+seen[1])&&seen[1]<29,'dopo 3 sconfitte il messaggio dice a quale livello si torna davvero ('+seen.join(' → ')+')');}
+
+// --- memoria della piattaforma lenta o in errore: mai ripartire da zero e scrivere sopra i progressi veri
+{const old=JSON.stringify({...base,c:777777,pt:5000,ls:1.8e12-1000}),rich=m=>{const s=JSON.parse(m.ml_save_v1);return s.c>=777777&&s.st>=8&&s.pt>=5000};
+ const slow=(mem,ms)=>(c,w)=>({storage:{get:k=>new Promise(r=>w.setTimeout(()=>r(mem[k]||null),ms)),set:async(k,v)=>{mem[k]=v}}});
+ {const mem={ml_save_v1:old},t=await boot(null,{bridge:true,bx:slow(mem,9000)});await t.adv(5500);t.w.dispatchEvent(new t.w.Event('pagehide'));
+  ok(mem.ml_save_v1===old,'piattaforma lenta: finché non risponde non si scrive nulla (prima il salvataggio vero veniva cancellato)');
+  await t.adv(40000);ok(rich(mem)&&/\d\d\d\.\dK|M/.test(t.$('coins').textContent),'piattaforma lenta: quando risponde si riprende dai progressi veri ('+t.$('coins').textContent+')');ok(t.errs.length===0,'piattaforma lenta: nessun errore JS '+t.errs.slice(0,2));}
+ {const mem={ml_save_v1:old};let n=0;const t=await boot(null,{bridge:true,bx:()=>({storage:{get:async k=>{if(k==='ml_save_v1'&&n++<2)throw new Error('rete');return mem[k]||null},set:async(k,v)=>{mem[k]=v}}})});
+  await t.adv(40000);ok(rich(mem),'lettura in errore due volte: si riprova e i progressi restano');}
+ {const mem={ml_save_v1:old},t=await boot(null,{});await t.adv(2000);t.w.bridge={initialize:async()=>{},platform:{language:'it',on(){},sendMessage:async()=>{},isAudioEnabled:true},advertisement:{on(){}},...slow(mem,9000)([],t.w)};
+  await t.adv(60000);ok(rich(mem),'Bridge arrivato tardi e memoria lenta: i progressi della piattaforma restano');}
+ {const mem={},t=await boot(null,{bridge:true,bx:()=>({storage:{get:async k=>{if(k==='ml_save_v1'&&!mem[k])throw new Error('chiave assente');return mem[k]||null},set:async(k,v)=>{mem[k]=v}}})});
+  t.click(t.$('spawn'));await t.adv(90000);ok(!!mem.ml_save_v1&&JSON.parse(mem.ml_save_v1).sp>=1,'chiave assente che dà errore: dopo aver provato la memoria si salva normalmente');}}
+// --- gioco che non parte: prima «Riprova», il reset chiede conferma e tiene una copia
+{const src=fs.readFileSync(P+'/index.html','utf8').match(/<script>\s*\/\/ Schermata di caricamento[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g,'');
+ const t=await boot({...base});await t.adv(2000);const w=t.w,b=w.document.createElement('div');b.id='boot';w.document.body.append(b);w.eval(src);w.__ready=0;w.__fatal(new Error('<img src=x> rotto'));
+ const rs=t.$('bootRs'),sv=w.localStorage.getItem('ml_save_v1');ok(!!t.$('bootRt')&&!b.querySelector('img')&&/rotto/.test(b.textContent),'gioco non partito: c\'è «Riprova» e il messaggio è mostrato come testo');
+ t.click(rs);ok(w.localStorage.getItem('ml_save_v1')===sv&&!!sv,'gioco non partito: un solo tocco non azzera il salvataggio');
+ t.click(rs);await t.flush();ok(w.localStorage.getItem('ml_save_v1')===null&&w.localStorage.getItem('ml_save_v1_old')===sv,'gioco non partito: il secondo tocco azzera, ma resta una copia');}
+
 // --- premio a ogni sblocco e offerta a tempo del Pacchetto iniziale (72 ore dopo la prima Evocazione oscura)
 {const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0,c:0},{});await t.adv(600);
  const t0=(t.S().ch&&t.S().ch.t)||0,c0=t.S().c;const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
@@ -368,4 +409,50 @@ for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'
  ok(!!t.$('coins').textContent&&t.errs.length===0&&t.$('coins').textContent.indexOf('NaN')<0,'salvataggio rovinato ('+nome+'): il gioco parte');
  if(nome==='missioni sporche'){t.click(t.$('tMis'));t.click(t.qa('#misTabs .b')[1]);ok(!/NaN|undefined/.test(t.$('misB').textContent)&&t.S().dl.wl.every(m=>m.n>=1&&m.p>=0&&m.p<=m.n),'missioni sporche: ripulite, niente NaN nella schermata')}
 }
+// --- bug trovati giocando nel browser: ognuno ha la sua prova
+{ // azzeramento dalla Battaglia: si torna al laboratorio (prima la schermata restava senza menu) e il Premium del Pass non si perde
+ const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),ch:{ps:{o:dn,s:0,xp:0,cl:[],cp:[],prem:1,dd:-1,dm:0,dw:0}}},{});await t.adv(600);t.click(t.$('n1'));
+ t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[1]);t.click(t.q('[data-a=rs]'));t.click(t.q('[data-a=rsOk]'));await t.adv(300);
+ ok(t.$('labV').classList.contains('on')&&!t.$('batV').classList.contains('on'),'azzeramento dalla Battaglia: si torna al laboratorio');
+ ok(t.S().ch&&t.S().ch.ps&&t.S().ch.ps.prem===1,'azzeramento: il Premium del Pass comprato resta');
+ ok(t.errs.length===0,'azzeramento: nessun errore JS '+t.errs.slice(0,2))}
+{ // Evocazione oscura: conferma con un secondo tocco, poi si riparte da un livello che si può vincere
+ const t=await boot({...base,g:[1,1,...z(18)],run:9e6,st:70,bs:70,ess:0,essT:0,pk:{s:0,a:0,o:0,g:0,b:0},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n2'));
+ t.click(t.$('pr'));ok(t.S().ach.pr===1&&/\?/.test(t.$('pr').textContent),'Evocazione oscura: il primo tocco chiede conferma ('+t.$('pr').textContent.slice(0,40)+')');
+ await t.adv(6000);ok(t.S().ach.pr===1&&!/\?/.test(t.$('pr').textContent),'…e dopo qualche secondo la richiesta si annulla da sola');
+ t.prestige();await t.adv(300);const s=t.S();ok(s.ach.pr===2&&s.bs===70&&s.st<40,'dopo l\'Evocazione si riparte dal livello '+s.st+' (record '+s.bs+'), non da uno impossibile');
+ t.click(t.$('n1'));const st0=t.S().st;await t.adv(20000);ok(t.S().st>=st0,'…e la squadra non continua a perdere (livello '+t.S().st+')');
+ ok(t.errs.length===0,'Evocazione oscura: nessun errore JS '+t.errs.slice(0,2))}
+{ // l'unione automatica non toglie di mano il mostro selezionato
+ const t=await boot({...base,am:1,up:{l:0,d:0,o:0,a:0,m:9},g:[2,2,2,5,...z(16)],introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);const c=t.qa('#grid .c');t.click(c[0]);
+ await t.adv(16000);ok(c[0].classList.contains('sel')&&t.S().g[0]===2&&t.S().g[1]===3,'unione automatica: il mostro selezionato resta selezionato, si uniscono gli altri ('+t.S().g.slice(0,4)+')')}
+{ // nido: il premio mostrato è quello che si riceve (calcolato alla partenza)
+ const t=await boot({...base,ae:0,introSeen:1,dl:dl0({last:dn}),inc:{r:[{k:1,t:1,st:1.8e12-9e6,b:10}],h:2,nes:1,k:[0,1,2,3]}},{});await t.adv(600);t.click(t.$('tExp'));t.click(t.qa('#tmTabs .b')[1]);
+ const txt=(t.q('#tmB [data-a=nc]').closest('.nr').querySelector('small').textContent.match(/[\d.]+[A-Z]*/)||[''])[0];t.click(t.q('#tmB [data-a=nc]'));await t.adv(10);const got=(t.$('toast').textContent.match(/[\d.]+[A-Z]*/)||['?'])[0];
+ ok(txt===got,'nido: premio mostrato = premio ricevuto ('+txt+' / '+got+')')}
+{ // due mostri nuovi uno dopo l'altro: la seconda scheda resta per tutto il suo tempo
+ const t=await boot({...base,g:[8,8,8,8,...z(16)],disc:Array(39).fill(0).map((_,i)=>i<8?1:0),dl:dl0({last:dn})},{});const c=t.qa('#grid .c'),cl=()=>t.$('cele').textContent;
+ t.click(c[0]);t.click(c[1]);const c1=cl();t.click(c[2]);t.click(c[3]);await t.adv(1800);t.click(c[1]);t.click(c[3]);const c2=cl();await t.adv(1500);
+ ok(c1&&c2!==c1&&t.$('cele').classList.contains('on'),'due mostri nuovi di fila: la seconda scheda non sparisce prima del tempo');await t.adv(1500);ok(!t.$('cele').classList.contains('on'),'…e poi si chiude')}
+{ // la finestra dell'offerta aspetta che si chiuda quella di uno sblocco
+ const pay=calls=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
+ const t=await boot({...base,g:[5,5,...z(18)],disc:[1,1,1,1,1,...z(34)],ach:{...base.ach,pr:0},ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});await t.adv(600);
+ t.click(t.$('n2'));t.prestige();await t.adv(4500);ok(!!t.q('#ulpB [data-a=go]'),'offerta: non copre la finestra «Nuova funzione sbloccata»');
+ for(let k=0;k<4&&t.q('#ulpB [data-a=go]')&&t.$('ulp').classList.contains('on');k++){t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true}));await t.adv(700)}
+ await t.adv(5000);ok(t.$('ulp').classList.contains('on')&&!!t.q('#ulpB [data-a=ofr]'),'…e compare dopo');ok(t.errs.length===0,'offerta: nessun errore JS '+t.errs.slice(0,2))}
+{ // pannello Squadra aperto: si aggiorna quando il laboratorio cambia
+ const t=await boot({...base,am:1,g:[4,4,3,2,...z(16)],up:{l:0,d:0,o:0,a:0,m:9},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n1'));t.click(t.$('team'));await t.adv(10);const h0=t.$('sqB').innerHTML;await t.adv(16000);
+ ok(t.$('sqp').classList.contains('on')&&t.$('sqB').innerHTML!==h0,'squadra: il pannello segue le unioni fatte nel frattempo')}
+{ // tastiera e mouse sul PC: Esc e clic fuori chiudono il pannello, la barra spaziatrice preme il pulsante attivo
+ const t=await boot({...base,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);const key=(k,el)=>{const e=new t.w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});(el||t.w.document.body).dispatchEvent(e);return e};
+ t.click(t.$('n2'));key('Escape');ok(!t.$('ups').classList.contains('on'),'Esc chiude i Potenziamenti');t.click(t.$('tMis'));key('Escape');ok(!t.$('mis').classList.contains('on'),'Esc chiude un pannello');
+ t.click(t.$('n2'));t.click(t.$('app'));ok(!t.$('ups').classList.contains('on'),'clic fuori dalla finestra: si chiude');
+ ok(!key(' ',t.$('spawn')).defaultPrevented&&key(' ').defaultPrevented,'spazio: preme il pulsante selezionato, ma non fa scorrere la pagina');ok(t.errs.length===0,'tastiera: nessun errore JS '+t.errs.slice(0,2))}
+{ // finestre dell'avvio una alla volta: introduzione, poi (chiusa quella) il bonus del giorno
+ const t=await boot({...base,introSeen:0,dl:dl0({last:dn-1})},{});await t.adv(4000);const n=()=>t.qa('.ov.on').map(x=>x.id).join();
+ ok(n()==='intro','avvio: una finestra sola alla volta ('+n()+')');t.click(t.q('#introOk'));await t.adv(1600);ok(n()==='daily','…poi il bonus del giorno ('+n()+')');ok(t.errs.length===0,'avvio: nessun errore JS '+t.errs.slice(0,2))}
+{ // tenere premuto un potenziamento lo compra più volte; al rilascio si ferma e non ne compra uno in più
+ const t=await boot({...base,c:1e9,up:{l:0,d:0,o:0,a:0},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n2'));const u=t.$('u0');t.down(u);await t.adv(1500);const l1=t.S().up.l;t.up(u);t.click(u);await t.adv(800);
+ ok(l1>=6&&t.S().up.l===l1,'potenziamento tenuto premuto: '+l1+' livelli, fermo al rilascio');await t.adv(400);t.down(u);t.up(u);t.click(u);ok(t.S().up.l===l1+1,'il tocco semplice compra un livello solo');
+ t.click(t.qa('#upsTabs .b')[1]);const b=()=>t.q('#upsBat [data-k=a]');t.down(b());await t.adv(1500);t.up(b());ok(t.S().ub.a>=6,'anche nella scheda Battaglia (i pulsanti si ridisegnano): '+t.S().ub.a+' livelli')}
 process.exit(fails?1:0);

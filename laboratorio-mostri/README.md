@@ -12,7 +12,9 @@ Gioco idle/merge per Playgama (Playgama Bridge v2).
 - `src/ui/` – schermate: `lab`, `battle`, `hud` (barra, potenziamenti, Evocazione oscura), `missions`, `collection`, `trophies`, `tree`, `rewards` (bentornato e forzieri), `events`, `ads`, `tutorial`, `settings`, `stats`, `common`, `meta` (Portale, Torre, Pass, Invasione, Album), `juice` (solo grafica: sfondo animato, scia delle fusioni, onde d'urto, proiettili della squadra, monete che volano al contatore)
 - `src/audio.js`, `src/save.js`, `src/loop.js` – suoni, salvataggio, ciclo di gioco
 - `scripts/sim-economy.mjs` – simulazione dell'economia (vedi «Test dell'economia»)
-- `src/style.css` – stile
+- `src/style.css` – stile (le sezioni più recenti sono in fondo: «Grafica 4.0» contiene scenario, arena, griglia e schermi piccoli)
+- `src/assets/` – moneta (`coin.svg`) e cerchio runico dell'arena (`ring.svg`), inclusi nel bundle
+- `public/scene.webp`, `scene2.webp`, `scene3.webp` – scenario del laboratorio, uno per mondo (~78 KB l'uno, si scarica solo quello del mondo raggiunto); `public/f/` – caratteri Fredoka e Nunito (cirillico), 50 KB, licenza OFL inclusa. Sono dichiarati nello `<style>` di `index.html`, così i percorsi restano relativi alla pagina
 - `public/playgama-bridge-config.json` – posizioni delle pubblicità: `prestige` e `world` (interstitial: solo alla Evocazione oscura e alla chiusura del messaggio «Nuovo mondo», mai durante la partita); `boost`, `bonus`, `daily`, `offline`, `chest`, `speed`, `pull` (evocazione del Portale), `pass` (Premium del pass) (rewarded). Finisce nella radice di `dist`
 - `dist/` – build pronta da caricare
 
@@ -37,9 +39,9 @@ Comprimi il **contenuto** di `dist` in uno zip, con `index.html` nella radice de
 - **Impostazioni** (⚙️): lingua (English, Italiano, Español, Français, 中文; scelta salvata), effetti e musica accesi/spenti separatamente, accesso alle statistiche e «Azzera il salvataggio» con conferma (restano lingua e audio, il tutorial riparte). L'audio è generato con WebAudio, nessun file: parte dopo il primo tocco e si spegne quando la piattaforma lo disattiva, durante le pubblicità e con la scheda in background.
 - **Statistiche** (da ⚙️): tempo giocato, unioni, uova, livelli vinti, mostro più alto, monete, Essenze, forzieri, eventi, abilità, serie, trofei.
 - **Collezione**: toccando un mostro scoperto si vede nome e una breve storia (`src/data/lore.js`).
-- **Missioni** (📋, schermata propria con 3 schede; logica in `src/game/missions.js`): **5 giornaliere** (sempre una di unioni + 4 a caso), **5 settimanali** (da lunedì) e **5 mensili** (mese del calendario), scelte tra i sistemi già sbloccati (unioni, unioni a mano, mostri dorati, uova, potenziamenti, eventi, livelli, abilità, forzieri, ordini, spedizioni, Portale, Evocazione oscura). Settimanali e mensili contengono sempre missioni di costanza («gioca in 5/20 giorni diversi», «completa 15/70 missioni giornaliere», «completa 10 settimanali», «riscuoti 20 bonus giornalieri») che non si finiscono in poche ore; se il periodo è già iniziato le quantità si scalano sui giorni rimasti. Premi: giornaliere 🪙 + 🎫1, settimanali 🪙×6 + 🔮1 + 🎫2, mensili 🪙×30 + 🔮4 + 🎫6; 📺 x2 con video (`mission`). I messaggi di vittoria, sconfitta, laboratorio pieno ecc. hanno più varianti (`VAR` in `text.js`).
+- **Missioni** (📋, schermata propria con 3 schede; logica in `src/game/missions.js`): **5 giornaliere** (sempre una di unioni + 4 a caso), **5 settimanali** (da lunedì) e **5 mensili** (mese del calendario), scelte tra i sistemi già sbloccati (unioni, unioni a mano, mostri dorati, uova, potenziamenti, eventi, livelli, abilità, forzieri, ordini, spedizioni, Portale, Evocazione oscura). Settimanali e mensili contengono sempre missioni di costanza («gioca in 5/20 giorni diversi», «completa 15/70 missioni giornaliere», «completa 10 settimanali», «riscuoti 20 bonus giornalieri») che non si finiscono in poche ore; se il periodo è già iniziato le quantità si scalano sui giorni rimasti. Quando ne basta una sola il testo è al singolare (testi `m1_*`). Premi: giornaliere 🪙 + 🎫1, settimanali 🪙×6 + 🔮1 + 🎫2, mensili 🪙×30 + 🔮4 + 🎫6; 📺 x2 con video (`mission`). I messaggi di vittoria, sconfitta, laboratorio pieno ecc. hanno più varianti (`VAR` in `text.js`).
 - **Unione automatica**: vedi «Unione automatica con le Essenze» più sotto.
-- **Battaglia**: nemici Veloci, Corazzati, Rigeneranti e boss con ingresso e furia sotto il 50%. Il **colpo a terra** del boss (ogni 5s) viene annunciato 1,6s prima: toccando l'arena lo si schiva e il boss resta stordito 2s, altrimenti la squadra perde il 10% della vita (nessun danno se il boss è stordito). Dopo 3 sconfitte di fila si torna al livello prima e si risale da soli; ◀ ▶ e **🔁 Farm** permettono di scegliere a mano un livello già raggiunto (il record resta in `S.bs`, `S.st` è il livello in corso; i forzieri dei boss si prendono solo alla prima vittoria).
+- **Battaglia**: nemici Veloci, Corazzati, Rigeneranti e boss con ingresso e furia sotto il 50%. Il **colpo a terra** del boss (ogni 5s) viene annunciato 1,6s prima: toccando l'arena lo si schiva e il boss resta stordito 2s, altrimenti la squadra perde il 10% della vita (nessun danno se il boss è stordito). Dopo 3 sconfitte di fila si torna al livello più alto che si può vincere (`winStage()` in `combat.js`; il messaggio dice quale) e si risale da soli; ◀ ▶ e **🔁 Farm** permettono di scegliere a mano un livello già raggiunto (il record resta in `S.bs`, `S.st` è il livello in corso; i forzieri dei boss si prendono solo alla prima vittoria).
 - **Battaglia offline**: mentre si è via la squadra continua a vincere livelli a metà velocità (con 3s di attesa tra l'uno e l'altro, senza forzieri); il risultato compare nella finestra «bentornato».
 - **Squadra ed elementi**: in battaglia combattono fino a 4 mostri del laboratorio (di default i più forti, con +30% di formazione); toccando la squadra si scelgono a mano. Ogni mostro ha un elemento proprio (tabella `ELM` in `combat.js`; i livelli 4, 5 e 6 coprono 🔥, 💧, 🌿) e ogni nemico ne ha uno: 🔥 batte 🌿, 🌿 batte 💧, 💧 batte 🔥 (+50% contro, -30% se svantaggiato).
 - **Abilità attive**: 🔥 Fiammata (danno 5x l'attacco), 💧 Onda curativa (+35% vita), 🌿 Spore stordenti (3,5s). Si sbloccano con un mostro di quell'elemento di livello 4+ in squadra. Si lanciano toccando (100%); se non le tocchi partono da sole dopo 6s al 60% (la cura solo se la squadra è ferita). «Abilità rapide» riduce le ricariche.
@@ -100,7 +102,7 @@ Tutto in `S.ch` (in `KEEP`: resta dopo l'Evocazione oscura). Il laboratorio rest
 - **Collezioni dei campioni** (scheda 🦸 della Collezione): 7 gruppi (per elemento, per rarità, speciali) con premio a metà e al completo; ogni collezione completa dà +3% di potenza a tutti i campioni. La scheda Campioni del Portale ha Tomi e Palestra in alto, filtri per elemento, ordine per rarità / livello / potenza e il livello su ogni carta.
 - **Pass stagionale** (🎟️): 28 giorni dal primo accesso del giocatore, 30 livelli da 230 PE. PE da unioni e vittorie (massimo 60 al giorno ciascuna), boss nuovi (15), missioni (25, settimanali 80, mensili 200), bonus giornaliero (30), piani della Torre (15). Gratis: biglietti, monete, figurine, equipaggiamento, Essenze ogni 10 livelli e al 30 il campione Conte Mezzanotte. Premium (👑, più ricco: biglietti, monete, Essenze, equipaggiamento raro): si compra per la stagione con il prodotto `pass_premium` (4,99 $) oppure ogni premio 👑 già raggiunto si ottiene guardando **5 video** accanto al premio (`pass`, avanzamento salvato in `ps.av`).
 - **Nemici e boss disegnati**: in `W` (`config.js`) un nemico può essere un'emoji o `'@nome'` (immagine `m/nome.webp`, vedi `ico()` in `core/util.js`). Mondo 1: 12 nemici (normali, veloci, corazzati, rigeneranti) e 4 boss; Mondo 2: 4 boss; Torre: boss propri (`tw`).
-- **Invasione dei boss** (⚔️, sabato e domenica): nemici +25% vita, monete x2, punti per ogni livello vinto (`ceil(livello/5)`, boss ×5). Classifica locale con 9 rivali che salgono durante il fine settimana in proporzione al livello che avevi all'inizio. A fine evento: 1° 30 🎫 + Dullaghan, 2°-3° 20 🎫 + Dullaghan, 4°-6° 10 🎫, gli altri 4 🎫 (se non riscosso, si riscuote da solo all'invasione successiva).
+- **Invasione dei boss** (⚔️, sabato e domenica, solo dopo lo sblocco al livello 30): nemici +25% vita, monete x2, punti per ogni livello vinto (`ceil(livello/5)`, boss ×5). Classifica locale con 9 rivali che salgono durante il fine settimana in proporzione al livello che avevi all'inizio. A fine evento: 1° 30 🎫 + Dullaghan, 2°-3° 20 🎫 + Dullaghan, 4°-6° 10 🎫, gli altri 4 🎫 (se non riscosso, si riscuote da solo all'invasione successiva).
 - **Spedizioni con campione**: si può mandare un campione libero (premio ×1,15…×1,8 secondo rarità e stelle, più la sua abilità «spedizione»); mentre è via non guida la squadra.
 - **Album di figurine** (dentro 📖 Collezione): 2 album da 9 (Laboratorio +5% guadagni, Spazio +5% attacco), l'ultima carta è rara. 3 doppioni si scambiano con una carta mancante; album completo = 25 🎫 e il bonus.
 - **Varianti dorate**: ogni uovo ha il 3% di uscire dorato e ogni unione a mano il 4% (×3 guadagni). Unendo due dorati il risultato resta dorato (`S.gv`, parallelo a `S.g`).
@@ -111,9 +113,9 @@ Tutto in `S.ch` (in `KEEP`: resta dopo l'Evocazione oscura). Il laboratorio rest
 
 ## Avvio robusto (correzioni «pagina bianca»)
 - **Doppio clic**: aprire l'`index.html` della radice (sorgente) reindirizza a `dist/index.html`. Il blocco `<!--DEV-ONLY-->` viene tolto dal build da `vite.config.js`, quindi non finisce nello zip per Playgama.
-- **Schermata di caricamento** (`#boot`) e **schermata d'errore** con «Azzera il salvataggio e riprova» (`window.__fatal`, in `index.html`): la pagina non resta mai bianca.
+- **Schermata di caricamento** (`#boot`) e **schermata d'errore** (`window.__fatal`, in `index.html`): la pagina non resta mai bianca. Il pulsante principale è «Riprova»; «Azzera il salvataggio» chiede un secondo tocco, vale anche per il salvataggio sulla piattaforma e lascia una copia in `ml_save_v1_old`.
 - **Playgama Bridge non bloccante**: script `async`; `main.js` lo attende al massimo 2,5s (niente attesa se il tag manca o il caricamento è fallito) e `initialize()` al massimo 4s.
-- **Salvataggio**: `sanitize()` in `save.js` corregge tipi sbagliati, `null` e valori fuori limite; `save()` non scrive finché `load()` non ha letto il salvataggio (`R.loaded`), così lo stato vuoto non sovrascrive quello vero durante l'avvio.
+- **Salvataggio**: `sanitize()` in `save.js` corregge tipi sbagliati, `null` e valori fuori limite; `save()` non scrive finché `load()` non ha letto il salvataggio (`R.loaded`), così lo stato vuoto non sovrascrive quello vero durante l'avvio. Con il Bridge serve anche che la piattaforma abbia risposto (`R.rd`): se `storage.get` è lento (oltre 5s) o dà errore il gioco parte lo stesso, ma `lateLoad()` continua a leggere e finché non ci riesce non si scrive nulla; appena arriva il salvataggio vero, se è più avanti della partita in corso, si riparte da quello. Negozio e acquisti da ripristinare aspettano (`settle()` in `main.js`).
 - **Tutorial**: il banner `#tut` è nel flusso della pagina e non copre più pulsanti e griglia.
 
 ## Avventure (`src/game/timers.js`, `src/ui/timers.js`)
@@ -129,7 +131,7 @@ Tutto è calcolato da `Date.now()`, senza server: i timer proseguono a gioco chi
 
 ## Controlli automatici
 - `npm test`: economia, regole (incl. `fmt`), logica dei timer (`scripts/timers.mjs`), coerenza testi it/en (`check-text.mjs`).
-- `npm run smoke`: flussi dell'interfaccia in jsdom (153 controlli, incl. sblocchi, unione automatica, video, banner, salvataggio solo con bridge.storage e Bridge simulato).
+- `npm run smoke`: flussi dell'interfaccia in jsdom (oltre 260 controlli, incl. sblocchi, unione automatica, video, banner, apertura e chiusura di ogni pannello, salvataggio solo con bridge.storage, piattaforma lenta o in errore e Bridge simulato).
 - `npm run fuzz [passi] [semi] [primo-seme]`: clic casuali su tutta l'interfaccia, salti di tempo di ore e salvataggi di partenza diversi; controlla errori JS, testi anomali (`NaN`, `undefined`) e valori impossibili nel salvataggio.
 
 ## Sblocchi a obiettivi e grafica 3.0 (`src/game/unlocks.js`)
@@ -165,8 +167,10 @@ Anche i potenziamenti arrivano man mano: Sonno profondo (mostro 5), Laboratorio 
 ### Cellulare, tablet e PC (in fondo a `style.css`)
 - **Cellulare in verticale**: colonna unica (la base).
 - **Tablet in verticale** (≥600px di larghezza): colonna fino a 720px, testi, icone e pulsanti più grandi.
-- **Orizzontale** (PC, tablet e cellulari girati, almeno 700px e più largo che alto): barra laterale a sinistra con monete, icone, obiettivo e navigazione; a destra il laboratorio (griglia centrata con vasche quasi quadrate) o la battaglia. I pannelli diventano finestre centrate con lo sfondo scurito.
-- **Cellulare girato** (altezza ≤520px): barra laterale compatta (solo icone) e laboratorio su 5 colonne.
+- **Orizzontale** (PC, tablet e cellulari girati, almeno 480px e più largo che alto): barra laterale a sinistra con monete, icone, obiettivo e navigazione; a destra il laboratorio o la battaglia. I pannelli diventano finestre centrate con lo sfondo scurito (un clic fuori o Esc le chiude).
+- **Cellulare girato** (altezza ≤520px): tre colonne, barra laterale compatta (solo icone), vasche o arena a tutta altezza, azioni a destra.
+- **Vasche**: `fitGrid()` in `ui/lab.js` prova da 3 a 10 colonne e sceglie quelle con le vasche più grandi per lo spazio che c'è (variabili `--gc`, `--gr`, `--cw`, `--ch`, `--cs` su `#grid`), quindi anche con «Laboratorio ampliato» i mostri non vengono tagliati.
+- **Schermi bassi**: prima di rimpicciolire l'arena si tolgono i testi secondari (suggerimento, statistiche, etichette).
 
 ## Unione automatica con le Essenze (`AM_COST`, `amInt`, `amMax` in `economy.js`)
 - Nei Potenziamenti la scheda **🔄 Unione automatica** costa **🔮 5** e si sblocca **per sempre** (`S.am`, resta anche dopo l'Evocazione oscura). Quando hai 5 Essenze la barra obiettivo lo suggerisce.
@@ -203,7 +207,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 
 ## Schermata di caricamento e moneta
 - **Caricamento** (`#boot` in `index.html`, `src/preload.js`): sopra l'illustrazione del laboratorio (`public/boot-v.webp` sul telefono, `boot-h.webp` sugli schermi larghi, ~175 KB l'una) il nome del gioco nella lingua del dispositivo e una barra «Caricamento dei mostri… 45%». Mentre l'SDK si avvia e il salvataggio si carica, si scaricano e decodificano tutte le 99 immagini dei mostri (`public/m`, ~3,3 MB, elenco preso da `CH` e `W`); solo alla fine la schermata sfuma e parte `game_ready` (la wiki vuole `game_ready` quando il gioco è davvero giocabile). Tetto di 25s con una rete lentissima. Il logo di Playgama compare prima e sparisce da solo dopo l'avvio dell'SDK.
-- **Moneta disegnata** (`src/assets/coin.svg`, inclusa nel bundle): al posto dell'emoji 🪙, brutta o mancante su molti dispositivi. `src/ui/coin.js` sostituisce ogni 🪙 che entra nella pagina con `<i class="ico-coin">`, quindi testi e traduzioni restano uguali.
+- **Moneta disegnata** (`src/assets/coin.svg`, inclusa nel bundle): al posto dell'emoji 🪙, brutta o mancante su molti dispositivi. `src/ui/coin.js` sostituisce ogni 🪙 che entra nella pagina con `<x-coin class="ico-coin">`, quindi testi e traduzioni restano uguali. Ha un elemento suo e non un `<i>` perché le schede ingrandiscono i loro `<i>` (icone, barre) e la moneta nei testi diventava gigante.
 
 ## Novità: trascinamento, mostri disegnati, Mondo 3, russo, suoni, premi
 - **Trascinare per unire** (`ui/lab.js`): si prende un mostro e lo si lascia su uno uguale (unione), su una cella vuota (spostamento) o su uno diverso (scambio). La cella sotto il dito si illumina (verde = unione). Il tocco su due celle funziona ancora.
@@ -215,3 +219,27 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - **Premio a ogni sblocco**: 10 minuti di guadagni e 🎫 1, mostrati nella finestra «Nuova funzione».
 - **Offerta a tempo**: il Pacchetto iniziale si compra per 72 ore dopo la prima Evocazione oscura (`S.iap.os`); in quel momento compare una volta «Offerta speciale!» (solo se la piattaforma ha il prodotto in vendita) e nel negozio c'è il conto alla rovescia.
 - `#app{overflow:clip}`: il browser non può più «spostare» il gioco portando in vista un elemento.
+
+## Grafica 4.0, comodità e correzioni (dicembre 2026)
+**Grafica**
+- **Scenario illustrato** dietro a tutto il gioco e nell'arena (finestra con la luna, scaffali, vasche), con un colore per ogni mondo; pannelli di vetro scuro, pulsanti più tridimensionali e lo stesso carattere delle copertine (Fredoka; Nunito per il russo).
+- **Battaglia rifatta**: nemico grande su una pedana runica del colore del suo elemento, vita con il numero sulla barra, passi verso il prossimo boss (● ● ● ● 👑), squadra a gettoni con la freccia ▲ di chi è in vantaggio, scritte di vittoria e sconfitta e annuncio del boss dentro l'arena (`say()`), raggi rossi dietro ai boss, abilità del colore del loro elemento con i secondi che mancano.
+- **Portale** con un vortice e tre leggendari del giorno, in sagoma finché non li si ha; **Torre, Invasione e Pass** si aprono con il campione esclusivo che si vince lì (`hero()` in `ui/meta.js`).
+- **Più leggera**: aloni e bagliori cambiano solo l'opacità invece di ridisegnare le ombre, le rotazioni lente vanno a scatti di 1/20 di secondo. Sul telefono il lavoro del processore è minore di prima nonostante gli effetti in più.
+
+**Comodità**
+- Tenere premuto «Evoca uovo» o un potenziamento a monete ripete l'azione (`hold()` in `ui/common.js`).
+- Scegliendo un mostro si illuminano quelli uguali; dopo 9 secondi senza fare nulla due mostri uguali saltellano.
+- Sul PC: Esc o un clic sullo sfondo scuro chiudono la finestra (prima il clic premeva i pulsanti che stavano dietro), barra spaziatrice e Invio premono il pulsante scelto.
+- L'Evocazione oscura chiede un secondo tocco; le finestre dell'avvio si aprono una per volta; i messaggi stanno in alto e non coprono più «Evoca uovo».
+
+**Correzioni** (quelle di logica hanno ognuna una prova in `scripts/`; l'impaginazione è stata controllata in Chromium, perché jsdom non la calcola)
+- Con la memoria della piattaforma lenta o in errore si ripartiva da zero e si cancellavano i progressi veri (vedi «Avvio robusto»).
+- Azzerare dalla Battaglia lasciava il gioco senza menu e cancellava il Premium del Pass.
+- Dopo l'Evocazione oscura la squadra perdeva per minuti contro il livello record.
+- L'unione automatica usava il mostro che si stava trascinando; la squadra scelta a mano perdeva i posti dei mostri uniti.
+- Fusione perfetta contata male per ordini ed evento; insegna dell'evento comprabile più volte; Invasione attiva prima dello sblocco.
+- Il nido mostrava un premio e ne dava un altro; Essenze e tempi senza formato; testi come «Apri 1 forzieri».
+- Moneta gigante nella finestra «Nuova funzione sbloccata» e nel Negozio, invisibile nella barra obiettivo; la descrizione dello sblocco diceva 3 missioni invece di 5.
+- La scheda «Nuovo mostro», i globi della squadra e i lampi dell'unione automatica passavano sopra i pannelli aperti; i colpi della battaglia si sentivano anche dal Portale.
+- Telefoni bassi o girati: nemico tagliato, arena schiacciata, mostri tagliati nelle vasche, ⚙️ fuori dallo schermo.

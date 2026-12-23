@@ -26,7 +26,8 @@ function claimD(){const i=dailyInfo();if(!i.can)return;const e=i.done===6?1:0;if
 function claim(k,i,x){const m=(lists()[k]||[])[i];if(!m||m.c||m.p<m.n)return;m.c=1;const r=REW[k],c=Math.floor(rBase()*r.c*x),t=r.t*x;
  give(c,r.e);addT(t);addTm(r.tm);psAdd(r.pe);if(k<2)prog(k?'wmis':'dmis',1);track('mission',{k,t:m.t});
  toast('🪙 +'+fmt(c)+(r.e?' · 🔮 +'+r.e:'')+' · 🎫 +'+t+(r.tm?' · 📘 +'+r.tm:''),k>0);sfx(k?'win':'claim');save(true)}
-const mText=m=>tr('m_'+m.t).replace('{n}',fmt(m.n)).replace('{e}',m.el===undefined?'':EL[m.el]);
+const ONE=['gold','chest','exp','pull','pr','days','wmis','bonus']; // missioni che possono chiedere una cosa sola: testo al singolare («Apri un forziere», non «Apri 1 forzieri»)
+const mText=m=>tr((m.n===1&&ONE.includes(m.t)?'m1_':'m_')+m.t).replace('{n}',fmt(m.n)).replace('{e}',m.el===undefined?'':EL[m.el]);
 function renderDaily(){const i=dailyInfo();let h='<div class="dc">🔥 '+tr('streak')+': <b>'+i.st+'</b> '+tr('days')+'</div><div class="dc">'+(i.sv?tr('shieldUse'):S.dl.sh?tr('shieldOn'):tr('shieldOff'))+'</div><div class="pips">';
  for(let k=0;k<7;k++)h+='<div class="pip'+(k<i.done?' done':'')+(i.can&&k===i.done?' cur':'')+'">'+(k===6?'🔮':'')+'x'+(1+.4*k).toFixed(1)+'</div>';
  h+='</div>';

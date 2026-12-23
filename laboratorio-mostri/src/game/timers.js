@@ -95,7 +95,7 @@ const evElNow=()=>((weekNum()%3)+3)%3;
 const evOn=()=>num(S.ev.wk,-1)===weekNum();
 const evKey=()=>'e'+weekNum();
 const evShop=()=>{const s=S.ev.sp[evKey()];return Array.isArray(s)?s:[]};
-const evBought=i=>evShop().includes(i);
+const evBought=i=>evShop().includes(i)||!!(SH[i]&&SH[i].hp&&S.dl.hp); // l'insegna 🎖️ è permanente: una volta sola, non una a settimana
 const evPrice=i=>Math.ceil(SH[i].c/(1+frac(S.ev.x)));
 const evCan=i=>{const it=SH[i];return !!it&&evOn()&&!evBought(i)&&num(S.ev.p,0)>=evPrice(i)&&(!it.champ||freeCell()>=0)};
 // Il campione della settimana è un mostro vicino al tuo migliore (mai fuori portata): tenerlo in laboratorio dà un bonus ai guadagni
@@ -129,8 +129,8 @@ const evnLeft=()=>S.ev.fn?Math.max(0,S.ev.fn.et-Date.now()):0,evnCost=()=>Math.c
 function evnBuy(){if(R.PZ||!evOn()||S.ev.fn)return false;const c=evnCost();if(S.c<c)return false;S.c-=c;const n=Date.now();S.ev.fn={st:n,et:n+EVN.dur};return true}
 function evnClaim(){if(!S.ev.fn||evnLeft()>0)return 0;S.ev.fn=null;evAdd(EVN.pt);return EVN.pt}
 function evSpeed(k){const x=S.ev[k];if(!x)return false;x.et=Math.max(Date.now(),x.et-EV_AD);return true}
-// Unione che crea il livello t: se è dell'elemento in festa conta verso il prossimo 💠
-function evMerge(t){if(!evOn()||elOf(t)!==S.ev.el)return;S.ev.mc=num(S.ev.mc,0)+1;if(S.ev.mc>=EV_MRG){S.ev.mc-=EV_MRG;evAdd(1)}}
+// Unione che crea il livello t (up: livello finale dopo una fusione perfetta): se è dell'elemento in festa conta verso il prossimo 💠
+function evMerge(t,up=t){if(!evOn()||(elOf(t)!==S.ev.el&&elOf(up)!==S.ev.el))return;S.ev.mc=num(S.ev.mc,0)+1;if(S.ev.mc>=EV_MRG){S.ev.mc-=EV_MRG;evAdd(1)}}
 // Traguardi della festa: premi per i 💠 GUADAGNATI nella settimana (anche se poi spesi nel negozio). Si riscuotono con un tocco.
 // t biglietti, co monete (× 5 minuti di guadagni), e Essenze, boost minuti di x2, egg uovo dell'evento nel nido
 const EVM=[{p:30,t:2},{p:100,co:4,tm:3},{p:200,e:2,t:2},{p:350,boost:30,t:3,tm:5},{p:550,co:12,e:2},{p:800,egg:1,e:3,t:5,tm:10}];
@@ -183,8 +183,9 @@ function ordFill(){if(S.tut<3||!S.g.some(Boolean))return;const l=ordList(),nx=S.
 const ordFree=()=>{const nx=Array.isArray(S.ord.nx)?S.ord.nx:S.ord.nx=[];nx.push(Date.now()+ORD_WAIT);nx.sort((a,b)=>a-b);nx.length=Math.min(nx.length,ORD_Q)};
 const ordOk=o=>!o.c&&!!o.d;
 // Da chiamare a ogni unione con il livello APPENA creato (tocco, «Unisci tutto», unione automatica). Ritorna true se un ordine è diventato riscuotibile.
-function onMerge(t){let hit=false;evMerge(t);
- for(const o of ordList())if(!o.c&&!o.d&&Date.now()<=o.et&&(o.k==='at'?t>=o.t:t===o.t)){o.d=1;hit=true}
+// up: livello finale se la fusione perfetta ne ha saltato uno: per gli ordini valgono tutti e due (la fortuna non deve far perdere un ordine)
+function onMerge(t,up=t){let hit=false;evMerge(t,up);
+ for(const o of ordList())if(!o.c&&!o.d&&Date.now()<=o.et&&(o.k==='at'?up>=o.t:t===o.t||up===o.t)){o.d=1;hit=true}
  return hit}
 // Essenze: una piccola quota di quelle del prestigio, mai un premio fisso
 // Premio contenuto (al massimo ~1 minuto di guadagno): gli ordini sono un extra per chi unisce, non la fonte principale di monete
@@ -254,7 +255,7 @@ const NID_SPEED=20*MIN; // nidi: un video toglie 20 minuti (i timer della festa 
 function nidSpeed(i){const n=S.inc.r[i];if(!n)return false;n.st-=NID_SPEED;return true}
 
 export {SEC,MIN,HOUR,DAY,OFF_CAP,SPEED,NID_SPEED,since,timersTick,ordersExpire,
- EXP,EXPN,expDur,expPow,expVal,expGain,expCoins,expLeft,expReady,expStart,expClaim,expSpeed,
+ EXP,EXPN,EXP_TM,expDur,expPow,expVal,expGain,expCoins,expLeft,expReady,expStart,expClaim,expSpeed,
  NEST,NID,nidK,nidMax,nidCost,nidDur,nidLeft,nidProg,nidGain,nidBusy,nidBuy,nidHatch,nidSpeed,
  EXCL,isExcl,GR,stMul,grDone,claimLong,onProg,
  ELN,EXCL_IC,weekNum,weekLeft,evElNow,evOn,evKey,EV_CATCH,EV_MRG,EV_DM,EV_WM,EVM,evMileOk,evMile,evMerge,EVX,EVN,EV_AD,evxLeft,evxStart,evxClaim,evnLeft,evnCost,evnBuy,evnClaim,evSpeed,evShop,evBought,evPrice,evCan,evCheck,evAdd,evBuy,elBonus,evMonBonus,evClock,evChampTier,SH,

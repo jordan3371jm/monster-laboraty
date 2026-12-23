@@ -3,7 +3,7 @@
 import {S,setS,def} from '../src/core/state.js';
 import {CH,PITY_R,PITY_L,MAXSTAR,GEARMAX} from '../src/data/champs.js';
 import * as M from '../src/game/meta.js';
-import {tAtk,tHp,eHp,faction} from '../src/game/combat.js';
+import {tAtk,tHp,eHp,faction,trait} from '../src/game/combat.js';
 import {inc,dayNum,PG1,pgain,mergePairs} from '../src/game/economy.js';
 let fails=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fails++};
 const fresh=(o={})=>{setS({...def(),...o});S.tut=3};
@@ -44,6 +44,11 @@ const D0=Date.now;const at=ms=>{Date.now=()=>ms};const back=()=>{Date.now=D0};
 {fresh();M.giveCh(LEG);for(let k=0;k<GEARMAX+10;k++)M.addGear(k%4);ok(M.ch().gear.length<=GEARMAX,'inventario al massimo '+GEARMAX+' pezzi (in più: smontati)');
  M.autoEquip();const eq=M.ch().eq[LEG];ok(eq&&eq.every(id=>id>0),'auto-equip riempie i 3 slot del capo');
  const a=tAtk(),id=eq[0];const v=M.salvage(id);ok(v>0&&M.ch().eq[LEG][0]===0&&tAtk()<=a,'smontare un pezzo equipaggiato lo toglie e dà monete')}
+// Un pezzo migliore addosso a un campione che non guida e non è nelle Prove passa al capo; quelli della squadra delle Prove restano dove sono
+{fresh();M.giveCh(LEG);for(let k=0;k<12;k++)M.addGear(k%4);const c=M.ch(),free=CH.map((_,i)=>i).filter(i=>!CH[i].ex&&i!==LEG).slice(0,4);free.forEach(i=>c.own[i]=1);c.ld=[LEG];c.tri.team=[free[0]];
+ c.gear.push({id:9001,s:0,r:3,v:99},{id:9002,s:1,r:3,v:98});c.eq[free[1]]=[9001,0,0];c.eq[free[0]]=[0,9002,0];M.autoEquip();
+ ok(c.eq[LEG][0]===9001&&c.eq[free[1]][0]===0,'auto-equip prende anche il pezzo migliore di un campione che non sta combattendo');
+ ok(c.eq[LEG][1]!==9002&&c.eq[free[0]][1]===9002,'…ma non tocca la squadra delle Prove dei Campioni')}
 // Torre: 3 tentativi, premi solo la prima volta nella giornata
 {fresh();S.g=[10,10,10,10];S.bs=8;M.twCheck();let t=0;while(M.twStart()){t++;for(let k=0;k<50;k++){const r=M.twFight();if(!r||!r.win)break;M.twPick(M.ch().tw.ch[0])}}
  ok(t===3&&M.ch().tw.tries===0&&!M.twStart(),'3 tentativi al giorno');const tk=M.ch().t;
@@ -62,7 +67,8 @@ const D0=Date.now;const at=ms=>{Date.now=()=>ms};const back=()=>{Date.now=D0};
  M.psBuy();ok(M.ch().ps.prem===1&&M.psClaim(3,1)!==null&&M.psAd(4)===null,'Premium comprato: premi 👑 riscuotibili, niente video')}
 // Invasione: attiva solo nel fine settimana, punti, classifica, premio a fine evento
 {fresh();S.bs=20;const d=dayNum(),dw=((d+3)%7+7)%7,sat=(d+(5-dw+7)%7)*864e5+new Date().getTimezoneOffset()*6e4;
- at(sat+12*3600e3);ok(M.ivOn(),'sabato: invasione attiva');ok(eHp(7)>Math.floor(30*Math.pow(1.45,6)),'durante l\'invasione i nemici hanno più vita');
+ at(sat+12*3600e3);ok(!M.ivOn()&&eHp(7)===Math.floor(30*Math.pow(1.45,6)*({fast:.75,heal:1.1}[trait(7)]||1))&&M.ivAdd(20,true)===0,'sabato, ma Invasione non ancora sbloccata: nemici normali e nessun punto');
+ S.ul=['inv'];ok(M.ivOn(),'sabato: invasione attiva');ok(eHp(7)>Math.floor(30*Math.pow(1.45,6)),'durante l\'invasione i nemici hanno più vita');
  M.ivAdd(20,true);M.ivAdd(20,false);ok(M.ch().iv.pts===24,'punti: boss ×5 (20+4)');ok(M.ivClaim()===null,'niente premio mentre l\'evento è in corso');
  M.ch().iv.pts=1e6;at(sat+3*864e5);ok(!M.ivOn(),'martedì: finita');const r=M.ivClaim();ok(r&&r.rank===1&&r.chr,'primo in classifica: Gorilla Invasore');ok(M.ivClaim()===null,'premio una volta sola');back()}
 // Album

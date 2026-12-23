@@ -119,4 +119,12 @@ let thrown=null;try{sanitize(def())}catch(e){thrown=e}
 ok(!thrown&&S.exp.run.every(e=>Number.isFinite(e.et)&&e.q>=0&&e.q<=2),'salvataggio rovinato: spedizioni riparate ('+(thrown?thrown.message:S.exp.run.length+' voci')+')');
 ok(S.inc.r.every(n=>n.st<=Date.now())&&T.ordList().every(x=>Number.isFinite(x.et)),'uova e ordini riparati, nessun orario nel futuro');
 ok(Number.isFinite(inc())&&inc()>=0,'i guadagni restano numeri validi');
+// --- Fusione perfetta (salta un livello): vale per gli ordini sia il livello creato sia quello saltato, ma conta UNA unione per l'evento
+{const mk=(t,k)=>{fresh();S.g=[8,7,6,5,4,3,2,1,...Array(20).fill(0)];const n=Date.now();S.ord.list=[{t,k,ic:'',st:n,et:n+3e5,c:0,d:0}]};
+ mk(5,'ex');ok(T.onMerge(5,6)&&S.ord.list[0].d===1,'fusione perfetta 4+4 → 6: soddisfa l\'ordine «esattamente 5»');
+ mk(6,'ex');ok(T.onMerge(5,6)&&S.ord.list[0].d===1,'…e anche «esattamente 6»');
+ mk(7,'at');ok(!T.onMerge(5,6)&&!S.ord.list[0].d,'…ma non «almeno 7»');
+ fresh();const el=S.ev.el,t=[2,3,4,5,6,7,8].find(x=>elOf(x)===el&&elOf(x+1)===el)||[2,3,4,5,6,7,8].find(x=>elOf(x)===el),c0=S.ev.mc||0;T.onMerge(t,t+1);ok((S.ev.mc||0)===c0+1,'per l\'evento della settimana una fusione perfetta conta una volta sola')}
+// Negozio dell'evento: l'insegna permanente (+1% guadagni) si compra una volta sola, anche nelle settimane dopo
+{fresh();S.g[0]=8;T.evCheck();S.ev.p=1e6;const i=T.SH.findIndex(x=>x.hp);ok(i>=0&&T.evCan(i),'insegna dell\'evento: comprabile la prima volta');S.dl.hp=1;ok(!T.evCan(i)&&T.evBought(i),'chi ha già l\'insegna non può ricomprarla (prima si perdevano i 💠)')}
 process.exit(fails?1:0);

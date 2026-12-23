@@ -1,9 +1,9 @@
 import {AU,aSync,actx} from './audio.js';
-import {sleep} from './core/dom.js';
+import {$,sleep} from './core/dom.js';
 import {K} from './data/config.js';
 import {R,S} from './core/state.js';
 import {tick} from './loop.js';
-import {load,save} from './save.js';
+import {lateLoad,load,save} from './save.js';
 import {startFight} from './ui/battle.js';
 import {applyLang,ui} from './ui/hud.js';
 import {draw} from './ui/lab.js';
@@ -34,7 +34,16 @@ addEventListener('pointerdown',()=>{R.lastTap=Date.now();actx();aSync()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 for(const e of ['gesturestart','gesturechange'])addEventListener(e,ev=>ev.preventDefault());
-addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()});
+// (la barra spaziatrice su un pulsante selezionato con Tab invece lo deve premere)
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeTop();return}
+ const el=e.target;if(e.key===' '&&el.closest&&el.closest('button'))return;
+ if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key)&&!/INPUT|TEXTAREA/.test(el.tagName))e.preventDefault()});
+// PC: Esc, o un clic sullo sfondo scuro intorno alla finestra, chiude quella più in alto. Si preme il suo stesso pulsante di chiusura,
+// così valgono le stesse regole (premio del bentornato riscosso, evocazione rivelata, sblocco successivo in coda…)
+const TOPW=[['ulp','#ulp'],['pull','#pull [data-a=ok]'],['wb','#wb [data-a=wc]'],['intro','#introOk']];
+function closeTop(){for(const[id,q]of TOPW)if($(id).classList.contains('on')){const b=document.querySelector(q);if(b)b.click();return}
+ const o=[...document.querySelectorAll('.ov.on,#ups.on')].pop(),b=o&&o.querySelector(':scope>button.b:last-child');if(b)b.click()}
+$('app').addEventListener('click',e=>{if(e.target===e.currentTarget)closeTop()});
 // L'app (o il browser del telefono) può chiudere la pagina senza visibilitychange: salvo anche qui
 for(const e of ['pagehide','freeze','beforeunload'])addEventListener(e,()=>save(true));
 
@@ -53,9 +62,15 @@ function hookBridge(){R.inited=true;
  // pausa della piattaforma: gioco e audio fermi, il tempo in pausa non conta
  try{window.bridge.platform.on(ev('PAUSE_STATE_CHANGED','pause_state_changed'),p=>{R.PZ=!!p;if(R.PZ)save(true);else{R.lastT=Date.now();R.lastO=Date.now()}aSync();syncPlay()})}catch(e){}}
 // Dopo game_ready: gameplay_started, classifica del livello record, acquisti da ripristinare e catalogo del negozio
-function ready(){try{if(R.inited)window.bridge.platform.sendMessage('game_ready')}catch(e){}syncPlay();lbScore();initShop()
- if(/^(exp|egg)_ready$/.test(launchPayload())&&has('exp'))setTimeout(openTm,1500)} // aperto da una notifica «spedizione/uovo pronto»: si va alle Avventure
+function ready(){try{if(R.inited)window.bridge.platform.sendMessage('game_ready')}catch(e){}syncPlay();
+ // classifica e negozio solo a salvataggio letto: gli acquisti da ripristinare devono finire nei progressi veri
+ settle().then(()=>{lbScore();initShop();if(/^(exp|egg)_ready$/.test(launchPayload())&&has('exp'))setTimeout(openTm,1500)})} // aperto da una notifica «spedizione/uovo pronto»: si va alle Avventure
+// Salvataggio della piattaforma non ancora letto (memoria lenta, o Bridge arrivato tardi): appena arriva, se è più avanti della partita in corso si riparte da quello
+async function settle(){if(!R.inited||R.rd)return;const v=await lateLoad();if(v){await load(v);R.lastT=Date.now();if(LANGS.includes(S.lp))R.lang=S.lp;redraw()}save(true)}
 const redraw=()=>{ulMigrate();dayCheck();startFight();applyLang();tutDraw();aSync();draw();drawTimers();ui()};
+// Finestre dell'avvio (introduzione, bonus del giorno): una per volta. Se ce n'è già una aperta o in arrivo (bentornato, sblocchi, offerta)
+// si aspetta che venga chiusa, al massimo per un minuto: prima si aprivano una sopra l'altra.
+const whenFree=(f,ms,n=85)=>setTimeout(()=>{if(document.querySelector('.ov.on,#ups.on')||R.ulT||R.ulq.length){if(n)whenFree(f,700,n-1)}else f()},ms);
 async function boot(){
  try{if(await waitBridge(5000)){initP=Promise.resolve(window.bridge.initialize());
   await Promise.race([initP,sleep(6000).then(()=>{throw 0})]);hookBridge();R.lang=pickLang(window.bridge.platform.language)}}catch(e){}
@@ -63,20 +78,16 @@ async function boot(){
  try{await load();R.loaded=true;R.lastT=Math.min(S.ls,Date.now());initAnalytics();
   if(LANGS.includes(S.lp))R.lang=S.lp; // lingua scelta nelle impostazioni
   redraw();setInterval(tick,250);
-  if(S.tut>=3&&!S.introSeen&&has('exp'))setTimeout(()=>{S.introSeen=1;openIntro()},900); // una sola volta: spiega i timer da riscuotere
+  if(S.tut>=3&&!S.introSeen&&has('exp'))whenFree(()=>{if(!S.introSeen){S.introSeen=1;openIntro()}},900); // una sola volta: spiega i timer da riscuotere
  }catch(e){console.error(e);if(window.__fatal)window.__fatal(e);return} // mai pagina bianca: messaggio con pulsante di reset
  await preWait(bootProgress,S.wd,chState().ld.map(form)); // schermata di caricamento: nemici del mondo raggiunto e capisquadra (al massimo 25s)
  window.__ready=1;const bt=document.getElementById('boot');if(bt){bootProgress(1,1);bt.classList.add('out');setTimeout(()=>bt.remove(),500)}
- if(S.tut>=3&&has('day')&&dailyInfo().can)setTimeout(()=>{if(!R.dlgShown){R.dlgShown=true;openDaily()}},1200);
+ if(S.tut>=3&&has('day')&&dailyInfo().can)whenFree(()=>{if(!R.dlgShown&&dailyInfo().can){R.dlgShown=true;openDaily()}},1200);
  if(R.inited)ready();else{syncPlay();initShop();lateBridge()}}
-// Bridge arrivato tardi: lo collego e, se il salvataggio della piattaforma ha più tempo di gioco di quello partito in locale
-// (es. l'app ha cancellato i dati del browser), riparto da quello. Poi salvo subito anche sulla piattaforma.
+// Bridge arrivato tardi: lo collego; settle() recupera i progressi della piattaforma (es. l'app ha cancellato i dati del browser) e poi si salva lì
 async function lateBridge(){const t0=Date.now();
  while(!window.bridge&&!window.__bridgeFail&&Date.now()-t0<60000)await sleep(1000);
  if(!window.bridge||R.inited)return;
  try{await (initP||window.bridge.initialize())}catch(e){return}
- hookBridge();let cl=null;
- try{const r=await Promise.race([window.bridge.storage.get(K),sleep(5000).then(()=>null)]);cl=typeof r==='string'?JSON.parse(r):r}catch(e){}
- if(cl&&Array.isArray(cl.g)&&(cl.pt||0)>(S.pt||0)){await load();R.lastT=Date.now();if(LANGS.includes(S.lp))R.lang=S.lp;redraw()}
- save(true);ready()}
+ hookBridge();ready()}
 boot().catch(e=>{console.error(e);if(window.__fatal)window.__fatal(e)});

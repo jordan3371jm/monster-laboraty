@@ -69,4 +69,16 @@ fresh();S.g[0]=S.g[1]=S.g[2]=S.g[3]=12;const h0=tHp(),a0=tAtk(1);S.essT=1000;ok(
 {fresh();const {mult:m0}=await import('../src/game/economy.js');const a=m0();S.up.l=10;ok(Math.abs(m0()/a-1.5)<1e-9,'Laboratorio: +5% a livello (10 livelli = ×1,5)');
  S.up.l=0;S.sp=150;const c0=spCost();S.up.d=10;ok(Math.abs(spCost()/c0-Math.pow(.98,10))<.01,'Sconto uova: -2% a livello');
  let ok2=true;for(const u of UP)for(let l=0;l<Math.min(u.max,60);l++)if(!(u.cost(l+1)>u.cost(l)))ok2=false;ok(ok2,'i costi dei potenziamenti crescono sempre')}
+// Dopo l'Evocazione oscura (squadra di due uova al livello 70) si riparte dal livello più alto che la squadra può vincere, non da quello record
+{const {winStage}=await import('../src/game/combat.js');
+ fresh({st:70,bs:70});S.g[0]=S.g[1]=1;const w=winStage(70);ok(w>=1&&w<10&&isFinite(fightTime(w))&&!isFinite(fightTime(70)),'squadra di 2 uova al livello 70: si riparte dal livello '+w+' (vincibile)');
+ fresh({st:9,bs:9});S.g[0]=S.g[1]=S.g[2]=S.g[3]=13;ok(winStage(9)===9,'squadra forte: resta al livello attuale');
+ fresh({st:5,bs:5});S.g.fill(0);ok(winStage(5)===1,'senza mostri: livello 1, nessun errore')}
+// Unione automatica: le celle da saltare (mostro in mano o selezionato) non si toccano
+{const {mergePairs}=await import('../src/game/economy.js');
+ const g=[2,2,2,0],gv=[0,0,0,0];const m=mergePairs(g,gv,38,1,[0]);ok(m.length===1&&g[0]===2&&g[1]===3&&g[2]===0,'unione automatica: il mostro che si sta trascinando non viene usato ('+g+')');
+ const h=[2,2,0];ok(mergePairs(h,[0,0,0],38,1,[1]).length===0&&h[0]===2&&h[1]===2,'se resta un solo mostro libero non si unisce niente')}
+// Squadra scelta a mano: se un mostro scelto è stato unito, il suo posto passa al più forte rimasto (prima la squadra restava in 2)
+{fresh();[9,7,6,5].forEach((t,i)=>S.g[i]=t);S.sq=[8,8,7,6];const q=squad();ok(q.length===4&&q.includes(9)&&q.includes(7)&&q.includes(6),'squadra manuale: i posti dei mostri uniti si riempiono ('+q+')');
+ S.sq=[7,5];ok(squad().length===2&&squad().join()==='7,5','…ma chi ha scelto solo due mostri combatte con quei due')}
 process.exit(fails?1:0);
