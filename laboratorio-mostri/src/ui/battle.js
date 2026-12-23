@@ -20,7 +20,7 @@ import * as Ul from '../game/unlocks.js';
 import {bossMul,bossStun,cdMul,goldMul,ivAdd,ivOn,leaders,psAdd,slamMul} from '../game/meta.js';
 
 // dt = fino a quando il tocco dell'arena vale solo come schivata (non apre il pannello Squadra)
-const F={eh:0,th:0,wait:0,st:0,dm:0,stun:0,sl:0,wn:false,dd:false,dt:0,lose:0,cd:[0,0,0],rd:[0,0,0]};
+const F={eh:0,th:0,wait:0,st:0,dm:0,stun:0,sl:0,wn:false,dd:false,dt:0,nw:1,lose:0,cd:[0,0,0],rd:[0,0,0]};
 ['arena','en','team'].forEach(id=>$(id).addEventListener('animationend',e=>{if(['shake','enter','slam','hurt'].includes(e.animationName))e.currentTarget.classList.remove(e.animationName)}));
 const en0=$('en');
 const onB=()=>$('batV').classList.contains('on');
@@ -29,7 +29,7 @@ const eName=s=>{const x=eEmo(s);return typeof x==='string'&&x[0]==='@'?cName(x.s
 // Scritta grande nell'arena (vittoria, sconfitta, arriva il boss): sostituisce i messaggi che prima coprivano anche gli altri pannelli.
 // Se si sta guardando un'altra schermata la battaglia va avanti in silenzio: cambia solo il numero del livello in alto.
 function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),1700)}
-function startFight(){F.st=S.st;if(!S.fm&&S.st>=S.bs&&Ul.has('bat'))levelStart(S.st);F.eh=eHp(S.st);F.th=tHp();F.wait=0;F.dm=0;F.stun=0;F.sl=0;F.wn=false;F.dd=false;
+function startFight(){F.st=S.st;if(!S.fm&&S.st>=S.bs&&Ul.has('bat'))levelStart(S.st);F.eh=eHp(S.st);F.th=tHp();F.wait=0;F.dm=0;F.stun=0;F.sl=0;F.wn=false;F.dd=false;F.nw=1;
  if(isBoss(S.st))F.stun=bossStun(); // Leone Reale: il boss parte stordito
  $('en').classList.remove('die');fx($('en'),'enter');if(isBoss(S.st)){fx($('arena'),'shake');if(onB()){sfx('boss');say('<small>👑 '+tr('boss')+'</small>'+eName(S.st),'k')}}}
 function hitFx(d,sp,crit){if(!onB())return;const e=document.createElement('div');e.className='dm'+(crit?' crit':sp?' sp':'');e.textContent=sp?sp:'-'+fmt(d);e.style.left=(35+Math.random()*30)+'%';e.style.top='32%';$('arena').appendChild(e);setTimeout(()=>e.remove(),950);const n=$('en');n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}
@@ -65,7 +65,7 @@ function fight(dt){
  else if(F.th<=0){if(s>=S.bs&&!S.fm)levelFail(s);F.wait=2.5;let t=trv('lose');
   // dopo RETREAT sconfitte di fila si torna al livello più alto che la squadra può vincere (non solo a quello prima: dopo l'Evocazione
   // oscura o con mostri più deboli si perdeva per decine di livelli di seguito), poi si risale da soli
-  if(++F.lose>=RETREAT&&s>1){F.lose=0;S.st=winStage(s-1);t=tr('retreat')}
+  if(++F.lose>=RETREAT&&s>1){F.lose=0;S.st=winStage(s-1);t=tr('retreat').replace('{n}',S.st)}
   if(onB()){say(t,'l');sfx('lose');fx($('team'),'hurt')}}}
 function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);setT('stg',(ivOn()?'🔥 ':'⚔️ ')+'<span>'+tr('stage')+' </span>'+s+(S.bs>s?' · 🏁'+S.bs:'')); // <span>: la parola «Livello» si nasconde sugli schermi stretti
  if(!onB())return;
@@ -78,14 +78,15 @@ function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);setT('stg',(ivOn()?'🔥 '
  const p=(s-1)%5;setT('tag','<i>'+EL[eEl(s)]+'</i><b>'+eName(s)+'</b><span class="bps" title="'+(b?tr('boss'):tr('toBoss').replace('{n}',4-p))+'">'+[0,1,2,3].map(k=>'<i class="'+(k<p?'on':k===p?'cu':'')+'"></i>').join('')+'<em'+(b?' class="cu"':'')+'>👑</em></span>');
  setT('trt',(b?'<span class="k">👑 '+tr('boss')+'</span>'+(F.eh<eHp(s)*.5?'<span class="r">'+tr('enr')+'</span>':''):tt!=='n'?'<span>'+tr('t_'+tt)+'</span>':'')+(F.stun>0?'<span class="s">💫</span>':''));
  txt('enm',fmt(Math.max(F.eh,0))+' / '+fmt(eHp(s)));
- const ew=Math.max(0,F.eh/eHp(s)*100)+'%';$('ehb').style.width=ew;$('eh').style.setProperty('--g',ew); // --g: barra «fantasma» che segue in ritardo
+ const ew=Math.max(0,F.eh/eHp(s)*100)+'%',eb=$('eh');if(F.nw)eb.classList.add('nt');$('ehb').style.width=ew;eb.style.setProperty('--g',ew); // --g: barra «fantasma» che segue in ritardo
+ if(F.nw){F.nw=0;void eb.offsetWidth;eb.classList.remove('nt')} // nemico nuovo: la barra è subito piena (prima si riempiva piano mentre il numero era già al massimo)
  const h=tHp(),tw=h?Math.max(0,Math.min(1,F.th/h))*100+'%':'0%';$('thb').style.width=tw;$('th').style.setProperty('--g',tw);$('th').classList.toggle('low',h>0&&F.th<h*.3);txt('thn',h?'❤️ '+fmt(Math.max(F.th,0))+' / '+fmt(h):'');
  // abilità: si vedono solo quelle sbloccate (niente riga di lucchetti all'inizio)
  let any=0;for(let i=0;i<3;i++){const on=skOn(i),k=$('sk'+i),rdy=on&&F.cd[i]<=0&&F.wait<=0;if(on)any=1;
   k.style.display=on?'':'none';k.classList.toggle('lock',!on);k.classList.toggle('rdy',rdy);k.firstChild.style.width=on?(F.cd[i]>0?(1-F.cd[i]/(SK[i].cd*(1-.08*S.pk.a)*cdMul()))*100:100)+'%':'0%';
   setT('skl'+i,on?'<em>'+SK[i].ic+'</em><span>'+tr('sk'+i)+'</span>'+(F.cd[i]>0?'<u>'+Math.ceil(F.cd[i])+'s</u>':''):'🔒 '+EL[i])}
  $('sks').style.display=any?'':'none';setT('skh',any&&S.ach.ab<25?tr('skHint'):''); // il suggerimento serve solo le prime volte
- setT('team',(leaders().length?'<span class="ldr">'+leaders().map(i=>ci(i)).join('')+'<sup>👑</sup></span>':'')+(squad().map(t=>{const m=advM(elOf(t),eEl(s));return'<span class="m'+(m>1?' up':m<1?' dn':'')+'">'+E[t-1]+'<sup>'+EL[elOf(t)]+'</sup></span>'}).join('')||'<span class="nt0">'+tr('noteam')+'</span>')+'<small class="ed">✏️ '+(S.sq.length?tr('sqMan'):tr('sqAutoL'))+'</small>');
+ setT('team',(leaders().length?'<span class="ldr">'+leaders().map(i=>ci(i)).join('')+'<sup>👑</sup></span>':'')+(squad().map(t=>{const m=advM(elOf(t),eEl(s));return'<span class="m'+(m>1?' up':m<1?' dn':'')+'" style="--h:'+hueOf(t)+'">'+E[t-1]+'<sup>'+EL[elOf(t)]+'</sup></span>'}).join('')||'<span class="nt0">'+tr('noteam')+'</span>')+'<small class="ed">✏️ '+(S.sq.length?tr('sqMan'):tr('sqAutoL'))+'</small>');
  txt('ts','⚔️ '+tr('atk')+' '+fmt(tAtk(),1)+'/s  ·  🎯 '+Math.round(critC()*100)+'% ×'+critD().toFixed(1)+(regen()>0?'  ·  💚 '+(regen()*100).toFixed(1)+'%/s':'')+'  ·  +'+Math.round(3*(S.bs-1))+'% '+tr('stb')+(faction()>1?'  ·  🔰 '+tr('facB')+' +'+Math.round((faction()-1)*100)+'%':''))}
 function renderSq(){const sq=squad(),cnt={};S.g.filter(Boolean).forEach(t=>cnt[t]=(cnt[t]||0)+1);sq.forEach(t=>cnt[t]--);
  const chip=(t,a,x,sm)=>'<button class="sqc f" data-a="'+a+'" '+x+' style="--h:'+hueOf(t)+'"><i>'+E[t-1]+'</i><small>'+sm+'</small></button>';
@@ -93,7 +94,8 @@ function renderSq(){const sq=squad(),cnt={};S.g.filter(Boolean).forEach(t=>cnt[t
  +'<div class="dh">'+tr('sqAv')+'</div><div class="sqs av">'+Object.keys(cnt).map(Number).filter(t=>cnt[t]>0).sort((a,b)=>b-a).map(t=>chip(t,'add','data-t="'+t+'"',EL[elOf(t)]+' ×'+cnt[t])).join('')+'</div>'
  +'<button class="b'+(S.sq.length?'':' g')+'" data-a="auto">'+tr('sqAuto')+'</button>';
  setT('sqB',h)}
-$('team').onclick=()=>{if(F.wn||Date.now()<F.dt)return;renderSq();$('sqp').classList.add('on')}; // durante l'avviso del boss il tocco è una schivata$('sqClose').onclick=()=>$('sqp').classList.remove('on');
+$('team').onclick=()=>{if(F.wn||Date.now()<F.dt)return;renderSq();$('sqp').classList.add('on')}; // durante l'avviso del boss il tocco è una schivata
+$('sqClose').onclick=()=>$('sqp').classList.remove('on');
 $('sqB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,sq=squad();
  if(a==='auto')S.sq=[];
  else if(a==='rm'){sq.splice(+b.dataset.i,1);S.sq=sq}

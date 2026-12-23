@@ -10,7 +10,7 @@ import {inter} from './ads.js';
 import {drawB,renderSq,startFight} from './battle.js';
 import {UB,ub,critC,critD,regen,winStage} from '../game/combat.js';
 import {colNew,renderCol} from './collection.js';
-import {hold,onTab,pickTab,setT,tabs,toast} from './common.js';
+import {hold,onTab,pickTab,setT,tabs,toast,txt} from './common.js';
 import {draw,hint} from './lab.js';
 import {dailyInfo,misNew,prog,renderDaily,renderMis} from './missions.js';
 import {renderSet} from './settings.js';
@@ -80,7 +80,9 @@ function ui(){const b=Date.now()<S.boost;
  {const l=Math.ceil((S.amAd-Date.now())/1000);$('a3').style.display=S.am?'none':'';setT('a3',l>0?'🔄 '+mmss(l):tr('a3'))}
  const ma=S.am,cdl=Math.ceil((R.mallT-Date.now())/1000);$('mall').style.display=ma?'block':'none';setT('mall',tr('mall')+(cdl>0?' '+cdl+'s':''));$('mall').disabled=cdl>0;
  UP.forEach((u,i)=>{const l=S.up[u.k],m=l>=u.max,c=u.cost(l);
- setT('u'+i,`<i>${UPI[i]}</i><span><b>${tr('u'+i)} <em>${tr('lvl')} ${l}</em></b><small>${tr('u'+i+'d')}${upNow(u.k,l)}${u.k==='a'?' · '+amInt()+'s':''}${u.k==='m'?' · ≤ '+tr('lvl')+' '+amMax():''}</small></span><strong>${m?tr('max'):'🪙 '+fmt(c)}</strong>`);$('u'+i).disabled=m||S.c<c});
+ setT('u'+i,`<i>${UPI[i]}</i><span><b>${tr('u'+i)} <em>${tr('lvl')} ${l}</em></b><small>${tr('u'+i+'d')}${upNow(u.k,l)}${u.k==='a'?' · '+amInt()+'s':''}${u.k==='m'?' · ≤ '+tr('lvl')+' '+amMax():''}</small></span><strong>${m?tr('max'):'🪙 '+fmt(c)}</strong>`);$('u'+i).disabled=m||S.c<c;$('u'+i).classList.toggle('mx',m)});
+ // suggerimento sull'acquisto a raffica, finché non si è comprato abbastanza da conoscerlo
+ txt('upsH',UP.reduce((s,u)=>s+S.up[u.k],0)<60?tr('holdH'):'');
  const pg=pgain(),ask=pg>0&&Date.now()<R.prC;$('pr').classList.toggle('r',ask);
  setT('pr',ask?`<b>⚠️ ${tr('prAsk')}</b><br><small>${tr('prAskD')}</small>`:`<b>${tr('pr')}</b><br><small>${tr('prd')}</small><br>${pg>0?tr('get')+' 🔮 '+fmt(pg)+'<br><small>'+tr('prPrev').replace('{a}',xf(essMult(S.essT+pg))).replace('{b}',xf(essMult(S.essT)))+'</small>':tr('need')+' ('+fmt(S.run)+'/'+fmt(pgN())+')'}`);$('pr').disabled=pg<1;
  const di=dailyInfo();$('tDaily').classList.toggle('n',di.can);$('tMis').classList.toggle('n',misNew());
@@ -97,7 +99,7 @@ const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\
 function applyLang(){document.documentElement.lang=R.lang;document.title=tr('gameT');$('a1').textContent=tr('a1');$('a2').textContent=tr('a2');lbl('n0',tr('n0'));lbl('n1',tr('n1'));lbl('n2',tr('n2'));
  lbl('tPor',tr('lb_por'));lbl('tShop',tr('lb_shop'));$('shopT').textContent='🛒 '+tr('shopT');$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
  $('sqT').textContent=tr('sqT');$('sqClose').textContent=tr('close');lbl('tTr',tr('trb'));$('trT').textContent=tr('trT');$('trClose').textContent=tr('close');
- lbl('tDaily',tr('dly'));lbl('tMis',tr('lb_mis'));$('misT').textContent='📋 '+tr('misT');$('misClose').textContent=tr('close');lbl('tCol',tr('colb'));$('dT').textContent=tr('dT');$('cT').textContent=tr('colT');$('dClose').textContent=tr('close');$('cClose').textContent=tr('close');
+ lbl('tDaily',tr('dly'));lbl('tMis',tr('lb_mis'));$('misT').textContent='📋 '+tr('misT');$('misClose').textContent=tr('close');lbl('tCol',tr('lb_col'));$('dT').textContent=tr('dT');$('cT').textContent=tr('colT');$('dClose').textContent=tr('close');$('cClose').textContent=tr('close');
  $('tmT').textContent=tr('introT');$('tmClose').textContent=tr('close');$('tExp').title=tr('expT');
  $('tMute').setAttribute('aria-label',tr('setAud'));$('tSet').setAttribute('aria-label',tr('setT').replace(/^\S+\s/,''));
  $('setT').textContent=tr('setT');$('setClose').textContent=tr('close');$('statT').textContent=tr('statT');$('statClose').textContent=tr('close');metaLang()}
@@ -123,7 +125,7 @@ function openUps(){const av=upAvail();if(R.tabGo!==undefined){upTab=av.includes(
 onTab('upsTabs',k=>{upTab=upAvail()[k]??0;sfx('tap');upsTabs()});
 // Scheda Battaglia: valore attuale accanto a ogni potenziamento
 const ubNow=k=>{const l=ub(k);return k==='a'||k==='h'||k==='g'?'+'+10*l+'%':k==='c'?Math.round(critC()*100)+'%':k==='d'?'×'+critD().toFixed(1):(regen()*100).toFixed(1)+'%/s'};
-function renderUb(){setT('upsBat',UB.map(u=>{const l=ub(u.k),m=l>=u.max,c=u.cost(l);return '<button class="b" data-k="'+u.k+'"'+(m||S.c<c?' disabled':'')+'><i>'+u.ic+'</i><span><b>'+tr('ub_'+u.k)+' <em>'+tr('lvl')+' '+l+'</em></b><small>'+tr('ub_'+u.k+'d')+' · '+ubNow(u.k)+'</small></span><strong>'+(m?tr('max'):'🪙 '+fmt(c))+'</strong></button>'}).join(''))}
+function renderUb(){setT('upsBat',UB.map(u=>{const l=ub(u.k),m=l>=u.max,c=u.cost(l);return '<button class="b'+(m?' mx':'')+'" data-k="'+u.k+'"'+(m||S.c<c?' disabled':'')+'><i>'+u.ic+'</i><span><b>'+tr('ub_'+u.k)+' <em>'+tr('lvl')+' '+l+'</em></b><small>'+tr('ub_'+u.k+'d')+' · '+ubNow(u.k)+'</small></span><strong>'+(m?tr('max'):'🪙 '+fmt(c))+'</strong></button>'}).join(''))}
 $('upsBat').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const u=UB.find(x=>x.k===b.dataset.k);if(!u)return;const l=ub(u.k),c=u.cost(l);if(l>=u.max||S.c<c)return;
  S.c-=c;S.ub[u.k]=l+1;prog('upg',1);sfx('claim');track('ub_'+u.k);save();renderUb();ui()};
 function show(v){['labV','batV'].forEach((id,i)=>{$(id).classList.toggle('on',i===v);$('n'+i).classList.toggle('on',i===v)});if(v===1){tutNext(3);track('first_battle')}ui()}

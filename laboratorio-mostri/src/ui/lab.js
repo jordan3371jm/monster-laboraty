@@ -25,8 +25,8 @@ const grid=$('grid');
 // è basso, 5-7 su PC e telefoni girati. A parità di misura preferisce 4 colonne e poche caselle vuote nell'ultima riga.
 let gw=0,gh=0,gn=0;
 function fitGrid(){const n=gn=slots();if(gw<40||gh<40)return;const g=gw<430?6:gw<620?8:11;let b=null;
- for(let c=3;c<=10;c++){const r=Math.ceil(n/c),cw=(gw-g*(c-1))/c,ch=(gh-g*(r-1))/r,m=Math.min(cw,ch),v=m*(c===4?1.06:1)*(1-.012*(c*r-n));if(!b||v>b.v)b={v,c,r,cw,ch}}
- let w=Math.min(b.cw,b.ch*1.18),h=Math.min(b.ch,w*1.16);w=Math.floor(w*10)/10;h=Math.floor(h*10)/10;
+ for(let c=3;c<=10;c++){const r=Math.ceil(n/c),cw=(gw-g*(c-1))/c,ch=(gh-g*(r-1))/r,m=Math.min(cw,ch),v=m*(c===4?1.02:1)*(1-.004*(c*r-n));if(!b||v>b.v)b={v,c,r,cw,ch}}
+ let w=Math.min(b.cw,b.ch*1.25),h=Math.min(b.ch,w*1.16);w=Math.floor(w*10)/10;h=Math.floor(h*10)/10;
  const st=grid.style;st.setProperty('--gc',b.c);st.setProperty('--gr',b.r);st.setProperty('--gg',g+'px');st.setProperty('--cw',w+'px');st.setProperty('--ch',h+'px');st.setProperty('--cs',Math.min(w,h)+'px')}
 if(typeof ResizeObserver==='function')new ResizeObserver(e=>{const r=e[e.length-1].contentRect;if(r.width<40||r.height<40)return;gw=r.width;gh=r.height;fitGrid()}).observe(grid); // larghezza 0 = laboratorio nascosto
 for(let i=0;i<N;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;grid.appendChild(d)}

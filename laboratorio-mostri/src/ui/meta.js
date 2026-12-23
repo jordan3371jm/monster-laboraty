@@ -7,6 +7,7 @@ import {cName,evoAt,mImg,CH,RAR,PITY_R,PITY_L,MAXSTAR,GEAR,ALB} from '../data/ch
 import {W} from '../data/config.js';
 import {tr} from '../data/text.js';
 import {EL} from '../game/combat.js';
+import {dayNum} from '../game/economy.js';
 import * as M from '../game/meta.js';
 import {fmtT} from '../game/timers.js';
 import {save} from '../save.js';
@@ -20,6 +21,9 @@ import {priceOf} from './shop.js';
 // ---- Pannelli della progressione permanente: Portale dei Campioni, Torre, Pass, Invasione, Album ----
 // Immagine e nome della forma attuale del campione (cambiano con le evoluzioni)
 const ci=(i,cls)=>mImg(M.form(i),cls),nm=i=>cName(M.form(i));
+// Testata illustrata di Torre, Invasione e Pass: il campione esclusivo che si vince lì (in sagoma finché non lo si ha) e come ottenerlo
+const exT=c=>tr({iv:'exIv',ps:'exPs',tw:'exTw'}[c.ex]),
+ hero=k=>{const i=CH.findIndex(c=>c.ex===k),s=M.star(i);return '<div class="hro"><i'+(s?'':' class="q"')+'>'+ci(i)+'</i><div><b>'+nm(i)+'</b><small>'+RAR[CH[i].r]+' '+tr('rar'+CH[i].r)+(s?' · '+'★'.repeat(s):'')+'</small><small>'+exT(CH[i])+'</small></div></div>'};
 const pc=v=>Math.round(v*100)+'%';
 const skTxt=i=>{const c=CH[i],v=M.skVal(i);return tr('sk_'+c.sk).replace('{v}',c.sk==='stun'?v.toFixed(1):pc(v)).replace('{e}',EL[c.el])};
 const stars=s=>'★'.repeat(s)+'☆'.repeat(MAXSTAR-s);
@@ -44,7 +48,7 @@ function detail(i){const c=CH[i],s=M.star(i),lead=S.ch.ld.includes(i),eq=S.ch.eq
  let h='<div class="chd r'+c.r+'"><div class="chh"><i>'+ci(i)+'</i><div><b>'+nm(i)+'</b><small>'+RAR[c.r]+' '+tr('rar'+c.r)+' · '+EL[c.el]+'</small><small class="st">'+stars(s)+'</small>'+(s&&s<MAXSTAR?'<small>'+tr('pullCp').replace('{a}',M.cps(i)).replace('{b}',M.needCp(i))+'</small>':'')+'</div></div>'
   +(s?lvBlock(i):'')+'<div class="xr">✨ '+skTxt(i)+'</div><div class="xr">👑 '+tr('chLeadB').replace('{v}',pc(M.LEADB[c.r]*M.sMul(i)*M.lMul(i)))+'</div>'
   +(c.f.length>1?'<div class="evl">'+c.f.map((k,j)=>'<span class="'+(s>=evoAt(c)[j]?'on':'')+'">'+mImg(k)+'<small>★'+evoAt(c)[j]+'</small></span>').join('<b>›</b>')+'</div>':'')
-  +(c.ex?'<small class="d">'+tr({iv:'exIv',ps:'exPs',tw:'exTw'}[c.ex])+'</small>':'');
+  +(c.ex?'<small class="d">'+exT(c)+'</small>':'');
  if(!s)return h+'</div>';
  h+=(M.busy(i)?'<div class="dc">'+tr('chBusy')+'</div>':'')+'<button class="b'+(lead?'':' g')+'" data-a="'+(lead?'unlead':'lead')+'" data-i="'+i+'">'+tr(lead?'chUnlead':'chLead')+'</button>'
   +'<div class="gs">'+[0,1,2].map(sl=>{const g=S.ch.gear.find(x=>x.id===eq[sl]);return '<button class="gsl'+(R.gearSl===sl?' sl':'')+'" data-a="slot" data-s="'+sl+'">'+GEAR[sl].ic+'<small>'+(g?'+'+g.v+'%':tr('gearFree'))+'</small></button>'}).join('')+'</div>';
@@ -57,7 +61,9 @@ let porTab=0;
 const porDots=()=>{const c=M.ch(),own=Object.keys(c.own).map(Number);return[!M.freeLeft()||c.t>=1,(c.tm>0&&own.some(i=>M.lvl(i)<M.lvCap(i)))||(own.length>0&&c.gym.s.includes(-1)),0]};
 function renderPor(){const c=M.ch(),fl=M.freeLeft(),al=M.adLeft();
  tabs('porTabs',['🌀','🦸','🎒'].map((ic,k)=>'<b>'+ic+'</b><small>'+tr(['tbPull','tbCh','tbGear'][k])+'</small>'),porTab,porDots());
- let h='<div class="cs">🎫 <b>'+c.t+'</b> '+tr('porTk')+'<small class="d">'+tr('porPity').replace('{n}',Math.max(1,PITY_R-c.pr)).replace('{m}',Math.max(1,PITY_L-c.pl))+'</small></div>'
+ // vortice con tre leggendari del giorno: quelli ancora da trovare si vedono in sagoma
+ const lg=CH.map((_,i)=>i).filter(i=>CH[i].r===3),d0=dayNum(),vt=[1,0,2].map(k=>{const i=lg[(d0+k)%lg.length];return '<i'+(M.star(i)?'':' class="q"')+'>'+ci(i)+'</i>'}).join('');
+ let h='<div class="vtx" aria-hidden="true"><b></b><b></b><b></b>'+vt+'</div><div class="cs">🎫 <b>'+c.t+'</b> '+tr('porTk')+'<small class="d">'+tr('porPity').replace('{n}',Math.max(1,PITY_R-c.pr)).replace('{m}',Math.max(1,PITY_L-c.pl))+'</small></div>'
   +'<div class="row"><button class="b g" data-a="x1"'+(c.t<1?' disabled':'')+'>'+tr('porX1')+' · 🎫1</button><button class="b g" data-a="x10"'+(c.t<10?' disabled':'')+'>'+tr('porX10')+' · 🎫10</button></div>'
   +'<div class="row"><button class="b'+(fl?'':' o')+'" data-a="free"'+(fl?' disabled':'')+'>'+(fl?tr('porFreeIn')+' <b class="tt" data-e="'+(c.free+M.FREE_CD)+'"></b>':tr('porFree'))+'</button><button class="b o" data-a="ad"'+(al?'':' disabled')+'>'+tr('porAd')+' · '+al+'/'+M.AD_MAX+' '+tr('porAdN')+'</button></div>'
   +'<small class="d" style="text-align:center">'+tr('porOdds')+'</small>';
@@ -108,7 +114,7 @@ $('porB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
 // ---- Torre giornaliera ----
 const twEmo=f=>{const w=W[Math.min(W.length,S.wd)-1],s=M.twStage(f);return ico(M.twBoss(f)?w.tw[(f/5)%w.tw.length|0]:w.en.n[s%3])};
 function renderTow(){M.twCheck();const tw=S.ch.tw;
- let h='<div class="cs">'+tr('twTries')+': <b>'+tw.tries+'/'+M.TW_TRIES+'</b> · '+tr('twBest')+': <b>'+tw.best+'</b> · '+tr('twRec')+': <b>'+tw.rec+'</b></div><small class="d" style="text-align:center">'+tr('twD')+'</small>';
+ let h=(tw.run?'':hero('tw'))+'<div class="cs">'+tr('twTries')+': <b>'+tw.tries+'/'+M.TW_TRIES+'</b> · '+tr('twBest')+': <b>'+tw.best+'</b> · '+tr('twRec')+': <b>'+tw.rec+'</b></div><small class="d" style="text-align:center">'+tr('twD')+'</small>';
  if(R.twRes){const r=R.twRes;h+='<div class="twf'+(r.win?' w':' l')+'"><div class="twv"><span>'+(S.ch.ld.length?S.ch.ld.map(i=>ci(i)).join(''):'🧪')+'</span><b>VS</b><span>'+twEmo(r.f)+'</span></div>'
   +'<div class="bar"><i class="twb" style="--to:'+Math.round((1-r.r)*100)+'%"></i></div><div class="wbh">'+tr(r.win?'twWin':'twLose').replace('{n}',r.f)+'</div>'
   +(r.rw&&r.rw.c!==undefined?'<div class="dc">'+[r.rw.c?'🪙 +'+fmt(r.rw.c):'',r.rw.t?'🎫 +'+r.rw.t:'',r.rw.tm?'📘 +'+r.rw.tm:'',r.rw.g?RAR[r.rw.g.r]+'🎒':'',r.rw.card?ALB[r.rw.card.a].c[r.rw.card.k]:''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'}
@@ -148,7 +154,7 @@ $('triB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
 // PS_ADS video accanto a ogni premio premium già raggiunto (al 5° video il premio arriva da solo).
 let psBusy=false;
 function renderPas(){M.psCheck();const p=S.ch.ps,lv=M.psLv(),xp=p.xp-lv*M.PS_XP,pr=priceOf('pass_premium');
- let h='<div class="cs">'+tr('psLv')+' <b>'+lv+'/'+M.PS_LV+'</b> · '+M.psLeft()+' '+tr('psLeft')+'<small class="d">'+tr('psD')+'</small></div>'
+ let h=hero('ps')+'<div class="cs">'+tr('psLv')+' <b>'+lv+'/'+M.PS_LV+'</b> · '+M.psLeft()+' '+tr('psLeft')+'<small class="d">'+tr('psD')+'</small></div>'
   +(lv<M.PS_LV?'<div class="bar"><i style="width:'+Math.round(xp/M.PS_XP*100)+'%"></i></div><small class="d" style="text-align:center">'+xp+' / '+M.PS_XP+'</small>':'');
  if(!p.prem)h+='<div class="psp"><b>👑 '+tr('psPremT')+'</b><small>'+tr('psPremD').replace('{n}',M.PS_ADS)+'</small>'
   +(pr?'<button class="b g" data-a="buy"'+(psBusy?' disabled':'')+'>'+tr('psBuy')+' · '+pr+'</button>':'')+'</div>';
@@ -171,7 +177,7 @@ $('pasB').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabl
 
 // ---- Invasione dei boss ----
 function renderInv(){M.ivCheck();const iv=S.ch.iv,on=M.ivOn(),has=iv.wk>=0&&(on||(iv.pts>0&&!iv.cl));
- let h='<small class="d" style="text-align:center">'+tr('ivD')+'</small>';
+ let h=hero('iv')+'<small class="d" style="text-align:center">'+tr('ivD')+'</small>';
  if(!has)h+='<div class="dc">'+tr('ivOff')+'</div>';
  else{const rows=M.ivBoard(),me=M.ivRank();
   h+='<div class="cs">'+(on?'⚔️ '+tr('ivOn'):tr('ivEnd'))+'<small class="d">'+tr('ivPts')+': <b>'+fmt(iv.pts)+'</b> · '+tr('ivRank')+': <b>'+me+'°</b></small></div>'
@@ -211,5 +217,8 @@ $('bTri').onclick=open('tri',()=>{triRes=null;renderTri()});$('triClose').onclic
 // Ridisegno dei pannelli aperti (dal ciclo dell'interfaccia)
 function metaUi(){if($('por').classList.contains('on'))renderPor();if($('tow').classList.contains('on')&&!R.twRes)renderTow();if($('pas').classList.contains('on'))renderPas();if($('inv').classList.contains('on'))renderInv();if($('tri').classList.contains('on'))renderTri()}
 function metaLang(){$('porT').textContent=tr('porT');$('towT').textContent=tr('twT');$('pasT').textContent=tr('psT');$('invT').textContent=tr('ivT');$('triT').textContent='🏟️ '+tr('triT');
- ['porClose','towClose','pasClose','invClose','triClose'].forEach(id=>$(id).textContent=tr('close'));$('bTow').innerHTML=tr('bTow')+'<i class="dot"></i>';$('bInv').innerHTML=tr('bInv')+'<i class="dot"></i>';$('bTri').innerHTML='🏟️ '+tr('triT')+'<i class="dot"></i>'}
+ ['porClose','towClose','pasClose','invClose','triClose'].forEach(id=>$(id).textContent=tr('close'));
+ // icona ed etichetta separate: sugli schermi bassi il CSS lascia solo l'icona
+ const ib=(id,t)=>{const i=t.indexOf(' ');$(id).innerHTML='<b>'+t.slice(0,i)+'</b> <span>'+t.slice(i+1)+'</span><i class="dot"></i>';$(id).setAttribute('aria-label',t.slice(i+1))};
+ ib('bTow',tr('bTow'));ib('bInv',tr('bInv'));ib('bTri','🏟️ '+tr('lb_tri'))}
 export {csHtml,csClick,ci,grantMsg,reveal,renderPor,renderTow,renderPas,renderInv,albHtml,albClick,albNew,metaUi,metaLang,nm,skTxt,stars,gearTxt};

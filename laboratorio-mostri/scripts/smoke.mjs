@@ -14,7 +14,7 @@ async function boot(save,{bridge=false,lang='it',bx=null}={}){
  w.clearTimeout=w.clearInterval=i=>{const k=timers.findIndex(x=>x.id===i);if(k>=0)timers.splice(k,1)};
  const errs=[];w.addEventListener('error',e=>errs.push(String(e.message)));
  if(bridge)w.bridge={initialize:async()=>{},platform:{language:lang,on(){},sendMessage(){},isAudioEnabled:true},advertisement:{on(){},showInterstitial:p=>{calls.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()},storage:{get:async k=>w.localStorage.getItem(k),set:async(k,v)=>{w.localStorage.setItem(k,v)}},EVENT_NAME:{}}; // Storage simulato: come l'SDK senza cloud (memoria locale, stessa chiave)
- if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls))}
+ if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls,w))}
  if(save)w.localStorage.setItem('ml_save_v1',JSON.stringify({ls:clock-1000,...save}));
  w.eval(js);const flush=()=>new Promise(r=>setImmediate(r));
  const adv=async ms=>{const end=clock+ms;for(;;){let n=null;for(const t of timers)if(t.t<=end&&(!n||t.t<n.t))n=t;if(!n)break;clock=Math.max(clock,n.t);if(n.rep)n.t+=n.ms;else timers.splice(timers.indexOf(n),1);try{n.f()}catch(e){errs.push('T:'+e.stack)}await flush()}clock=end};
@@ -353,6 +353,38 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 }
 {const mem={ml_save_v1:JSON.stringify({...base,c:777777,ls:1.8e12-1000})};const st=()=>({storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v}}});
  const t=await boot(null,{bridge:true,bx:st});await t.adv(600);ok(/7[78]\d\.\dK/.test(t.$('coins').textContent),'caricamento tramite bridge.storage ('+t.$('coins').textContent+')');}
+
+// --- ogni pannello si apre dal suo pulsante e il suo «Chiudi» lo chiude (un commento aveva inghiottito quello della Squadra)
+{const t=await boot({...base,st:30,bs:30,wd:2,introSeen:1,ach:{...base.ach,wn:40},dl:dl0({last:dn}),ch:{t:5,own:{0:2,3:3},cp:{},ld:[0],pr:0,pl:0,n:1,free:1.8e12,adD:-1,adN:0}});await t.adv(800);
+ for(const [id,btn,cl] of [['ups','n2','closeUps'],['daily','tDaily','dClose'],['mis','tMis','misClose'],['col','tCol','cClose'],['trop','tTr','trClose'],['tm','tExp','tmClose'],['por','tPor','porClose'],['pas','tPas','pasClose'],['shop','tShop','shopClose'],['set','tSet','setClose'],['tow','bTow','towClose'],['tri','bTri','triClose'],['inv','bInv','invClose'],['sqp','team','sqClose']]){
+  t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$(btn));const a=t.$(id).classList.contains('on');t.click(t.$(cl));
+  ok(a&&!t.$(id).classList.contains('on'),'pannello '+id+': si apre e «Chiudi» lo chiude'+(a?'':' (non si è aperto)'))}
+ ok(t.qa('#porB .vtx i').length===3&&t.qa('#porB .vtx .q').length===3&&/Ombriel/.test(t.q('#towB .hro b').textContent)&&/Dullaghan/.test(t.q('#invB .hro b').textContent)&&/Mezzanotte/.test(t.q('#pasB .hro b').textContent),'vortice del Portale con tre leggendari in sagoma; Torre, Invasione e Pass mostrano il loro campione esclusivo');
+ ok(t.errs.length===0,'pannelli: nessun errore JS '+t.errs.slice(0,2));}
+{const t=await boot({...base,introSeen:1,up:{l:3,d:2,o:1,a:2,c:8},dl:dl0({last:dn})});await t.adv(600);t.click(t.$('n2'));
+ ok(t.$('u4').classList.contains('mx')&&!t.$('u0').classList.contains('mx')&&t.$('upsH').textContent.length>10,'potenziamento al massimo evidenziato e suggerimento «tieni premuto» visibile');}
+{const t=await boot({...base,introSeen:1,g:[1,1,...z(18)],st:30,bs:30,dl:dl0({last:dn})});t.click(t.$('n1'));const seen=[];
+ for(let i=0;i<240&&!seen.length;i++){await t.adv(500);const s=t.q('.say.l');if(s&&/Troppo forte|Too strong/.test(s.textContent))seen.push(s.textContent,t.S().st)}
+ ok(seen.length===2&&seen[0].endsWith(' '+seen[1])&&seen[1]<29,'dopo 3 sconfitte il messaggio dice a quale livello si torna davvero ('+seen.join(' → ')+')');}
+
+// --- memoria della piattaforma lenta o in errore: mai ripartire da zero e scrivere sopra i progressi veri
+{const old=JSON.stringify({...base,c:777777,pt:5000,ls:1.8e12-1000}),rich=m=>{const s=JSON.parse(m.ml_save_v1);return s.c>=777777&&s.st>=8&&s.pt>=5000};
+ const slow=(mem,ms)=>(c,w)=>({storage:{get:k=>new Promise(r=>w.setTimeout(()=>r(mem[k]||null),ms)),set:async(k,v)=>{mem[k]=v}}});
+ {const mem={ml_save_v1:old},t=await boot(null,{bridge:true,bx:slow(mem,9000)});await t.adv(5500);t.w.dispatchEvent(new t.w.Event('pagehide'));
+  ok(mem.ml_save_v1===old,'piattaforma lenta: finché non risponde non si scrive nulla (prima il salvataggio vero veniva cancellato)');
+  await t.adv(40000);ok(rich(mem)&&/\d\d\d\.\dK|M/.test(t.$('coins').textContent),'piattaforma lenta: quando risponde si riprende dai progressi veri ('+t.$('coins').textContent+')');ok(t.errs.length===0,'piattaforma lenta: nessun errore JS '+t.errs.slice(0,2));}
+ {const mem={ml_save_v1:old};let n=0;const t=await boot(null,{bridge:true,bx:()=>({storage:{get:async k=>{if(k==='ml_save_v1'&&n++<2)throw new Error('rete');return mem[k]||null},set:async(k,v)=>{mem[k]=v}}})});
+  await t.adv(40000);ok(rich(mem),'lettura in errore due volte: si riprova e i progressi restano');}
+ {const mem={ml_save_v1:old},t=await boot(null,{});await t.adv(2000);t.w.bridge={initialize:async()=>{},platform:{language:'it',on(){},sendMessage:async()=>{},isAudioEnabled:true},advertisement:{on(){}},...slow(mem,9000)([],t.w)};
+  await t.adv(60000);ok(rich(mem),'Bridge arrivato tardi e memoria lenta: i progressi della piattaforma restano');}
+ {const mem={},t=await boot(null,{bridge:true,bx:()=>({storage:{get:async k=>{if(k==='ml_save_v1'&&!mem[k])throw new Error('chiave assente');return mem[k]||null},set:async(k,v)=>{mem[k]=v}}})});
+  t.click(t.$('spawn'));await t.adv(90000);ok(!!mem.ml_save_v1&&JSON.parse(mem.ml_save_v1).sp>=1,'chiave assente che dà errore: dopo aver provato la memoria si salva normalmente');}}
+// --- gioco che non parte: prima «Riprova», il reset chiede conferma e tiene una copia
+{const src=fs.readFileSync(P+'/index.html','utf8').match(/<script>\s*\/\/ Schermata di caricamento[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g,'');
+ const t=await boot({...base});await t.adv(2000);const w=t.w,b=w.document.createElement('div');b.id='boot';w.document.body.append(b);w.eval(src);w.__ready=0;w.__fatal(new Error('<img src=x> rotto'));
+ const rs=t.$('bootRs'),sv=w.localStorage.getItem('ml_save_v1');ok(!!t.$('bootRt')&&!b.querySelector('img')&&/rotto/.test(b.textContent),'gioco non partito: c\'è «Riprova» e il messaggio è mostrato come testo');
+ t.click(rs);ok(w.localStorage.getItem('ml_save_v1')===sv&&!!sv,'gioco non partito: un solo tocco non azzera il salvataggio');
+ t.click(rs);await t.flush();ok(w.localStorage.getItem('ml_save_v1')===null&&w.localStorage.getItem('ml_save_v1_old')===sv,'gioco non partito: il secondo tocco azzera, ma resta una copia');}
 
 // --- premio a ogni sblocco e offerta a tempo del Pacchetto iniziale (72 ore dopo la prima Evocazione oscura)
 {const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0,c:0},{});await t.adv(600);

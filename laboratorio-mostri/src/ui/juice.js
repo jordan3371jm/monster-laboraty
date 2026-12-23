@@ -13,7 +13,8 @@ const app=$('app');
 // (jsdom dei test non ha il canvas: lo salto per non sporcare il log)
 const cv=$('bgfx'),cx=cv&&cv.getContext&&!/jsdom/i.test(navigator.userAgent)?cv.getContext('2d'):null;
 let W=0,H=0,dpr=1,P=[],lastW=0;
-function size(){if(!cx)return;dpr=Math.min(1.5,window.devicePixelRatio||1);W=app.clientWidth;H=app.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+function size(){if(!cx)return;W=innerWidth;H=innerHeight;dpr=Math.min(W*H>9e5?1:1.5,window.devicePixelRatio||1); // grande quanto la finestra; sugli schermi grandi a risoluzione normale (è uno sfondo)
+ cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
 // Bolle e braci disegnate una volta sola per colore (sprite) e poi solo copiate: niente gradienti nuovi a ogni fotogramma
 const SPR={};
 function sprite(h,ember,snow){const k=h+(ember?'e':'')+(snow?'s':'');if(SPR[k])return SPR[k];const c=document.createElement('canvas'),r=32;c.width=c.height=r*2;const g=c.getContext('2d');
@@ -43,7 +44,7 @@ const SNOW=xmas(),SN=[];
 const flake=any=>({x:Math.random()*W,y:any?Math.random()*H:-10,r:Math.random()*3+1.8,v:Math.random()*22+14,ph:Math.random()*6.28,s:Math.random()+.5,a:Math.random()*.5+.45});
 let star=null;
 function shoot1(){if(star)return;const s=document.createElement('i');s.className='comet';s.style.left=(Math.random()*70+10)+'%';s.style.top=(Math.random()*30)+'%';app.appendChild(s);star=s;setTimeout(()=>{s.remove();star=null},1300)}
-if(cx&&typeof requestAnimationFrame==='function'){size();if(!calm())requestAnimationFrame(frame);addEventListener('resize',()=>{dirty=true});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{dirty=true}).observe(app)}
+if(cx&&typeof requestAnimationFrame==='function'){size();if(!calm())requestAnimationFrame(frame);addEventListener('resize',()=>{dirty=true})}
 
 // Centro di un elemento in coordinate di #app
 function ctr(el){const a=app.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width}}
