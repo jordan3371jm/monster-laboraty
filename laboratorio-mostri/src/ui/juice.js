@@ -63,7 +63,7 @@ function label(el,txt,cls){if(calm())return;const c=ctr(el),m=Math.min(110,app.c
 
 // Battaglia: un membro della squadra salta e lancia un globo del suo elemento verso il nemico
 const ORB=['#ff7a2a','#3fb8ff','#6cdc3a'];
-function attack(){if(calm())return;const sq=squad(),sp=$('team').querySelectorAll('span');if(!sq.length||!sp.length)return;
+function attack(){if(calm())return;const sq=squad(),sp=$('team').querySelectorAll('.m');if(!sq.length||!sp.length)return; // .m = i mostri, senza il riquadro dei capisquadra (i colori dei globi erano sfasati)
  const k=Math.random()*Math.min(sq.length,sp.length)|0,m=sp[k],en=$('en').firstChild;if(!en)return;
  m.classList.remove('atk');void m.offsetWidth;m.classList.add('atk');
  const a=ctr(m),b=ctr(en),o=tmp('orb','',a.x,a.y-a.w*.4,520);o.style.setProperty('--c',ORB[elOf(sq[k])]||ORB[0]);

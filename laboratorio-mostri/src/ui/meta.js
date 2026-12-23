@@ -83,10 +83,11 @@ function renderPor(){const c=M.ch(),fl=M.freeLeft(),al=M.adLeft();
 // Conti alla rovescia aggiornati sul posto: l'HTML contiene solo l'orario di fine, così il pannello non si ridisegna ogni secondo (un tocco non si perde)
 function ttick(id){const n=Date.now();$(id).querySelectorAll('.tt').forEach(x=>{const t=fmtT(x.dataset.e-n);if(x.textContent!==t)x.textContent=t})}
 // Rivelazione delle evocazioni: carte che girano una dopo l'altra, i leggendari brillano
-function reveal(out){if(!out||!out.length)return;prog('pull',out.length);let best=0;
+// gift: campione ricevuto come premio (Pass, Torre, Invasione): non conta come evocazione per missioni e statistiche
+function reveal(out,gift){if(!out||!out.length)return;if(!gift)prog('pull',out.length);let best=0;
  setT('pullB','<div class="wbh">'+tr('pullT')+'</div><div class="pg'+(out.length>1?' many':'')+'">'+out.map((o,k)=>{const c=CH[o.i];best=Math.max(best,c.r);
-  return '<div class="pc r'+c.r+'" style="animation-delay:'+(k*.12)+'s"><i>'+ci(o.i)+'</i><b>'+nm(o.i)+'</b><small>'+(o.co!==undefined?tr('pullMax').replace('{c}',fmt(o.co))+(o.back?' · 🎫 +'+o.back:''):o.nw?'<em>'+tr('pullNew')+'</em>':o.up?'<em>'+tr(o.evo?'pullEvo':'pullUp')+'</em> '+stars(o.s):tr('pullCp').replace('{a}',o.cp).replace('{b}',o.need))+'</small></div>'}).join('')+'</div><button class="b g" data-a="ok">'+tr('pullOk')+'</button>');
- $('pull').classList.add('on');sfx(best>=2?'win':'new');if(best>=3)burst($('pullB'),['✨','🌟','💫'],18);track('pull',{n:out.length,best});save(true);renderPor();ui()}
+  return '<div class="pc r'+c.r+'" style="animation-delay:'+(k*.12)+'s"><i>'+ci(o.i)+'</i><b>'+nm(o.i)+'</b><small>'+(o.co!==undefined?tr('pullMax').replace('{c}',fmt(o.co))+(o.back?' · 🎫 +'+o.back:'')+(o.tm?' · 📘 +'+o.tm:''):o.nw?'<em>'+tr('pullNew')+'</em>':o.up?'<em>'+tr(o.evo?'pullEvo':'pullUp')+'</em> '+stars(o.s):tr('pullCp').replace('{a}',o.cp).replace('{b}',o.need))+'</small></div>'}).join('')+'</div><button class="b g" data-a="ok">'+tr('pullOk')+'</button>');
+ $('pull').classList.add('on');sfx(best>=2?'win':'new');if(best>=3)burst($('pullB'),['✨','🌟','💫'],18);if(!gift)track('pull',{n:out.length,best});save(true);renderPor();ui()}
 $('pull').onclick=e=>{if(e.target.closest('[data-a=ok]'))$('pull').classList.remove('on')};
 $('porB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a==='x1')reveal(M.pullT(1));else if(a==='x10')reveal(M.pullT(10));else if(a==='free')reveal(M.pullFree());
@@ -110,7 +111,7 @@ function renderTow(){M.twCheck();const tw=S.ch.tw;
  let h='<div class="cs">'+tr('twTries')+': <b>'+tw.tries+'/'+M.TW_TRIES+'</b> · '+tr('twBest')+': <b>'+tw.best+'</b> · '+tr('twRec')+': <b>'+tw.rec+'</b></div><small class="d" style="text-align:center">'+tr('twD')+'</small>';
  if(R.twRes){const r=R.twRes;h+='<div class="twf'+(r.win?' w':' l')+'"><div class="twv"><span>'+(S.ch.ld.length?S.ch.ld.map(i=>ci(i)).join(''):'🧪')+'</span><b>VS</b><span>'+twEmo(r.f)+'</span></div>'
   +'<div class="bar"><i class="twb" style="--to:'+Math.round((1-r.r)*100)+'%"></i></div><div class="wbh">'+tr(r.win?'twWin':'twLose').replace('{n}',r.f)+'</div>'
-  +(r.rw&&r.rw.c!==undefined?'<div class="dc">'+[r.rw.c?'🪙 +'+fmt(r.rw.c):'',r.rw.t?'🎫 +'+r.rw.t:'',r.rw.g?RAR[r.rw.g.r]+'🎒':'',r.rw.card?ALB[r.rw.card.a].c[r.rw.card.k]:''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'}
+  +(r.rw&&r.rw.c!==undefined?'<div class="dc">'+[r.rw.c?'🪙 +'+fmt(r.rw.c):'',r.rw.t?'🎫 +'+r.rw.t:'',r.rw.tm?'📘 +'+r.rw.tm:'',r.rw.g?RAR[r.rw.g.r]+'🎒':'',r.rw.card?ALB[r.rw.card.a].c[r.rw.card.k]:''].filter(Boolean).join(' · ')+'</div>':'')+'</div>'}
  if(tw.buf.length)h+='<div class="dh">'+tr('twBufs')+'</div><div class="dc">'+tw.buf.map(k=>tr('buf_'+k)).join(' · ')+'</div>';
  if(!tw.run)h+=tw.tries?'<button class="b g" data-a="start">'+tr('twStart')+'</button>':'<div class="dc">'+tr('twNoTry')+'</div>';
  else if(tw.ch)h+='<div class="dh">'+tr('twPick')+'</div>'+tw.ch.map(k=>'<button class="b o" data-a="pick" data-k="'+k+'">'+tr('buf_'+k)+'</button>').join('');
@@ -119,7 +120,7 @@ function renderTow(){M.twCheck();const tw=S.ch.tw;
  setT('towB',h)}
 $('towB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='start'){if(M.twStart()){R.twRes=null;sfx('boss');track('tower_start')}}
- else if(a==='fight'){const r=M.twFight();if(r){R.twRes=r;sfx(r.win?'win':'lose');if(r.win&&r.rw.c!==undefined){M.psAdd(15);track('tower_floor',{f:r.f})}if(r.rw&&r.rw.chr)reveal([r.rw.chr])}}
+ else if(a==='fight'){const r=M.twFight();if(r){R.twRes=r;sfx(r.win?'win':'lose');if(r.win&&r.rw.c!==undefined){M.psAdd(15);track('tower_floor',{f:r.f})}if(r.rw&&r.rw.chr)reveal([r.rw.chr],1)}}
  else if(a==='pick'){if(M.twPick(b.dataset.k)){R.twRes=null;sfx('claim')}}
  else if(a==='quit'){M.twQuit();R.twRes=null;sfx('tap')}
  save(true);renderTow();ui()};
@@ -162,10 +163,10 @@ function renderPas(){M.psCheck();const p=S.ch.ps,lv=M.psLv(),xp=p.xp-lv*M.PS_XP,
  setT('pasB',h)}
 $('pasB').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='buy'){if(psBusy)return;psBusy=true;renderPas();try{const g=await buy('pass_premium');if(g){sfx('win');toast('👑 '+tr('psPremOn'),1);track('pass_buy');burst($('pasB'),['👑','✨','🎟️'],16)}}catch(x){toast(tr('buyFail'))}psBusy=false}
- else if(a==='pad'){const l=+b.dataset.l;adThen('pass',()=>{const r=M.psAd(l);if(!r)return;track('pass_ad',{l,n:r.n});if(r.got){grantMsg(r.got);sfx('win');if(r.got.chr&&r.got.chr.nw)reveal([r.got.chr])}else toast('📺 '+r.n+'/'+M.PS_ADS,1)}).then(()=>{renderPas();ui()});return}
- else if(a==='cl'){const o=M.psClaim(+b.dataset.l,+b.dataset.p);if(o){grantMsg(o);sfx('claim');if(o.chr&&o.chr.nw)reveal([o.chr])}}
- else if(a==='all'){let got=null;for(let l=1;l<=M.psLv();l++)for(const pm of [0,1]){const o=M.psClaim(l,pm);if(o){got=got||{};for(const k of['t','e','co'])if(o[k])got[k]=(got[k]||0)+o[k];if(o.gear)got.gear=o.gear;if(o.cd)got.cd=o.cd;if(o.chr)got.chr=o.chr}}
-  if(got){grantMsg(got);sfx('claim');if(got.chr&&got.chr.nw)reveal([got.chr])}}
+ else if(a==='pad'){const l=+b.dataset.l;adThen('pass',()=>{const r=M.psAd(l);if(!r)return;track('pass_ad',{l,n:r.n});if(r.got){grantMsg(r.got);sfx('win');if(r.got.chr&&r.got.chr.nw)reveal([r.got.chr],1)}else toast('📺 '+r.n+'/'+M.PS_ADS,1)}).then(()=>{renderPas();ui()});return}
+ else if(a==='cl'){const o=M.psClaim(+b.dataset.l,+b.dataset.p);if(o){grantMsg(o);sfx('claim');if(o.chr&&o.chr.nw)reveal([o.chr],1)}}
+ else if(a==='all'){let got=null;for(let l=1;l<=M.psLv();l++)for(const pm of [0,1]){const o=M.psClaim(l,pm);if(o){got=got||{};for(const k of['t','tm','e','co'])if(o[k])got[k]=(got[k]||0)+o[k];if(o.gear)got.gear=o.gear;if(o.cd)got.cd=o.cd;if(o.chr)got.chr=o.chr}}
+  if(got){grantMsg(got);sfx('claim');if(got.chr&&got.chr.nw)reveal([got.chr],1)}}
  save(true);renderPas();ui()};
 
 // ---- Invasione dei boss ----
@@ -179,7 +180,7 @@ function renderInv(){M.ivCheck();const iv=S.ch.iv,on=M.ivOn(),has=iv.wk>=0&&(on|
  h+='<div class="dh">'+tr('ivRewT')+'</div><div class="dc">'+[tr('ivR1'),tr('ivR3'),tr('ivR6'),tr('ivR10')].join('<br>')+'</div>';
  setT('invB',h)}
 $('invB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
- if(b.dataset.a==='claim'){const o=M.ivClaim();if(o){toast('🏆 '+tr('ivGot').replace('{n}',o.rank),1);grantMsg(o);sfx('win');if(o.chr&&o.chr.nw)reveal([o.chr]);track('invasion',{rank:o.rank})}}
+ if(b.dataset.a==='claim'){const o=M.ivClaim();if(o){toast('🏆 '+tr('ivGot').replace('{n}',o.rank),1);grantMsg(o);sfx('win');if(o.chr&&o.chr.nw)reveal([o.chr],1);track('invasion',{rank:o.rank})}}
  save(true);renderInv();ui()};
 
 // ---- Collezioni dei campioni (scheda «Campioni» della Collezione) ----

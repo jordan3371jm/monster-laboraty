@@ -21,7 +21,7 @@ function nextGoal(){
  if(PK.some(p=>S.pk[p.k]<p.max&&S.ess>=p.cost[S.pk[p.k]])||PKR.some(p=>(S.pk[p.k]||0)<p.max&&S.ess>=pkrCost(S.pk[p.k]||0)))return{t:tr('g_tree'),p:1,go:'n2:2'};
  if(!S.am&&S.ess>=AM_COST&&has('ups'))return{t:tr('g_am'),p:1,go:'n2:0'}; // unione automatica acquistabile
  if(S.am&&!S.ae&&S.ess>=AE_COST&&has('u5'))return{t:tr('g_ae'),p:1,go:'n2:0'}; // poi l'incubatrice automatica
- const pg=pgain();if(has('pr')&&!S.ach.pr&&pg>=1)return{t:tr('g_prA').replace('{n}',pg),p:1,go:'n2:2'};
+ const pg=pgain();if(has('pr')&&!S.ach.pr&&pg>=1)return{t:tr('g_prA').replace('{n}',fmt(pg)),p:1,go:'n2:2'};
  const nu=ulNext();if(nu)return{t:ulName(nu.k)+' · '+rqTxt(nu),p:rqP(nu),go:nu.s?'n1':nu.p?'n2':'n0',ul:1};
  if(!S.ach.pr)return{t:tr('g_pr1')+' · '+fmt(S.run)+'/'+fmt(pgN()),p:Math.min(1,S.run/pgN()),go:'n2:2'};
  const m=Math.max(0,...S.g),u=S.disc.indexOf(0)+1; // primo mostro non ancora scoperto

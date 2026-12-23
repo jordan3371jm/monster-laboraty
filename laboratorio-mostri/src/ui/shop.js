@@ -23,8 +23,10 @@ const fmtLeft=ms=>{const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/6e4);ret
 const hidden=id=>id==='starter_pack'&&!owned(id)&&ofLeft()<=0;
 let catReady=false; // l'offerta parte solo dopo aver letto il catalogo della piattaforma
 function offerCheck(){if(!catReady||S.iap.os||!S.ach.pr||S.tut<3)return;S.iap.os=Date.now();save();
- if(!CAT.some(p=>p.id==='starter_pack')||owned('starter_pack'))return;
- setTimeout(()=>{setT('ulpB','<div class="ulc"><small>'+tr('ofT')+'</small><i>🎁</i><b>'+tr('p_starter_pack')+'</b><p>'+tr('ofD')+'</p><button class="b g" data-a="ofr">'+tr('ofGo')+'</button></div>');$('ulp').classList.add('on');sfx('new');track('offer_show')},2500)}
+ if(CAT.some(p=>p.id==='starter_pack')&&!owned('starter_pack'))setTimeout(offerShow,2500)}
+// Una finestra per volta: se è aperta (o in arrivo) quella di uno sblocco, l'offerta aspetta che si chiuda
+function offerShow(){if($('ulp').classList.contains('on')||R.ulT||R.ulq.length){setTimeout(offerShow,1500);return}
+ setT('ulpB','<div class="ulc"><small>'+tr('ofT')+'</small><i>🎁</i><b>'+tr('p_starter_pack')+'</b><p>'+tr('ofD')+'</p><button class="b g" data-a="ofr">'+tr('ofGo')+'</button></div>');$('ulp').classList.add('on');sfx('new');track('offer_show')}
 $('ulp').addEventListener('click',e=>{if(e.target.closest('[data-a=ofr]')){$('ulp').classList.remove('on');renderShop();$('shop').classList.add('on');track('offer_open')}});
 const what=g=>[g.t?'🎫 +'+g.t:'',g.e?'🔮 +'+g.e:'',g.c?'🪙 +'+fmt(g.c):''].filter(Boolean).join(' · ');
 const sadLeft=()=>S.sad.d===dayNum()?Math.max(0,SAD_MAX-S.sad.n):SAD_MAX;

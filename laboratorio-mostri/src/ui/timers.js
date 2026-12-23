@@ -5,7 +5,7 @@ import {R,S} from '../core/state.js';
 import {fmt} from '../core/util.js';
 import {E} from '../data/config.js';
 import {tr} from '../data/text.js';
-import {EXP,EXPN,ELN,NEST,NID,SH,bells,evBuy,evCan,evPrice,EVX,EVN,EV_AD,evxLeft,evxStart,evxClaim,evnLeft,evnCost,evnBuy,evnClaim,evSpeed,evOn,EVM,EV_CATCH,EV_MRG,EV_DM,EV_WM,elBonus,evMile,evMileOk,evBought,evMonBonus,expClaim,expCoins,expDur,expGain,expLeft,expPow,expSpeed,expStart,expVal,
+import {EXP,EXPN,EXP_TM,ELN,NEST,NID,SH,bells,evBuy,evCan,evPrice,EVX,EVN,EV_AD,evxLeft,evxStart,evxClaim,evnLeft,evnCost,evnBuy,evnClaim,evSpeed,evOn,EVM,EV_CATCH,EV_MRG,EV_DM,EV_WM,elBonus,evMile,evMileOk,evBought,evMonBonus,expClaim,expCoins,expDur,expGain,expLeft,expPow,expSpeed,expStart,expVal,
  fmtT,nidBuy,nidCost,nidDur,nidGain,nidHatch,nidK,nidLeft,nidMax,nidSpeed,ordClaim,ordList,ordOk,ordReward,weekLeft} from '../game/timers.js';
 import {save} from '../save.js';
 import {track} from '../analytics.js';
@@ -20,6 +20,7 @@ import {notify} from '../platform.js';
 import {elOf} from '../game/combat.js';
 import {rBase} from '../game/economy.js';
 import {msLeft} from '../game/missions.js';
+import {has} from '../game/unlocks.js';
 
 // ---- Pannello «Motivi per tornare»: spedizioni, nidi d'uovo, ordini di unione, evento settimanale ----
 const bar=p=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(1,p))*100+'%"></i></div>';
@@ -30,17 +31,19 @@ const barT=(st,e)=>'<div class="bar"><i class="pb" data-s="'+st+'" data-e="'+e+'
 function tickT(){const n=Date.now(),b=$('tmB');
  b.querySelectorAll('.tt').forEach(x=>{const t=fmtT(x.dataset.e-n);if(x.textContent!==t)x.textContent=t});
  b.querySelectorAll('.pb').forEach(x=>{const s=+x.dataset.s,e=+x.dataset.e;x.style.width=Math.max(0,Math.min(100,(n-s)/Math.max(1,e-s)*100))+'%'})}
-const gain=(c,e)=>'🪙 '+fmt(c)+(e?' · 🔮 '+e:'');
+// Tomi 📘: si mostrano (e si ricevono) solo con il Portale sbloccato
+const tmN=n=>has('por')?n||0:0;
+const gain=(c,e,tm)=>'🪙 '+fmt(c)+(e?' · 🔮 '+fmt(e):'')+(tmN(tm)?' · 📘 '+tm:'');
 
 function secExp(){let h='<div class="dh">'+tr('expT')+'</div>';const run=S.exp.run;
  run.forEach((e,i)=>{const l=expLeft(e),x=EXP[e.q];
   h+='<div class="xc"><div class="xh">'+x.ic+(e.c>=0&&CH[e.c]?' '+ci(e.c,'sm'):'')+' '+(l>0?tr('expBack')+' '+tt(e.et):'<b class="rdy">'+tr('expRdy')+'</b>')+'</div>'+barT(e.st,e.et)
-   +'<div class="xr">'+tr('expRew')+': '+gain(expCoins(e.v),expGain(e.q))+'</div><div class="xb">'
+   +'<div class="xr">'+tr('expRew')+': '+gain(expCoins(e.v),expGain(e.q),EXP_TM[e.q])+'</div><div class="xb">'
    +(l>0?'<button class="b o" data-a="xp" data-i="'+i+'">'+tr('tmSpeed')+'</button>':'<button class="b g" data-a="xc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div></div>'});
  if(run.length<EXPN){const pw=expPow(),fc=Object.keys(ch().own).map(Number).filter(i=>!busy(i));if(R.expCh>=0&&!fc.includes(R.expCh))R.expCh=-1;const cm=expMulCh(R.expCh);
   h+='<div class="xc"><div class="xh">'+tr('expGo')+' · '+tr('expPow')+' <b>'+pw.toFixed(1)+'</b></div>'+(pw?'':'<div class="xr">'+tr('tmNoSquad')+'</div>')
    +(fc.length?'<div class="xr">'+tr('expCh')+':</div><div class="ecs"><button class="ech'+(R.expCh<0?' sl':'')+'" data-a="ec" data-c="-1">'+tr('expNoCh')+'</button>'+fc.map(i=>'<button class="ech'+(R.expCh===i?' sl':'')+'" data-a="ec" data-c="'+i+'">'+ci(i)+'</button>').join('')+'</div><small class="d">'+tr('expChD')+'</small>':'')+'<div class="xb">'
-   +EXP.map((x,q)=>'<button class="b" data-a="xs" data-q="'+q+'"'+(pw?'':' disabled')+'><b>'+x.ic+' '+fmtT(expDur(q))+'</b><br><small>'+gain(expCoins(Math.floor(expVal(q,pw)*cm)),expGain(q))+'</small></button>').join('')+'</div></div>'}
+   +EXP.map((x,q)=>'<button class="b" data-a="xs" data-q="'+q+'"'+(pw?'':' disabled')+'><b>'+x.ic+' '+fmtT(expDur(q))+'</b><br><small>'+gain(expCoins(Math.floor(expVal(q,pw)*cm)),expGain(q),EXP_TM[q])+'</small></button>').join('')+'</div></div>'}
  return h}
 
 // Riquadro della festa nelle schede Spedizioni e Nidi: timer separato che dà 💠 per l'evento (un video toglie 5 minuti)
@@ -56,7 +59,7 @@ function secEvn(){if(!evOn())return '';const n=S.ev.fn,c=evnCost();let h='<div c
  else h+='<div class="nr"><i>'+EVN.ic+'</i><div class="nt"><div>'+tr('nidTime')+' <b>'+fmtT(EVN.dur)+'</b> · '+tr('nidCost')+' 🪙 '+fmt(c)+'</div><small>'+tr('nidGain')+' 💠 '+EVN.pt+'</small></div><button class="b" data-a="nb2"'+(S.c<c?' disabled':'')+'>'+tr('nidBuy')+'</button></div>';
  return h+'</div>'}
 function secNest(){const mx=nidMax();let h='<div class="dh">'+tr('nidT')+'</div><div class="xc">';
- nidK().forEach(k=>{const d=NID[k],i=S.inc.r.findIndex(n=>n.k===k),g=nidGain({t:k});
+ nidK().forEach(k=>{const d=NID[k],i=S.inc.r.findIndex(n=>n.k===k),g=nidGain(i>=0?S.inc.r[i]:{t:k}); // uovo già nel nido: il premio è quello fissato alla partenza
   if(i>=0){const n=S.inc.r[i],l=nidLeft(n);
    h+='<div class="nr"><i>'+d.ic+'</i><div class="nt"><div>'+(l>0?tt(n.st+nidDur(n.t)):'<b class="rdy">'+tr('nidRdy')+'</b>')+'</div>'+barT(n.st,n.st+nidDur(n.t))+'<small>'+tr('nidGain')+' '+gain(g.c,g.e)+'</small></div>'
     +(l>0?'<button class="b o" data-a="np" data-i="'+i+'">'+tr('tmSpeed')+'</button>':'<button class="b g" data-a="nc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div>'}
@@ -75,7 +78,7 @@ function secOrd(){const l=ordList();if(!l.length)return '<div class="dh">'+tr('o
 // Evento della settimana: in alto la festa (elemento, quanto manca, 💠 da spendere), poi il bonus dell'elemento con la sua barra,
 // «come guadagnare 💠» passo per passo, i traguardi (premi per i 💠 guadagnati) e il negozio a schede.
 const evLeftTxt=()=>{const ms=msLeft(1),h=Math.floor(ms/36e5),d=Math.floor(h/24);return d?d+'d '+h%24+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'};
-const mileTxt=x=>[x.t?'🎫 '+x.t:'',x.co?'🪙 '+fmt(rBase()*x.co):'',x.e?'🔮 '+x.e:'',x.boost?'⚡x2 '+x.boost+'m':'',x.egg?'🥚':''].filter(Boolean).join(' · ');
+const mileTxt=x=>[x.t?'🎫 '+x.t:'',tmN(x.tm)?'📘 '+x.tm:'',x.co?'🪙 '+fmt(rBase()*x.co):'',x.e?'🔮 '+x.e:'',x.boost?'⚡x2 '+x.boost+'m':'',x.egg?'🥚':''].filter(Boolean).join(' · ');
 const evStep=(ic,t,v)=>'<div class="evst"><i>'+ic+'</i><span>'+t+'</span><b>'+v+'</b></div>';
 function secEv(){const el=S.ev.el,e=ELN[el],m=S.ev.m,g=S.g.filter(Boolean),inEl=g.filter(t=>elOf(t)===el).length,bon=elBonus()>1,tot=S.ev.tot||0,cl=S.ev.cl||[];
  const need=Math.max(0,Math.ceil(g.length/2)-inEl);
@@ -122,7 +125,7 @@ function drawTimers(){const b=bells();$('tExp').classList.toggle('n',b.length>0)
 $('tmB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a==='ec'){R.expCh=+b.dataset.c;sfx('tap')}
  else if(a==='xs'){const q=+b.dataset.q;if(expStart(q,R.expCh)){R.expCh=-1;sfx('spawn');toast('🧭 '+EXP[q].ic+' '+fmtT(expDur(q)));notify('exp_ready',tr('ntExpT'),tr('ntExpD'),expDur(q)/1000);track('exp_start',{q});save(true)}}
- else if(a==='xc'){const r=expClaim(i);if(r){sfx('claim');toast('🧭 '+gain(r.c,r.e),1);track('exp_claim');prog('exp',1);save(true)}}
+ else if(a==='xc'){const r=expClaim(i);if(r){sfx('claim');toast('🧭 '+gain(r.c,r.e,r.tm)+(r.xp?' · '+r.xp+' XP':''),1);track('exp_claim');prog('exp',1);save(true)}}
  else if(a==='xp')adThen('speed',()=>{if(expSpeed(i))toast('⏩ -20 min')});
  else if(a==='nb'){if(nidBuy(+b.dataset.k)){sfx('spawn');notify('egg_ready',tr('ntEggT'),tr('ntEggD'),nidDur(+b.dataset.k)/1000);track('egg_start');save(true)}}
  else if(a==='nc'){const r=nidHatch(i);if(r){sfx('new');toast('🥚 '+gain(r.c,r.e),1);track('egg_hatch');save(true)}}
@@ -134,7 +137,7 @@ $('tmB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)retu
  else if(a==='nb2'){if(evnBuy()){sfx('spawn');track('evn_start');save(true)}}
  else if(a==='nc2'){const p=evnClaim();if(p){sfx('new');toast('🎪 💠 +'+p,1);track('evn_claim');save(true)}}
  else if(a==='np2')adThen('speed',()=>{if(evSpeed('fn'))toast('⏩ -5 min')});
- else if(a==='em'){const r=evMile(i);if(r){sfx('win');toast('🎪 '+[r.c?'🪙 +'+fmt(r.c):'',r.e?'🔮 +'+r.e:'',r.t?'🎫 +'+r.t:'',r.boost?'⚡x2 '+r.boost+'m':'',r.egg?'🥚':''].filter(Boolean).join(' · '),1);track('event_mile',{i});save(true)}}
+ else if(a==='em'){const r=evMile(i);if(r){sfx('win');toast('🎪 '+[r.c?'🪙 +'+fmt(r.c):'',r.e?'🔮 +'+r.e:'',r.t?'🎫 +'+r.t:'',tmN(r.tm)?'📘 +'+r.tm:'',r.boost?'⚡x2 '+r.boost+'m':'',r.egg?'🥚':''].filter(Boolean).join(' · '),1);track('event_mile',{i});save(true)}}
  else if(a==='eb'){if(evBuy(i)){sfx('claim');track('event_buy',{i});draw();save(true)}}
  renderTm();ui()};
 export {drawTimers,openIntro,renderTm,openTm};

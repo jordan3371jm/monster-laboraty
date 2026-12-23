@@ -63,7 +63,8 @@ const PG1=35000,PG=200000,pgN=()=>S.ach&&S.ach.pr?PG:PG1,pgain=()=>Math.floor(Ma
 // Unisce a coppie tutti i mostri uguali (dal livello più basso): ritorna le unioni fatte come {i: cella, t: nuovo livello}.
 // gv (facoltativo): varianti dorate, il risultato è dorato solo se lo sono entrambi
 // max: livello più alto che si può unire; n: numero massimo di unioni (Unione automatica = 1 ogni amInt() secondi)
-function mergePairs(g,gv,max=MAXT-1,n=Infinity){const out=[];for(let t=1;t<=Math.min(max,MAXT-1);t++){const ix=[];g.forEach((v,i)=>{if(v===t)ix.push(i)});
+// skip: celle da non toccare (il mostro che il giocatore sta trascinando o ha selezionato non può sparirgli di mano)
+function mergePairs(g,gv,max=MAXT-1,n=Infinity,skip=[]){const out=[];for(let t=1;t<=Math.min(max,MAXT-1);t++){const ix=[];g.forEach((v,i)=>{if(v===t&&!skip.includes(i))ix.push(i)});
  for(let k=0;k+1<ix.length&&out.length<n;k+=2){g[ix[k]]=t+1;g[ix[k+1]]=0;if(gv){gv[ix[k]]=gv[ix[k]]&&gv[ix[k+1]]?1:0;gv[ix[k+1]]=0}out.push({i:ix[k],t:t+1})}}return out}
 // Stato nuovo dopo l'Evocazione oscura: azzera la partita e tiene solo ciò che è in KEEP, più le Essenze ottenute.
 function prestigeState(old,p){const x=def();KEEP.forEach(k=>x[k]=old[k]);x.ord={...old.ord,list:[],nx:[]}; // laboratorio azzerato: gli ordini aperti non sarebbero più realizzabili (grado e statistiche restano)

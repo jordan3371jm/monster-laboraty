@@ -95,9 +95,10 @@ function salvage(id){const c=C(),k=c.gear.findIndex(g=>g.id===id);if(k<0)return 
 function equip(i,id){const c=C(),g=c.gear.find(x=>x.id===id);if(!g||star(i)<1)return false;
  for(const k in c.eq)c.eq[k]=c.eq[k].map(x=>x===id?0:x);const e=c.eq[i]=c.eq[i]||[0,0,0];e[g.s]=id;return true}
 function unequip(i,s){const e=C().eq[i];if(e)e[s]=0}
-// Mette a ogni capo, slot per slot, il pezzo migliore libero
-function autoEquip(){const c=C(),ld=leaders();for(const i of ld)c.eq[i]=[0,0,0];
- for(const i of ld)for(let s=0;s<3;s++){const used=new Set(Object.values(c.eq).flat()),best=c.gear.filter(g=>g.s===s&&!used.has(g.id)).sort((a,b)=>b.v-a.v)[0];if(best)c.eq[i][s]=best.id}}
+// Mette a ogni capo, slot per slot, il pezzo migliore: libero o addosso a un campione che non sta combattendo.
+// Restano al loro posto i pezzi della squadra delle Prove e del capo in spedizione.
+function autoEquip(){const c=C(),ld=leaders(),keep=new Set([...c.ld,...triTeam()].filter(i=>!ld.includes(i)).flatMap(i=>c.eq[i]||[]));for(const i of ld)c.eq[i]=[0,0,0];
+ for(const i of ld)for(let s=0;s<3;s++){const mine=new Set(ld.flatMap(k=>c.eq[k])),best=c.gear.filter(g=>g.s===s&&!keep.has(g.id)&&!mine.has(g.id)).sort((a,b)=>b.v-a.v)[0];if(best)equip(i,best.id)}}
 
 // ---- Album di figurine ----
 function addCard(){const a=Math.random()<.5?0:1,tot=CARDW.reduce((s,w)=>s+w,0);let q=Math.random()*tot,k=0;for(;k<8;k++){q-=CARDW[k];if(q<0)break}
@@ -200,7 +201,7 @@ const psCan=()=>{psCheck();const p=C().ps,lv=psLv();for(let l=1;l<=lv;l++)if(!p.
 // ---- Invasione dei boss: ogni fine settimana (sabato e domenica). Nemici +25% vita, monete x2, punti per ogni vittoria e classifica locale ----
 const IV_EX=CH.findIndex(c=>c.ex==='iv');
 const dow=()=>((dayNum()+3)%7+7)%7,ivWeek=()=>Math.floor((dayNum()+3)/7);
-const ivOn=()=>dow()>=5;
+const ivOn=()=>dow()>=5&&Array.isArray(S.ul)&&S.ul.includes('inv'); // solo dopo averla sbloccata (livello 30): prima i nemici del fine settimana erano più duri senza che il gioco lo spiegasse
 const ivPts=(s,boss)=>Math.ceil(s/5)*(boss?5:1);
 const RIV=['Dott. Zorg','Ingrid Volt','Mastro Fuliggine','Luna Bécher','Prof. Tentacolo','Nina Spora','Baron Fiala','Kiko Muffa','Sir Provetta'],RIVM=[2.4,1.9,1.5,1.2,1,.8,.6,.45,.3];
 function ivCheck(){const c=C(),wk=ivWeek();if(ivOn()&&c.iv.wk!==wk){const old=c.iv.pts>0&&!c.iv.cl?ivClaim():null;c.iv={wk,pts:0,cl:0,b:Math.max(1,S.bs)};return old}return null}

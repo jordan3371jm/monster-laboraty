@@ -10,9 +10,10 @@ const ELM=[2,1,2,0,1,2,0,2,1,1,2,0,0, 1,2,0,1,0,2,1,0,1,1,2,0,2, 0,2,0,1,0,2,0,0
 const SQN=4,SQB=1.3,EL=['🔥','💧','🌿'],elOf=t=>ELM[t-1]??(t-1)%3,eEl=s=>isBoss(s)?(s/5)%3:(s-1)%3;
 const advM=(a,d)=>(a-d+3)%3===1?1.5:(d-a+3)%3===1?.7:1;
 function squad(){const pool=S.g.filter(Boolean).sort((x,y)=>y-x),out=[];
- if(S.sq.length){for(const t of S.sq){const i=pool.indexOf(t);if(i>=0&&out.length<SQN){out.push(t);pool.splice(i,1)}}}
+ let miss=0; // posti scelti a mano rimasti vuoti (quel mostro è stato unito): li prendono i più forti rimasti
+ for(const t of S.sq.slice(0,SQN)){const i=pool.indexOf(t);if(i>=0){out.push(t);pool.splice(i,1)}else miss++}
  if(!out.length)return pool.slice(0,SQN);
- return out}
+ return out.concat(pool.slice(0,miss))}
 // Ganci per la progressione permanente (game/meta.js li registra: campioni, equipaggiamento, album, invasione). Da soli valgono ×1.
 const CK={el:()=>1,atk:()=>1,hp:()=>1,ehp:()=>1},setCK=(k,f)=>{CK[k]=f};
 // Bonus elemento (come le fazioni): 3 mostri dello stesso elemento in squadra +20% attacco, 4 → +40%
@@ -44,6 +45,9 @@ function fightTime(s){const a=tAtk(s)*critAvg(),hp=tHp(),tt=trait(s),mx=eHp(s),d
  if(a<=0||dps<=0)return Infinity;
  const T=mx/dps,boss=isBoss(s),dmg=eAtk(s)*(boss?1.15:1)*T+(boss?hp*SLAM_D*(T/SLAM_T):0)-hp*regen()*T; // la rigenerazione cura durante lo scontro
  return dmg<hp?T:Infinity}
+// Livello più alto (da s in giù) che la squadra attuale può vincere: si riparte da lì dopo l'Evocazione oscura e nella ritirata,
+// invece di perdere tre volte di fila su ogni livello fino a trovarne uno alla portata.
+function winStage(s=S.st){for(;s>1;s--)if(isFinite(fightTime(s)))return s;return 1}
 // Combattimento mentre si è via: al 50% della velocità e con 3s di attesa tra un livello e l'altro, senza forzieri. Ritorna i livelli vinti e le monete.
 const OFF_SLOW=2,OFF_WAIT=3;
 function offBattle(secs){let n=0,coins=0,left=secs;const b0=S.boost;S.boost=0; // senza boost: i pochi secondi di x2 rimasti non valgono per ore di battaglia
@@ -52,4 +56,4 @@ function offBattle(secs){let n=0,coins=0,left=secs;const b0=S.boost;S.boost=0; /
  S.boost=b0;return {n,coins}}
 // Premio in monete per aver battuto il livello s
 const stageReward=s=>Math.floor(40*Math.pow(1.5,s-1)*(isBoss(s)?5*(1+.25*S.pk.b):1)*(1+.1*ub('g')));
-export {UB,ub,critC,critD,critAvg,regen,setCK,faction,SLAM_T,SLAM_W,SLAM_D,RETREAT,fightTime,offBattle,ELM,atkT,hpT,SQN,SQB,EL,elOf,eEl,advM,squad,tAtk,tHp,isBoss,TR,trait,eHp,eAtk,eEmo,SK,SKMIN,AUTO_T,skOn,stageReward};
+export {UB,ub,critC,critD,critAvg,regen,setCK,faction,SLAM_T,SLAM_W,SLAM_D,RETREAT,fightTime,winStage,offBattle,ELM,atkT,hpT,SQN,SQB,EL,elOf,eEl,advM,squad,tAtk,tHp,isBoss,TR,trait,eHp,eAtk,eEmo,SK,SKMIN,AUTO_T,skOn,stageReward};

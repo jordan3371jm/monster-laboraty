@@ -5,13 +5,14 @@ import {LANGN,LANGS,tr} from '../data/text.js';
 import {save} from '../save.js';
 import {startFight} from './battle.js';
 import {onTab,setT,tabs,toast} from './common.js';
-import {applyLang,ui} from './hud.js';
+import {applyLang,show,ui} from './hud.js';
 import {draw} from './lab.js';
 import {dayCheck} from './missions.js';
 import {openStats} from './stats.js';
 import {tutDraw} from './tutorial.js';
 import {initAnalytics,track} from '../analytics.js';
 import {authorize,player,social,socials} from '../platform.js';
+import {defCh} from '../game/meta.js';
 
 // Account (salvataggio nel cloud) e condivisione: solo i pulsanti che la piattaforma supporta davvero
 const SOCI={share:'📤',addToHomeScreen:'📲',addToFavorites:'⭐',rate:'👍',inviteFriends:'👥',joinCommunity:'💬'};
@@ -29,9 +30,11 @@ function renderSet(){const on=k=>S[k]?' g':'';
  +'<div class="dh">'+tr('setAud')+'</div><div class="row"><button class="b'+on('sfxOn')+'" data-a="au" data-v="sfxOn">'+(S.sfxOn?'🔊':'🔇')+' '+tr('setSfx')+'</button><button class="b'+on('musOn')+'" data-a="au" data-v="musOn">'+(S.musOn?'🎵':'🔇')+' '+tr('setMus')+'</button></div>'
  +'<button class="b" data-a="stat">'+tr('setStat')+'</button>')}
 // Azzeramento: riparte da zero ma tiene lingua e audio scelti; il tutorial ricomincia.
-function resetSave(){const x=def();['lp','sfxOn','musOn','iap'].forEach(k=>x[k]=S[k]);setS(x); // gli acquisti fatti con soldi veri restano
- Object.assign(R,{sel:-1,trC:0,mallT:0,autoT:0,eggT:0,evK:null,offA:0,pO:0,pS:0,pB:0,pC:0,chR:null,rs:0,colSel:0,wbInter:'',ulq:[]});$('ev').style.display='none';$('wb').classList.remove('on');
- initAnalytics();dayCheck();startFight();tutDraw();draw();save(true);ui();toast(tr('rsDone'))}
+function resetSave(){const x=def(),ps=S.ch&&S.ch.ps;['lp','sfxOn','musOn','iap'].forEach(k=>x[k]=S[k]); // gli acquisti fatti con soldi veri restano…
+ if(ps&&ps.prem){x.ch=defCh();Object.assign(x.ch.ps,{o:ps.o,s:ps.s,prem:1})} // …anche il Premium del Pass, per la sua stagione
+ setS(x);clearTimeout(R.ulT);
+ Object.assign(R,{sel:-1,trC:0,mallT:0,autoT:0,eggT:0,evK:null,offA:0,pO:0,pS:0,pB:0,pC:0,chR:null,rs:0,colSel:0,wbInter:'',ulq:[],ulT:0,oA:0,pE:0,pH:0,expCh:-1,chSel:-1,gearSl:-1,twRes:null,cmb:0,cmbT:0,adPend:0,adCd:0,adCl:0,bell:-1,prC:0});$('ev').style.display='none';$('wb').classList.remove('on');
+ initAnalytics();dayCheck();startFight();tutDraw();draw();show(0);save(true);toast(tr('rsDone'))} // show(0): dalla Battaglia si torna al laboratorio (la Battaglia è di nuovo chiusa: senza menu si restava bloccati)
 const closeSet=()=>{R.rs=0;$('set').classList.remove('on')};
 onTab('setTabs',k=>{tab=k;R.rs=0;sfx('tap');renderSet()});
 $('tSet').onclick=()=>{R.rs=0;tab=0;renderSet();$('set').classList.add('on')};$('setClose').onclick=closeSet;
