@@ -241,5 +241,5 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - Fusione perfetta contata male per ordini ed evento; insegna dell'evento comprabile più volte; Invasione attiva prima dello sblocco.
 - Il nido mostrava un premio e ne dava un altro; Essenze e tempi senza formato; testi come «Apri 1 forzieri».
 - Moneta gigante nella finestra «Nuova funzione sbloccata» e nel Negozio, invisibile nella barra obiettivo; la descrizione dello sblocco diceva 3 missioni invece di 5.
-- La scheda «Nuovo mostro» copriva il pannello aperto subito dopo.
+- La scheda «Nuovo mostro», i globi della squadra e i lampi dell'unione automatica passavano sopra i pannelli aperti; i colpi della battaglia si sentivano anche dal Portale.
 - Telefoni bassi o girati: nemico tagliato, arena schiacciata, mostri tagliati nelle vasche, ⚙️ fuori dallo schermo.

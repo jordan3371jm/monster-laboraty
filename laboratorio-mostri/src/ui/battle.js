@@ -24,6 +24,8 @@ const F={eh:0,th:0,wait:0,st:0,dm:0,stun:0,sl:0,wn:false,dd:false,dt:0,nw:1,lose
 ['arena','en','team'].forEach(id=>$(id).addEventListener('animationend',e=>{if(['shake','enter','slam','hurt'].includes(e.animationName))e.currentTarget.classList.remove(e.animationName)}));
 const en0=$('en');
 const onB=()=>$('batV').classList.contains('on');
+// Suoni del combattimento: muti finché un pannello copre l'arena (i colpi continuavano mentre si evocava al Portale)
+const bs=n=>{if(!document.querySelector('.ov.on,#ups.on'))sfx(n)};
 // Nome del nemico: quello della sua immagine («strega_caldera» → «Strega Caldera»), uguale in tutte le lingue come per i campioni
 const eName=s=>{const x=eEmo(s);return typeof x==='string'&&x[0]==='@'?cName(x.slice(1)):''};
 // Scritta grande nell'arena (vittoria, sconfitta, arriva il boss): sostituisce i messaggi che prima coprivano anche gli altri pannelli.
@@ -31,13 +33,13 @@ const eName=s=>{const x=eEmo(s);return typeof x==='string'&&x[0]==='@'?cName(x.s
 function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),1700)}
 function startFight(){F.st=S.st;if(!S.fm&&S.st>=S.bs&&Ul.has('bat'))levelStart(S.st);F.eh=eHp(S.st);F.th=tHp();F.wait=0;F.dm=0;F.stun=0;F.sl=0;F.wn=false;F.dd=false;F.nw=1;
  if(isBoss(S.st))F.stun=bossStun(); // Leone Reale: il boss parte stordito
- $('en').classList.remove('die');fx($('en'),'enter');if(isBoss(S.st)){fx($('arena'),'shake');if(onB()){sfx('boss');say('<small>👑 '+tr('boss')+'</small>'+eName(S.st),'k')}}}
+ $('en').classList.remove('die');fx($('en'),'enter');if(isBoss(S.st)){fx($('arena'),'shake');if(onB()){bs('boss');say('<small>👑 '+tr('boss')+'</small>'+eName(S.st),'k')}}}
 function hitFx(d,sp,crit){if(!onB())return;const e=document.createElement('div');e.className='dm'+(crit?' crit':sp?' sp':'');e.textContent=sp?sp:'-'+fmt(d);e.style.left=(35+Math.random()*30)+'%';e.style.top='32%';$('arena').appendChild(e);setTimeout(()=>e.remove(),950);const n=$('en');n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}
 function cast(i,pw){const a=tAtk(),h=tHp();prog('ability',1);S.ach.ab++;F.cd[i]=SK[i].cd*(1-.08*S.pk.a)*cdMul();F.rd[i]=0;
  if(i===0){const d=a*5*pw;F.eh-=d;hitFx(d,'🔥 '+tr('sk0')+' -'+fmt(d))}
  else if(i===1){const c=h*.35*pw;F.th=Math.min(h,F.th+c);hitFx(0,'💧 '+tr('sk1')+' +'+fmt(c))}
  else{F.stun=Math.max(F.stun,3.5*pw);hitFx(0,'🌿 '+tr('sk2')+' 💫')}
- if(onB()){fx($('arena'),'shake');sfx('ab')}}
+ if(onB()){fx($('arena'),'shake');bs('ab')}}
 function fight(dt){
  if(F.wait>0){F.wait-=dt;if(F.wait<=0)startFight();return}
  if(F.st!==S.st)startFight();
@@ -50,23 +52,23 @@ function fight(dt){
  else{F.th-=eAtk(s)*(tt==='boss'&&F.eh<mx*.5?1.3:1)*dt;if(tt==='heal')F.eh=Math.min(mx,F.eh+mx*.025*dt)}
  // Colpo a terra del boss: avviso SLAM_W secondi prima; chi tocca l'arena lo schiva (e stordisce il boss 2s), altrimenti la squadra perde SLAM_D della vita
  if(tt==='boss'){F.sl+=dt;
-  if(!F.wn&&F.sl>=SLAM_T-SLAM_W){F.wn=true;F.dd=false;if(onB()){hitFx(0,'⚠️ '+tr('slamW'));sfx('boss')}}
+  if(!F.wn&&F.sl>=SLAM_T-SLAM_W){F.wn=true;F.dd=false;if(onB()){hitFx(0,'⚠️ '+tr('slamW'));bs('boss')}}
   if(F.sl>=SLAM_T){F.sl=0;F.wn=false;fx($('en'),'slam');fx($('arena'),'shake');
-   if(F.dd){F.stun=Math.max(F.stun,2);if(onB()){hitFx(0,'💨 '+tr('dodge'));sfx('claim')}}
-   else{if(F.stun<=0)F.th-=h*SLAM_D*slamMul();if(onB())sfx('slam')}
+   if(F.dd){F.stun=Math.max(F.stun,2);if(onB()){hitFx(0,'💨 '+tr('dodge'));bs('claim')}}
+   else{if(F.stun<=0)F.th-=h*SLAM_D*slamMul();if(onB())bs('slam')}
    F.dd=false}}
  for(let i=0;i<3;i++){if(!skOn(i)){F.rd[i]=0;continue}
   if(F.cd[i]>0)F.cd[i]-=dt;
   else if(i===1&&F.th>h*.8)F.rd[i]=0; // la cura automatica parte solo se la squadra è ferita
   else if((F.rd[i]+=dt)>=AUTO_T)cast(i,.6)}
- if(F.dm>=a*.9){hitFx(F.dm,F.cr?'💥 '+fmt(F.dm):0,F.cr);if(onB()){sfx('hit');attack()}F.dm=0;F.cr=0}
+ if(F.dm>=a*.9){hitFx(F.dm,F.cr?'💥 '+fmt(F.dm):0,F.cr);if(onB()){bs('hit');attack()}F.dm=0;F.cr=0}
  if(F.eh<=0){const rw=Math.floor(stageReward(s)*goldMul()*(ivOn()?2:1));earn(rw);ivAdd(s,isBoss(s));psAdd(1,'w');if(isBoss(s)&&s>=S.bs&&!S.fm)psAdd(15); // invasione: monete x2 e punti; PE del pass
- S.ach.wn++;prog('win',1);if(onB()){say(trv('win')+'<b>🪙 +'+fmt(rw)+'</b>','w');sfx('win');burst($('arena'),isBoss(s)?['🪙','✨','⭐']:['✨'],isBoss(s)?16:5);$('en').classList.add('die');coinFly($('en'),isBoss(s)?10:4)}if(S.ach.wn===1)track('first_win');if([5,10,20,30,40].includes(s))track('stage_'+s);prog('winEl',1,eEl(s));const first=s>=S.bs&&!S.fm;if(first)levelDone(s);F.lose=0;if(!S.fm){S.st++;if(S.st>S.bs)S.bs=S.st}fx($('stg'),'bump');save();F.wait=1;if(isBoss(s)&&first)chest()}
+ S.ach.wn++;prog('win',1);if(onB()){say(trv('win')+'<b>🪙 +'+fmt(rw)+'</b>','w');bs('win');burst($('arena'),isBoss(s)?['🪙','✨','⭐']:['✨'],isBoss(s)?16:5);$('en').classList.add('die');coinFly($('en'),isBoss(s)?10:4)}if(S.ach.wn===1)track('first_win');if([5,10,20,30,40].includes(s))track('stage_'+s);prog('winEl',1,eEl(s));const first=s>=S.bs&&!S.fm;if(first)levelDone(s);F.lose=0;if(!S.fm){S.st++;if(S.st>S.bs)S.bs=S.st}fx($('stg'),'bump');save();F.wait=1;if(isBoss(s)&&first)chest()}
  else if(F.th<=0){if(s>=S.bs&&!S.fm)levelFail(s);F.wait=2.5;let t=trv('lose');
   // dopo RETREAT sconfitte di fila si torna al livello più alto che la squadra può vincere (non solo a quello prima: dopo l'Evocazione
   // oscura o con mostri più deboli si perdeva per decine di livelli di seguito), poi si risale da soli
   if(++F.lose>=RETREAT&&s>1){F.lose=0;S.st=winStage(s-1);t=tr('retreat').replace('{n}',S.st)}
-  if(onB()){say(t,'l');sfx('lose');fx($('team'),'hurt')}}}
+  if(onB()){say(t,'l');bs('lose');fx($('team'),'hurt')}}}
 function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);setT('stg',(ivOn()?'🔥 ':'⚔️ ')+'<span>'+tr('stage')+' </span>'+s+(S.bs>s?' · 🏁'+S.bs:'')); // <span>: la parola «Livello» si nasconde sugli schermi stretti
  if(!onB())return;
  en0.classList.toggle('warn',F.wn&&b);

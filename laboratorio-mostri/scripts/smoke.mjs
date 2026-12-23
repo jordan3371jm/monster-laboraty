@@ -365,6 +365,8 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
   t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$(btn));const a=t.$(id).classList.contains('on');t.click(t.$(cl));
   ok(a&&!t.$(id).classList.contains('on'),'pannello '+id+': si apre e «Chiudi» lo chiude'+(a?'':' (non si è aperto)'))}
  ok(t.qa('#porB .vtx i').length===3&&t.qa('#porB .vtx .q').length===3&&/Ombriel/.test(t.q('#towB .hro b').textContent)&&/Dullaghan/.test(t.q('#invB .hro b').textContent)&&/Mezzanotte/.test(t.q('#pasB .hro b').textContent),'vortice del Portale con tre leggendari in sagoma; Torre, Invasione e Pass mostrano il loro campione esclusivo');
+ const z=c=>{const e=t.w.document.createElement('div');e.className=c;t.$('app').appendChild(e);const v=+t.w.getComputedStyle(e).zIndex;e.remove();return v};
+ ok(['orb','shock','lvup','fly','cfly'].every(c=>z(c)<+t.w.getComputedStyle(t.$('por')).zIndex),'globi e lampi degli effetti passano sotto i pannelli aperti');
  ok(t.errs.length===0,'pannelli: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({...base,introSeen:1,up:{l:3,d:2,o:1,a:2,c:8},dl:dl0({last:dn})});await t.adv(600);t.click(t.$('n2'));
  ok(t.$('u4').classList.contains('mx')&&!t.$('u0').classList.contains('mx')&&t.$('upsH').textContent.length>10,'potenziamento al massimo evidenziato e suggerimento «tieni premuto» visibile');}
