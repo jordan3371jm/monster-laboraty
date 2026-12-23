@@ -354,6 +354,11 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 {const mem={ml_save_v1:JSON.stringify({...base,c:777777,ls:1.8e12-1000})};const st=()=>({storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v}}});
  const t=await boot(null,{bridge:true,bx:st});await t.adv(600);ok(/7[78]\d\.\dK/.test(t.$('coins').textContent),'caricamento tramite bridge.storage ('+t.$('coins').textContent+')');}
 
+// --- la moneta nei testi non prende gli stili delle icone (<i>) del contenitore
+{const t=await boot({c:0,g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2'],introSeen:1});await t.adv(400);const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
+ const c=t.q('#ulpB .ico-coin'),px=c&&parseFloat(t.w.getComputedStyle(c).fontSize);ok(!!c&&c.nodeName!=='I'&&!(px>30),'premio dello sblocco: moneta grande come il testo');
+ t.w.document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'));const sp=t.q('#goal span');sp.innerHTML='Guadagna 🪙 35K';await t.flush();const g=t.q('#goal .ico-coin');
+ ok(!!g&&t.w.getComputedStyle(g).position!=='absolute','barra obiettivo: la moneta nel testo si vede');}
 // --- ogni pannello si apre dal suo pulsante e il suo «Chiudi» lo chiude (un commento aveva inghiottito quello della Squadra)
 {const t=await boot({...base,st:30,bs:30,wd:2,introSeen:1,ach:{...base.ach,wn:40},dl:dl0({last:dn}),ch:{t:5,own:{0:2,3:3},cp:{},ld:[0],pr:0,pl:0,n:1,free:1.8e12,adD:-1,adN:0}});await t.adv(800);
  for(const [id,btn,cl] of [['ups','n2','closeUps'],['daily','tDaily','dClose'],['mis','tMis','misClose'],['col','tCol','cClose'],['trop','tTr','trClose'],['tm','tExp','tmClose'],['por','tPor','porClose'],['pas','tPas','pasClose'],['shop','tShop','shopClose'],['set','tSet','setClose'],['tow','bTow','towClose'],['tri','bTri','triClose'],['inv','bInv','invClose'],['sqp','team','sqClose']]){

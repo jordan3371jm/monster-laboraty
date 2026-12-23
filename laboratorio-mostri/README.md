@@ -207,7 +207,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 
 ## Schermata di caricamento e moneta
 - **Caricamento** (`#boot` in `index.html`, `src/preload.js`): sopra l'illustrazione del laboratorio (`public/boot-v.webp` sul telefono, `boot-h.webp` sugli schermi larghi, ~175 KB l'una) il nome del gioco nella lingua del dispositivo e una barra «Caricamento dei mostri… 45%». Mentre l'SDK si avvia e il salvataggio si carica, si scaricano e decodificano tutte le 99 immagini dei mostri (`public/m`, ~3,3 MB, elenco preso da `CH` e `W`); solo alla fine la schermata sfuma e parte `game_ready` (la wiki vuole `game_ready` quando il gioco è davvero giocabile). Tetto di 25s con una rete lentissima. Il logo di Playgama compare prima e sparisce da solo dopo l'avvio dell'SDK.
-- **Moneta disegnata** (`src/assets/coin.svg`, inclusa nel bundle): al posto dell'emoji 🪙, brutta o mancante su molti dispositivi. `src/ui/coin.js` sostituisce ogni 🪙 che entra nella pagina con `<i class="ico-coin">`, quindi testi e traduzioni restano uguali.
+- **Moneta disegnata** (`src/assets/coin.svg`, inclusa nel bundle): al posto dell'emoji 🪙, brutta o mancante su molti dispositivi. `src/ui/coin.js` sostituisce ogni 🪙 che entra nella pagina con `<x-coin class="ico-coin">`, quindi testi e traduzioni restano uguali. Ha un elemento suo e non un `<i>` perché le schede ingrandiscono i loro `<i>` (icone, barre) e la moneta nei testi diventava gigante.
 
 ## Novità: trascinamento, mostri disegnati, Mondo 3, russo, suoni, premi
 - **Trascinare per unire** (`ui/lab.js`): si prende un mostro e lo si lascia su uno uguale (unione), su una cella vuota (spostamento) o su uno diverso (scambio). La cella sotto il dito si illumina (verde = unione). Il tocco su due celle funziona ancora.
@@ -240,4 +240,6 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - L'unione automatica usava il mostro che si stava trascinando; la squadra scelta a mano perdeva i posti dei mostri uniti.
 - Fusione perfetta contata male per ordini ed evento; insegna dell'evento comprabile più volte; Invasione attiva prima dello sblocco.
 - Il nido mostrava un premio e ne dava un altro; Essenze e tempi senza formato; testi come «Apri 1 forzieri».
+- Moneta gigante nella finestra «Nuova funzione sbloccata» e nel Negozio, invisibile nella barra obiettivo; la descrizione dello sblocco diceva 3 missioni invece di 5.
+- La scheda «Nuovo mostro» copriva il pannello aperto subito dopo.
 - Telefoni bassi o girati: nemico tagliato, arena schiacciata, mostri tagliati nelle vasche, ⚙️ fuori dallo schermo.

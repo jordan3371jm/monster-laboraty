@@ -720,3 +720,5 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 @media (prefers-reduced-motion:reduce){.hro i{animation:none}}
 /* Collezione e scelta della squadra: il mostro riempie la sua casella a ogni larghezza (su PC era piccolo in mezzo a un riquadro grande) */
 .cm,.sqc{container-type:inline-size}.cm em.mon{width:76cqw;height:76cqw}.sqc em.mon{width:68cqw;height:68cqw}
+/* La scheda «Nuovo mostro» non copre un pannello aperto nel frattempo */
+#app:has(.ov.on,#ups.on) #cele{display:none}
