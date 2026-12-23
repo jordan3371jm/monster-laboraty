@@ -31,16 +31,23 @@ function lbScore(){safe(b=>{const l=b.leaderboards;if(!l||!l.type||l.type==='not
 // Analytics della piattaforma (oltre a quelle salvate nel gioco, vedi analytics.js)
 function aSend(ev,d){safe(b=>{if(b.analytics&&typeof b.analytics.send==='function')b.analytics.send(ev,d&&typeof d==='object'?d:{})})}
 
+// ---- Video con premio: dove la piattaforma dice di non averli (isRewardedSupported falso) i pulsanti 📺 e i testi che ne parlano non si vedono.
+// Senza Bridge (in locale, o finché non arriva) restano: chi li tocca riceve l'avviso «nessuna pubblicità».
+const adOk=()=>safe(b=>b.advertisement.isRewardedSupported!==false,true);
+// Interstitial: senza Bridge, dove la piattaforma non li ha o con «Niente pubblicità» non parte nemmeno il conto alla rovescia
+const interOk=()=>!S.iap.na&&safe(b=>b.advertisement.isInterstitialSupported!==false,false);
+
 // ---- Banner (advanced banners, posizioni in playgama-bridge-config.json) ----
 // Solo dove non coprono il gioco: in orizzontale (PC, tablet) nell'angolo in basso a sinistra, sotto la barra laterale che lì è vuota;
-// in verticale solo dentro i pannelli (Potenziamenti, Missioni…), in fondo, dove il CSS lascia lo spazio (#app.bnm).
+// in verticale solo dentro i pannelli (Potenziamenti, Missioni…), in fondo, nello spazio che il CSS tiene libero (#app.bnm, vedi bannerGap).
 // Niente banner durante il tutorial né per chi ha comprato «Niente pubblicità». Durante video e interstitial li nasconde l'SDK.
-let bnr=null;R.bnr=false;
+let bnr=null;
 function banner(menu){const want=S.tut<3||S.iap.na?'':menu?'menu':'main';if(want===bnr)return;bnr=want;
  safe(b=>{const a=b.advertisement;if(!a||!a.isAdvancedBannersSupported)return;
-  if(!a.__bl&&a.on){a.__bl=1;a.on('advanced_banners_state_changed',s=>{R.bnr=s==='shown'})}
-  if(want)a.showAdvancedBanners(want);else{a.hideAdvancedBanners();R.bnr=false}})}
-const bannerMenu=()=>bnr==='menu'&&R.bnr;
+  if(want)a.showAdvancedBanners(want);else a.hideAdvancedBanners()})}
+// In verticale il fondo dei pannelli resta sempre libero per il banner, che arrivi subito, tardi o mai: «Chiudi» non ci finisce sotto e non si
+// sposta. Prima lo spazio si apriva dopo la comparsa del banner, e mai se il gioco andava in pausa per un tocco finito sulla pubblicità.
+const bannerGap=()=>S.tut>=3&&!S.iap.na&&innerHeight>innerWidth&&!!safe(b=>b.advertisement.isAdvancedBannersSupported,false);
 
 // ---- Acquisti nel gioco ----
 // Gli id devono esistere anche nel pannello sviluppatore di Playgama e in playgama-bridge-config.json («payments»).
@@ -83,4 +90,4 @@ const SOC=[['share','isShareSupported'],['addToHomeScreen','isAddToHomeScreenSup
 const socials=()=>safe(b=>b.social?SOC.filter(([f,k])=>b.social[k]&&typeof b.social[f]==='function').map(([f])=>f):[],[]);
 const social=(f,o)=>safe(b=>Promise.resolve(b.social[f](o)),null)||Promise.reject();
 
-export {notify,notifOn,launchPayload,banner,bannerMenu,msg,syncPlay,levelStart,levelDone,levelFail,achieve,lbScore,aSend,PROD,payOn,catalog,owned,buy,restore,grant,player,authorize,socials,social};
+export {notify,notifOn,launchPayload,adOk,interOk,banner,bannerGap,msg,syncPlay,levelStart,levelDone,levelFail,achieve,lbScore,aSend,PROD,payOn,catalog,owned,buy,restore,grant,player,authorize,socials,social};

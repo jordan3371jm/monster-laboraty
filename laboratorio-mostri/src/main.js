@@ -28,7 +28,9 @@ initMonsters();initCoins();
 // Salvataggio periodico e sincronizzazione audio
 setInterval(()=>save(),5000);
 addEventListener('visibilitychange',()=>{if(document.hidden){ordersExpire();save(true)}else drawTimers();aSync();syncPlay()});
-addEventListener('pointerdown',()=>{R.lastTap=Date.now();actx();aSync()});
+addEventListener('pointerdown',()=>{R.lastTap=R.press=Date.now();actx();aSync()});
+// R.press = da quando il dito è giù (0 = nessuno). Niente pointercancel: arriva quando si comincia a scorrere una lista, con il dito ancora giù
+for(const e of ['pointerup','touchend','touchcancel'])addEventListener(e,()=>{R.lastTap=Date.now();R.press=0});
 // Regole delle piattaforme: niente menu del tasto destro, niente zoom (pizzico, Ctrl+rotella) e i tasti non fanno scorrere la pagina
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});

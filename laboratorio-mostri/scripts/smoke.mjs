@@ -84,6 +84,29 @@ const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:3
  ok(t.$('wb').classList.contains('on')&&t.calls.length===0,'nuovo mondo: finestra aperta, ancora nessun interstitial');
  t.click(t.q('#wb [data-a=wc]'));ok(t.calls.join()==='world','alla chiusura del cambio mondo → interstitial «world» ('+t.calls+')');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
+// --- conto alla rovescia dell'interstitial: chi riprende a toccare lo annulla, la pubblicità aspetta una pausa vera (prima partiva comunque, sotto il dito)
+{const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true});const n=()=>t.calls.filter(c=>c==='merge').length,av=()=>/📺/.test(t.$('toast').textContent)&&t.$('toast').style.opacity!=='0',tap=el=>{t.down(el);t.up(el)};
+ const c=t.qa('#grid .c');tap(c[0]);t.click(c[0]);t.click(c[1]);await t.adv(3000);ok(av()&&!n(),'50 unioni e una pausa: conto alla rovescia ('+t.$('toast').textContent+')');
+ tap(c[5]);await t.adv(250);ok(!av(),'un tocco durante il conto alla rovescia lo toglie subito dallo schermo');await t.adv(1000);
+ for(let i=0;i<20;i++){tap(c[5]);await t.adv(1000)}ok(!n(),'finché si continua a toccare la pubblicità non parte');
+ await t.adv(2000);ok(av()&&!n(),'alla pausa dopo il conto alla rovescia riparte da capo');await t.adv(3500);ok(n()===1,'…e se non si tocca più la pubblicità arriva, una volta sola ('+t.calls+')');
+ await t.adv(20000);ok(n()===1&&t.errs.length===0,'…senza ripetersi '+t.errs.slice(0,2));}
+{ // tenere premuto (acquisto a raffica, trascinamento lungo) vale come toccare; un rilascio che non arriva mai non blocca la pubblicità per sempre
+ const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),n=()=>t.calls.filter(c=>c==='merge').length,c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);t.down(c[5]);await t.adv(8000);ok(!n(),'dito fermo sullo schermo per 8 secondi: la pubblicità non parte');
+ t.up(c[5]);await t.adv(4000);ok(!n(),'…e nemmeno appena si lascia');await t.adv(1500);ok(n()===1,'…ma dopo la pausa e il conto alla rovescia sì');
+ const t2=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),c2=t2.qa('#grid .c');t2.click(c2[0]);t2.click(c2[1]);t2.down(c2[5]);await t2.adv(40000);ok(t2.calls.filter(c=>c==='merge').length===1,'rilascio perso (es. fuori dalla finestra): dopo un po\' la pubblicità torna possibile')}
+{ // scorrere una lista: il browser annulla il puntatore (pointercancel) ma il dito è ancora giù finché non arriva touchend
+ const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),n=()=>t.calls.filter(c=>c==='merge').length,c=t.qa('#grid .c'),ev=e=>c[5].dispatchEvent(new t.w.Event(e,{bubbles:true}));t.click(c[0]);t.click(c[1]);t.down(c[5]);ev('pointercancel');await t.adv(8000);ok(!n(),'dito che scorre una lista per 8 secondi: la pubblicità non parte');
+ ev('touchend');await t.adv(5500);ok(n()===1,'…e arriva dopo che il dito si è alzato')}
+{ // se intanto si cambia scheda la pubblicità non parte alle spalle di chi gioca; dove non può arrivare nessuna pubblicità non c'è nemmeno il conto alla rovescia
+ const sv={...base,mga:49,g:[1,1,...Array(18).fill(0)]},go=async(o,x={})=>{const t=await boot({...sv,...x},o),c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);await t.adv(2500);return t},av=t=>/📺/.test(t.$('toast').textContent);
+ const t=await go({bridge:true});const h=v=>Object.defineProperty(t.w.document,'hidden',{value:v,configurable:true});ok(av(t),'conto alla rovescia partito');h(true);await t.adv(9000);ok(!t.calls.includes('merge'),'scheda nascosta durante il conto alla rovescia: la pubblicità non parte');
+ h(false);await t.adv(6000);ok(t.calls.filter(c=>c==='merge').length===1,'…e arriva quando si torna');
+ // telefono bloccato (i timer si fermano) o gioco messo in pausa dalla piattaforma: al ritorno il conto è scaduto, ma nessuno l'ha visto
+ const nm=t=>t.calls.filter(c=>c==='merge').length,b=await go({bridge:true});ok(av(b),'conto alla rovescia partito (telefono che si blocca)');b.jump(20e3);await b.adv(500);ok(!nm(b),'telefono sbloccato: la pubblicità non parte di colpo');await b.adv(6000);ok(nm(b)===1,'…ma con un nuovo conto alla rovescia');
+ let pz=null;const q=await go({bridge:true,bx:(c,w)=>({platform:{...w.bridge.platform,on:(e,f)=>{if(/pause/i.test(e))pz=f}}})});ok(av(q)&&!!pz,'conto alla rovescia partito (pausa della piattaforma)');pz(true);await q.adv(9000);pz(false);await q.adv(500);ok(!nm(q),'fine della pausa della piattaforma: la pubblicità non parte di colpo');await q.adv(6000);ok(nm(q)===1,'…ma con un nuovo conto alla rovescia');
+ for(const [nome,o,x] of [['senza interstitial',{bridge:true,bx:c=>({advertisement:{isInterstitialSupported:false,on(){},showInterstitial:p=>{c.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()}})}],['con «Niente pubblicità»',{bridge:true},{iap:{x2:0,na:1,st:0,got:[]}}],['senza Bridge',{}]]){
+  const t=await go(o,x);const v=av(t);await t.adv(6000);ok(!v&&!av(t)&&!t.calls.includes('merge'),nome+': niente conto alla rovescia per una pubblicità che non arriva')}}
 // --- messaggi con varianti
 {const t=await boot({...base,g:Array(20).fill(1).map((_,i)=>i%2?2:3)},{});
  const seen=new Set();for(let i=0;i<30;i++){t.click(t.$('spawn'));await t.adv(2600);seen.add(t.$('toast').textContent)}
@@ -228,7 +251,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('n1'));ok(!t.$('batV').classList.contains('on')&&/Dark summoning|Evocazione oscura/.test(t.$('toast').textContent),'toccare Battaglia chiusa non la apre e dice cosa serve ('+t.$('toast').textContent+')');
  const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
  ok(t.S().ul.includes('ads')&&!t.S().ul.includes('bat')&&t.$('ulp').classList.contains('on')&&t.$('adr').style.display!=='none','mostro di livello 4 → boost con video sbloccati con la finestra «Nuova funzione»');
- t.click(t.q('#ulp [data-a=go]'));ok(!t.$('ulp').classList.contains('on'),'«Andiamo!» chiude la finestra');
+ await t.adv(600);t.click(t.q('#ulp [data-a=go]'));ok(!t.$('ulp').classList.contains('on'),'«Andiamo!» chiude la finestra');
  t.click(t.$('n2'));t.prestige();ok(t.S().ach.pr===0,'senza abbastanza monete niente Evocazione oscura');
  ok(t.errs.length===0,'sblocchi: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({g:[5,5,...z(18)],tut:3,disc:[1,1,1,1,1,1,1,0,...z(18)],ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1},{});await t.adv(600);
@@ -249,6 +272,34 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  await t.adv(20500);ok(t.S().g.filter(x=>x===7).length===1,'le coppie di livello alto si uniscono anche loro (fino al livello 7)');
  t.click(t.$('a1'));await t.adv(300);ok(t.calls.includes('rw:boost')&&t.S().boost-1.8e12>=290e3,'x2 per 5 minuti');
  ok(t.errs.length===0,'video: nessun errore JS '+t.errs.slice(0,2));}
+// --- dove la piattaforma non ha i video con premio (isRewardedSupported falso) non si vedono né i loro pulsanti né i testi che ne parlano.
+// Lo stesso giro si fa anche con i video: così si vede che i posti controllati sono quelli giusti
+{const T=1.8e12,wk=Math.floor((dn+3)/7),d=new Date(T),mo=d.getFullYear()*12+d.getMonth(),M=(t,n,p)=>({t,n,p,c:0}),bx=sup=>()=>({advertisement:{isRewardedSupported:sup,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}});
+ const giro=async sup=>{const v={};
+  const t=await boot({...base,g:[13,13,13,13,...z(16)],st:10,bs:10,pk:{s:0,a:0,o:0,g:0,b:0},introSeen:1,dl:dl0({last:dn,d:dn,dbl:0,lr:{c:1000,e:0},m:[M('merge',30,30),M('spawn',20,3)],wk,wl:[M('dmis',15,1)],mo,ml:[M('wmis',10,0)]}),exp:{run:[{q:1,st:T-1000,et:T+9e6,v:500}]},inc:{r:[{k:1,t:1,st:T-1000,b:100}],h:2,nes:1,k:[0,1,2,3]},
+   ev:{wk,el:0,p:0,tot:0,b:0,ok:1,x:0,m:null,got:0,cl:[],sp:{},fx:{q:2,st:T-1000,et:T+2e7},fn:{st:T-1000,et:T+7e6}},ch:{ps:{o:dn,s:0,xp:500,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:bx(sup)});await t.adv(300);
+  const see=(k,id)=>{v[k]=(v[k]||0)+(t.$(id).textContent.match(/📺|video/gi)||[]).length};
+  v.laboratorio=+(t.$('adr').style.display!=='none');
+  for(const [k,btn,id,tabs,x] of [['missioni','tMis','misB',0,'misClose'],['bonus del giorno','tDaily','dBody',0,'dClose'],['spedizioni e nidi','tExp','tmB','tmTabs','tmClose'],['Portale','tPor','porB',0,'porClose'],['Pass','tPas','pasB',0,'pasClose'],['negozio','tShop','shopB',0,'shopClose']]){
+   t.click(t.$(btn));if(tabs)for(const i of [0,1]){t.click(t.qa('#'+tabs+' .b')[i]);see(k+' '+i,id)}else see(k,id);t.click(t.$(x))}
+  t.click(t.$('n1'));for(let i=0;i<40&&!t.$('wb').classList.contains('on');i++)await t.adv(500);see('forziere del boss','wbB');ok(!!t.q('#wbB [data-a=wc]'),'forziere del boss: la finestra si è aperta');t.click(t.q('#wbB [data-a=wc]'));
+  t.jump(3600e3);await t.adv(600);see('bentornato','wbB');ok(!!t.q('#wbB .wbc'),'bentornato: la finestra si è aperta');ok(t.errs.length===0,'giro dei video ('+(sup?'con':'senza')+'): nessun errore JS '+t.errs.slice(0,2));return v};
+ const si=await giro(true),no=await giro(false);
+ ok(Object.values(si).every(Boolean),'dove i video ci sono, i loro pulsanti si vedono dappertutto '+JSON.stringify(si));
+ for(const k in no)ok(!no[k],'senza video: niente pulsanti né testi sui video ('+k+')');}
+{ // …e nemmeno lo sblocco «Boost», che offre solo quelli: niente finestra e niente promessa nella barra obiettivo
+ const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(23)],ul:['v2','ups'],introSeen:0},{bridge:true,bx:(_,w)=>{w.Math.random=()=>.5;return{advertisement:{isRewardedSupported:false,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}}}});await t.adv(1200); // .5: niente fusione perfetta, il mostro è proprio di livello 4
+ ok(t.$('goal').classList.contains('ul')&&/level 5|livello 5/.test(t.$('goalT').textContent),'senza video: la barra obiettivo indica lo sblocco dopo i Boost ('+t.$('goalT').textContent+')');
+ const c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);await t.adv(2500);ok(t.S().g.includes(4)&&!t.$('ulp').classList.contains('on')&&t.$('adr').style.display==='none','senza video: a livello 4 niente finestra «Nuova funzione» per i Boost');}
+// --- in ogni lingua i pulsanti dei video dicono che cosa danno (con le parole del resto del gioco) e per quanto; niente parole fisse nei Potenziamenti
+for(const [l,x2,am,m5,off] of [['it','Guadagni ×2','Unione automatica','5 min','offline'],['en','Income ×2','Auto-merge','5 min','offline'],['es','Ganancias ×2','Fusión automática','5 min','sin conexión'],['fr','Gains ×2','Fusion auto','5 min','hors ligne'],['ru','Доход ×2','Автослияние','5 мин','офлайн'],['zh','收益 ×2','自动合成','5 分钟','离线']]){
+ const t=await boot({...base,pk:{s:0,a:0,o:0,g:0,b:0},introSeen:1,lp:l,dl:dl0({last:dn})},{});await t.adv(600);const a=i=>t.$('a'+i).textContent;
+ ok(a(1)===x2+m5&&a(3)===am+m5&&a(2).includes('+'+m5),l+': pulsanti dei video «'+a(1)+'» «'+a(2)+'» «'+a(3)+'»');
+ const t2=await boot({...base,am:1,ae:1,up:{l:3,d:2,o:1,a:2,n:1},introSeen:1,lp:l,dl:dl0({last:dn})},{});await t2.adv(600);t2.click(t2.$('n2'));const u=k=>t2.$('u'+k).textContent;
+ ok(u(2).includes('% '+off)&&u(7).includes(' '+m5.slice(2)),l+': «% '+off+'» e «'+m5.slice(2)+'» nei Potenziamenti');
+ if(l==='zh')ok(!/[A-Za-z]{3,}/.test(['u0','u1','u2','u3','u4','u5','u6','u7'].map(i=>t2.$(i).textContent).join(' ')),'zh: nessuna parola in lettere latine nei Potenziamenti')}
+{ // l'unione automatica comprata con un video: il pulsante mostra il tempo che resta
+ const t=await boot({...base,pk:{s:0,a:0,o:0,g:0,b:0},amAd:1.8e12+200e3,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);ok(/^Unione automatica|^Auto-merge/.test(t.$('a3').textContent)&&/3:1\d$/.test(t.$('a3').textContent),'video «Unione automatica» in corso: tempo rimasto sul pulsante ('+t.$('a3').textContent+')')}
 // --- Incubatrice automatica: si sblocca con 5 Essenze, poi -0,5s a livello; i vecchi salvataggi la tengono
 {const t=await boot({...base,ess:6,essT:6,c:1e9,am:1,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n2'));
  ok(t.$('aeB').style.display!=='none'&&t.$('u5').style.display==='none'&&/5/.test(t.$('aeB').textContent),'incubatrice: prima si sblocca con 🔮 5');
@@ -280,6 +331,11 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  ok(t.$('bTri').style.display!=='none','Mondo 2: compaiono le Prove dei Campioni');t.click(t.$('bTri'));ok(t.qa('#triB .trt .chc').length===3&&!!t.q('#triB [data-a=fight]'),'prove: squadra di 3 e pulsante per combattere');
  t.click(t.q('#triB [data-a=fight]'));await t.adv(300);ok(t.S().ch.tri.best>=1,'prova 1 superata');ok(t.errs.length===0,'campioni: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({...base,wd:1,introSeen:1,dl:dl0({last:dn})},{});ok(t.$('bTri').style.display==='none','Mondo 1: niente Prove dei Campioni');}
+// --- Pass Premium: si propone solo ciò che la piattaforma ha (acquisto, video, tutti e due o niente)
+for(const [nome,vd,pay,col,re] of [['solo i video',true,false,3,/^(?!.*subito).*5 video/],['solo l\'acquisto',false,true,3,/^(?!.*video).*subito/],['video e acquisto',true,true,3,/subito.*5 video/],['né video né acquisti',false,false,2,/^$/]]){
+ const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),ch:{ps:{o:dn,s:0,xp:2*230+10,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:()=>({advertisement:{isRewardedSupported:vd,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()},payments:{isSupported:pay,getCatalog:async()=>[{id:'pass_premium',price:'3 $'}],getPurchases:async()=>[]}})});
+ await t.adv(600);t.click(t.$('tPas'));const b=t.q('#pasB .psp small'),tx=b?b.textContent:'';
+ ok(re.test(tx)&&t.q('#pasB .psl').children.length===col&&t.q('#pasB .psh').children.length===col&&!!t.q('#pasB [data-a=buy]')===pay&&!!t.q('#pasB [data-a=pad]')===vd,'pass con '+nome+': '+(tx?'«'+tx+'»':'niente Premium, solo i premi gratis'))}
 // --- Pass: premio 👑 con 5 video (senza acquisto)
 {const rw={};const adv=calls=>({advertisement:{on:(e,cb)=>{if(e==='rewarded_state_changed')rw.cb=cb},showInterstitial:()=>Promise.resolve(),showRewarded:p=>{calls.push('rw:'+p);Promise.resolve().then(()=>{rw.cb('opened');rw.cb('rewarded');rw.cb('closed')})}}});
  const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),ch:{ps:{o:dn,s:0,xp:2*230+10,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:adv});await t.adv(600);
@@ -313,7 +369,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  ok(t.calls.includes('msg:gameplay_started'),'Playgama: gameplay_started dopo il caricamento');
  ok(t.S().iap.x2===1&&t.calls.includes('lb:best_stage:9'),'Playgama: acquisto permanente «Guadagni ×2» ripristinato all\'avvio, classifica del livello record');
  ok(t.$('tShop').style.display!=='none','negozio: il pulsante 🛒 compare se ci sono i pagamenti');
- t.click(t.$('tShop'));ok(t.qa('#shopB [data-id]').length===11&&t.qa('#shopB [data-id]:not([disabled])').length===2&&/20 Gam/.test(t.$('shopB').textContent)&&t.q('#shopB [data-id=income_x2]').disabled,'negozio: tutti i prodotti, compra solo quelli con un prezzo, «Guadagni ×2» già posseduto');
+ t.click(t.$('tShop'));ok(t.qa('#shopB [data-id]').map(b=>b.dataset.id).join()==='tickets_10,income_x2,pass_premium'&&t.qa('#shopB [data-id]:not([disabled])').length===2&&/20 Gam/.test(t.$('shopB').textContent)&&!/—/.test(t.$('shopB').textContent)&&t.q('#shopB [data-id=income_x2]').disabled,'negozio: solo i prodotti con un prezzo, «Guadagni ×2» già posseduto');
  const t0=JSON.parse(t.w.localStorage.getItem('ml_save_v1')).ch.t||0;t.click(t.q('#shopB [data-id=tickets_10]'));await t.adv(400);
  ok(t.calls.includes('buy:tickets_10')&&t.calls.includes('consume:tickets_10')&&t.S().ch.t===t0+10,'negozio: 10 biglietti consegnati e acquisto consumato');
  t.click(t.$('shopClose'));
@@ -327,8 +383,15 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[1]);ok(!!t.q('[data-a=login]')&&!!t.q('[data-a=soc][data-v=share]')&&!t.q('[data-a=soc][data-v=rate]'),'impostazioni: «Accedi» e solo i pulsanti social supportati');
  t.click(t.q('[data-a=login]'));t.click(t.q('[data-a=soc][data-v=share]'));await t.adv(300);ok(t.calls.includes('auth')&&t.calls.includes('share'),'accesso e condivisione chiamano il Bridge');
  ok(t.errs.length===0,'Playgama: nessun errore JS '+t.errs.slice(0,2));}
-{const t=await boot({...base},{});ok(t.$('tShop').style.display!=='none','il negozio 🛒 si vede sempre (anche senza pagamenti)');t.click(t.$('tShop'));
- ok(t.$('shop').classList.contains('on')&&t.qa('#shopB [data-id][disabled]').length===11&&!!t.q('#shopB [data-a=ad]'),'senza pagamenti: prodotti visibili ma non acquistabili, biglietto gratis con video');}
+{const t=await boot({...base},{});ok(t.$('tShop').style.display!=='none','il negozio 🛒 si vede anche senza pagamenti');t.click(t.$('tShop'));
+ ok(t.$('shop').classList.contains('on')&&!t.q('#shopB [data-id]')&&t.qa('#shopB .b').length===1&&!!t.q('#shopB [data-a=ad]')&&!/—/.test(t.$('shopB').textContent)&&t.qa('#shopB .dc').length===0,'senza pagamenti: resta solo il biglietto gratis con video, nessun prodotto che non si può comprare');}
+{ // un negozio vuoto non si apre: senza video né prodotti l'icona 🛒 non c'è; con i soli prodotti sì, senza la parte gratis
+ const go=async(cat,x={})=>{const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),...x},{bridge:true,bx:()=>({advertisement:{isRewardedSupported:false,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()},payments:{isSupported:cat.length>0,getCatalog:async()=>cat,getPurchases:async()=>[]}})});await t.adv(900);return t};
+ const t=await go([]);ok(t.$('tShop').style.display==='none'&&t.$('tDaily').style.display!=='none','senza video né prodotti in vendita: niente icona del negozio (le altre restano)');
+ const t2=await go([{id:'ess_10',price:'1 $'}]);ok(t2.$('tShop').style.display!=='none','solo prodotti in vendita: il negozio c\'è');t2.click(t2.$('tShop'));ok(t2.qa('#shopB .b').length===1&&!!t2.q('#shopB [data-id=ess_10]')&&!t2.q('#shopB [data-a=ad]'),'…senza il biglietto con video');
+ ok(t2.qa('#shopB .dc').length===1,'…con la nota sui pagamenti sicuri');
+ const t4=await go([{id:'starter_pack',price:'5 $'}],{iap:{x2:0,na:0,st:0,got:[],os:1}});ok(t4.$('tShop').style.display==='none','solo il Pacchetto iniziale, fuori dall\'offerta: non c\'è niente da mostrare');t4.w.bridge.advertisement.isRewardedSupported=true;await t4.adv(600);t4.click(t4.$('tShop'));ok(!!t4.q('#shopB [data-a=ad]')&&t4.qa('#shopB .dc').length===0,'…e con i soli video niente nota sui pagamenti');
+ const t3=await go([],{iap:{x2:1,na:0,st:0,got:[]}});ok(t3.$('tShop').style.display!=='none','chi ha già comprato qualcosa lo ritrova nel negozio')}
 
 // --- app di Playgama: Bridge che arriva tardi → si collega e recupera il salvataggio della piattaforma (più tempo di gioco)
 {const t=await boot({...base,g:[1,1,...z(18)],c:50,pt:10,introSeen:1,dl:dl0({last:dn})},{});await t.adv(1500);
@@ -346,6 +409,15 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('closeUps'));await t.adv(500);ok(t.calls[t.calls.length-1]==='bn:main','banner: di nuovo «main» alla chiusura');
  const t2=await boot({...base,introSeen:1,iap:{x2:0,na:1,st:0,got:[]},dl:dl0({last:dn})},{bridge:true,bx:bn});await t2.adv(800);
  ok(!t2.calls.some(c=>c==='bn:main'||c==='bn:menu'),'banner: nessuno con «Niente pubblicità»');}
+// --- banner in verticale: lo spazio in fondo ai pannelli c'è da subito e non cambia più (prima arrivava dopo il banner, che intanto copriva «Chiudi»)
+{const go=async(sv,sup,w0,h0)=>{let cb=()=>{};const bx=(calls,w)=>{w.innerWidth=w0;w.innerHeight=h0;return{advertisement:{isAdvancedBannersSupported:sup,on:(e,f)=>{if(e==='advanced_banners_state_changed')cb=f},showAdvancedBanners:p=>calls.push('bn:'+p),hideAdvancedBanners(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}}};
+  const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),...sv},{bridge:true,bx});await t.adv(800);return{t,st:s=>cb(s),gap:id=>parseFloat(t.w.getComputedStyle(t.$(id)).borderBottomWidth)||0}};
+ const {t,st,gap}=await go({},true,390,844);
+ t.click(t.$('n2'));const g0=gap('ups');ok(g0>0,'banner in verticale: lo spazio c\'è già nell\'istante in cui si apre il pannello ('+g0+')');
+ await t.adv(1000);st('shown');await t.adv(500);const g1=gap('ups');st('failed');await t.adv(500);ok(g0>0&&g1===g0&&gap('ups')===g0,'…e resta uguale quando il banner compare o non arriva: «Chiudi» non si sposta');
+ t.click(t.$('closeUps'));t.click(t.$('tMis'));ok(g0>0&&gap('mis')===g0,'…in tutti i pannelli');
+ for(const [nome,sv,sup,w0,h0] of [['dove i banner non ci sono',{},false,390,844],['con «Niente pubblicità»',{iap:{x2:0,na:1,st:0,got:[]}},true,390,844],['in orizzontale',{},true,1280,800]]){const o=await go(sv,sup,w0,h0);o.t.click(o.t.$('n2'));await o.t.adv(500);ok(o.gap('ups')===0,'banner: nessuno spazio perso '+nome)}
+ ok(t.errs.length===0,'banner in verticale: nessun errore JS '+t.errs.slice(0,2));}
 
 // --- regola Playgama: con il Bridge il salvataggio passa solo da bridge.storage (mai localStorage diretto)
 {const mem={};const st=()=>({storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v}}});
@@ -462,8 +534,16 @@ for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'
  const pay=calls=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
  const t=await boot({...base,g:[5,5,...z(18)],disc:[1,1,1,1,1,...z(34)],ach:{...base.ach,pr:0},ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});await t.adv(600);
  t.click(t.$('n2'));t.prestige();await t.adv(4500);ok(!!t.q('#ulpB [data-a=go]'),'offerta: non copre la finestra «Nuova funzione sbloccata»');
- for(let k=0;k<4&&t.q('#ulpB [data-a=go]')&&t.$('ulp').classList.contains('on');k++){t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true}));await t.adv(700)}
+ for(let k=0;k<4&&t.q('#ulpB [data-a=go]')&&t.$('ulp').classList.contains('on');k++){t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true}));await t.adv(1200)}
  await t.adv(5000);ok(t.$('ulp').classList.contains('on')&&!!t.q('#ulpB [data-a=ofr]'),'…e compare dopo');ok(t.errs.length===0,'offerta: nessun errore JS '+t.errs.slice(0,2))}
+{ // finestre che si aprono da sole mentre si gioca («Nuova funzione!», «Offerta speciale!»): un tocco partito per il gioco sotto non le chiude
+ const bg=t=>t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true})),on=t=>t.$('ulp').classList.contains('on'),apre=async t=>{for(let i=0;i<200&&!on(t);i++)await t.adv(25);return on(t)};
+ const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0},{});await t.adv(600);const c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);ok(await apre(t),'«Nuova funzione!» si apre');
+ bg(t);ok(on(t),'…un tocco fuori appena si apre non la chiude');await t.adv(250);t.click(t.q('#ulp [data-a=go]'));ok(on(t),'…e nemmeno uno finito per caso sul pulsante');
+ await t.adv(500);bg(t);ok(!on(t),'…dopo mezzo secondo un tocco fuori la chiude come prima');
+ const pay=()=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
+ const t2=await boot({...base,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});ok(await apre(t2),'«Offerta speciale!» si apre');bg(t2);t2.click(t2.q('#ulp [data-a=ofr]'));ok(on(t2)&&!t2.$('shop').classList.contains('on'),'…e ignora anche lei i tocchi appena aperta');
+ await t2.adv(700);t2.click(t2.q('#ulp [data-a=ofr]'));ok(!on(t2)&&t2.$('shop').classList.contains('on'),'…poi il pulsante funziona');ok(t.errs.length+t2.errs.length===0,'finestre che si aprono da sole: nessun errore JS')}
 { // pannello Squadra aperto: si aggiorna quando il laboratorio cambia
  const t=await boot({...base,am:1,g:[4,4,3,2,...z(16)],up:{l:0,d:0,o:0,a:0,m:9},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n1'));t.click(t.$('team'));await t.adv(10);const h0=t.$('sqB').innerHTML;await t.adv(16000);
  ok(t.$('sqp').classList.contains('on')&&t.$('sqB').innerHTML!==h0,'squadra: il pannello segue le unioni fatte nel frattempo')}

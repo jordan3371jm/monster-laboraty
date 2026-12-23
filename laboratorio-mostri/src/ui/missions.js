@@ -13,6 +13,7 @@ import {onTab,pickTab,setT,tabs,toast} from './common.js';
 import {ui} from './hud.js';
 import {track} from '../analytics.js';
 import {addT,addTm,psAdd} from '../game/meta.js';
+import {adOk} from '../platform.js';
 
 // Le missioni (giornaliere, settimanali, mensili) hanno una schermata tutta loro (#mis, pulsante 📋); la logica è in game/missions.js.
 // Il pannello #daily resta per il bonus giornaliero e il calendario della serie.
@@ -32,7 +33,7 @@ function renderDaily(){const i=dailyInfo();let h='<div class="dc">🔥 '+tr('str
  for(let k=0;k<7;k++)h+='<div class="pip'+(k<i.done?' done':'')+(i.can&&k===i.done?' cur':'')+'">'+(k===6?'🔮':'')+'x'+(1+.4*k).toFixed(1)+'</div>';
  h+='</div>';
  if(i.can)h+='<button class="b g" data-a="cd">🎁 '+tr('claim')+' · 🪙 '+fmt(i.coins)+(i.done===6?' + 🔮1':'')+'</button>';
- else{h+='<div class="dc">'+tr('back')+'</div>';if(S.dl.lr&&!S.dl.dbl)h+='<button class="b o" data-a="dd">'+tr('dbl')+' · 🪙 '+fmt(S.dl.lr.c)+'</button>'}
+ else{h+='<div class="dc">'+tr('back')+'</div>';if(S.dl.lr&&!S.dl.dbl&&adOk())h+='<button class="b o" data-a="dd">'+tr('dbl')+' · 🪙 '+fmt(S.dl.lr.c)+'</button>'}
  h+='<div class="dh">'+tr('stkT')+'</div>'; // calendario lungo: 7 / 14 / 28 giorni, premi consegnati da soli
  GR.forEach(g=>{const ok=grDone(g.d),p=Math.min(1,i.st/g.d);
   h+='<div class="ms'+(ok?' ok':'')+'"><div>'+tr('stk'+g.d)+'<small>'+Math.min(i.st,g.d)+'/'+g.d+'</small><small class="d">'+(g.mon?tr('stkMon')+' · ':'')+(g.hp&&!g.mon?tr('stkHp')+' · ':'')+'🪙'+(g.e?' · 🔮 '+g.e:'')+'</small><div class="bar"><i style="width:'+(ok?100:p*100)+'%"></i></div></div><div class="mb">'+(ok?'<b>✓ '+tr('claimed')+'</b>':'')+'</div></div>'});
@@ -55,7 +56,7 @@ function renderMis(){const l=lists()[tab]||[],r=REW[tab];
  const done=l.filter(m=>m.c).length;h+='<div class="dh">'+done+'/'+l.length+' ✓</div>';
  l.forEach((m,i)=>{const ok=m.p>=m.n,c=Math.floor(rBase()*r.c),rw='🪙 '+fmt(c)+(r.e?' · 🔮 '+r.e:'')+' · 🎫 '+r.t+(r.tm?' · 📘 '+r.tm:'');
   h+='<div class="ms'+(tab?' wk':'')+(ok?' ok':'')+'"><div>'+mText(m)+'<small>'+fmt(m.p)+'/'+fmt(m.n)+'</small><small class="d">'+rw+'</small><div class="bar"><i style="width:'+m.p/m.n*100+'%"></i></div></div><div class="mb">'
-  +(m.c?'<b>✓ '+tr('claimed')+'</b>':ok?'<button class="b g" data-a="c" data-i="'+i+'">'+tr('claim')+'</button><button class="b o" data-a="x" data-i="'+i+'">📺 x2</button>':'')+'</div></div>'});
+  +(m.c?'<b>✓ '+tr('claimed')+'</b>':ok?'<button class="b g" data-a="c" data-i="'+i+'">'+tr('claim')+'</button>'+(adOk()?'<button class="b o" data-a="x" data-i="'+i+'">📺 x2</button>':''):'')+'</div></div>'});
  setT('misB',h)}
 function openMis(){tab=pickTab(tab,[0,1,2].map(claimable));renderMis();$('mis').classList.add('on')}
 $('tMis').onclick=openMis;$('misClose').onclick=()=>$('mis').classList.remove('on');

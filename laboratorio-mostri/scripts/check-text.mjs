@@ -23,7 +23,7 @@ const ph=s=>(String(s).match(/\{[a-z]\}/g)||[]).sort().join('');
 const en=TX.en,enk=Object.keys(en);
 const missUse=[...used].filter(k=>!(k in en)&&!(k in VAR.en));if(missUse.length)bad('chiavi usate ma inesistenti:',missUse);
 // sigle, emoji e parole uguali in molte lingue: non sono dimenticanze
-const SAME=new Set(['Combo','Max','MAX','Premium','BOSS','Boss','Auto','✓','/s','Audio','Sessions','Tickets','Points','Invasion','Collection','Rare','Total','Champion','Animo']);
+const SAME=new Set(['Combo','Max','MAX','Premium','BOSS','Boss','Auto','✓','/s','Audio','Sessions','Tickets','Points','Invasion','Collection','Rare','Total','Champion','Animo','min']);
 for(const l of LANGS){const t=TX[l];if(!t){bad(l+': lingua mancante');continue}
  const miss=enk.filter(k=>!(k in t)),extra=Object.keys(t).filter(k=>!(k in en));
  if(miss.length)bad(l+': chiavi mancanti',miss);if(extra.length)bad(l+': chiavi in più',extra);

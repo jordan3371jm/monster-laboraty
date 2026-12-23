@@ -10,6 +10,7 @@ import {dailyInfo,misNew} from './missions.js';
 import {goal as timersGoal} from '../game/timers.js';
 import {has,rqP,ulNext} from '../game/unlocks.js';
 import {rqTxt,ulName} from './hud.js';
+import {adOk} from '../platform.js';
 
 // ---- Barra «prossimo obiettivo»: dice sempre cosa fare adesso (premi da riscuotere, poi mostro nuovo, boss…) ----
 // Solo i sistemi già sbloccati possono proporre qualcosa; se non c'è nulla da riscuotere si mostra il prossimo sblocco.
@@ -22,7 +23,7 @@ function nextGoal(){
  if(!S.am&&S.ess>=AM_COST&&has('ups'))return{t:tr('g_am'),p:1,go:'n2:0'}; // unione automatica acquistabile
  if(S.am&&!S.ae&&S.ess>=AE_COST&&has('u5'))return{t:tr('g_ae'),p:1,go:'n2:0'}; // poi l'incubatrice automatica
  const pg=pgain();if(has('pr')&&!S.ach.pr&&pg>=1)return{t:tr('g_prA').replace('{n}',fmt(pg)),p:1,go:'n2:2'};
- const nu=ulNext();if(nu)return{t:ulName(nu.k)+' · '+rqTxt(nu),p:rqP(nu),go:nu.s?'n1':nu.p?'n2':'n0',ul:1};
+ const nu=ulNext(adOk()?'':'ads');if(nu)return{t:ulName(nu.k)+' · '+rqTxt(nu),p:rqP(nu),go:nu.s?'n1':nu.p?'n2':'n0',ul:1};
  if(!S.ach.pr)return{t:tr('g_pr1')+' · '+fmt(S.run)+'/'+fmt(pgN()),p:Math.min(1,S.run/pgN()),go:'n2:2'};
  const m=Math.max(0,...S.g),u=S.disc.indexOf(0)+1; // primo mostro non ancora scoperto
  if(m>0&&u>=2&&u<=MAXT){const b=u-1,have=S.g.filter(t=>t===b).length;
