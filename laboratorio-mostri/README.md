@@ -267,3 +267,7 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - Più acquisti in sospeso si consumano uno alla volta (l'SDK unisce le richieste contemporanee).
 - L'offerta del Pacchetto iniziale consumava le sue 72 ore anche con gli acquisti spenti, senza che nessuno la vedesse: ora comincia quando compare, e chi ha giocato alle versioni senza acquisti la riceve.
 - Senza pagamenti l'icona non si chiama più «Negozio» ma «🎫 Gratis».
+
+**Dopo il terzo controllo QA** (1.5.4; ogni punto ha la sua prova in `scripts/smoke.mjs`)
+- Un video e un pagamento non si aprono mai insieme: toccando un prodotto mentre un video stava comparendo si apriva anche la finestra di pagamento. Ora `buy()` non parte con un video richiesto (`R.pend`) o una pubblicità a schermo (`AU.ad`), e nei 10 secondi in cui si apre un pagamento (`R.buy`) non partono video. Intanto i pulsanti del negozio e «Sblocca tutto» del Pass sono spenti; il negozio aperto si aggiorna da solo (`shopUi()`).
+- In pausa della piattaforma e durante le pubblicità a schermo intero si ferma tutto, anche ciò che è solo decorativo (mostri che «respirano», bagliori, sfondo): prima erano fermi solo monete, battaglia e suoni. Classe `.pz` su `<html>`, messa da `syncPlay()`.

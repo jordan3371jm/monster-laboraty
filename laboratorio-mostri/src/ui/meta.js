@@ -158,19 +158,19 @@ function renderPas(){M.psCheck();const p=S.ch.ps,lv=M.psLv(),xp=p.xp-lv*M.PS_XP,
  let h=hero('ps')+'<div class="cs">'+tr('psLv')+' <b>'+lv+'/'+M.PS_LV+'</b> · '+M.psLeft()+' '+trn('psLeft',M.psLeft())+'<small class="d">'+tr('psD')+'</small></div>'
   +(lv<M.PS_LV?'<div class="bar"><i style="width:'+Math.round(xp/M.PS_XP*100)+'%"></i></div><small class="d" style="text-align:center">'+xp+' / '+M.PS_XP+'</small>':'');
  if(!p.prem&&px)h+='<div class="psp"><b>👑 '+tr('psPremT')+'</b><small>'+[pr?tr('psPremB'):'',vd?tr('psPremV').replace('{n}',M.PS_ADS):''].filter(Boolean).join(' ')+'</small>'
-  +(pr?'<button class="b g" data-a="buy"'+(psBusy?' disabled':'')+'>'+tr('psBuy')+' · '+pr+'</button>':'')+'</div>';
+  +(pr?'<button class="b g" data-a="buy"'+(psBusy||R.pend?' disabled':'')+'>'+tr('psBuy')+' · '+pr+'</button>':'')+'</div>';
  else if(px)h+='<div class="psp on"><b>👑 '+tr('psPremOn')+'</b></div>';
  if(M.psCan())h+='<button class="b g" data-a="all">'+tr('psAll')+'</button>';
  h+='<div class="psh'+(px?'':' np')+'"><span>'+tr('psLv')+'</span><span>'+tr('psFree')+'</span>'+(px?'<span>👑 '+tr('psPrem')+'</span>':'')+'</div>';
  for(let l=1;l<=M.PS_LV;l++){const fr=M.psRew(l,0),pm=M.psRew(l,1),ok=l<=lv,cell=(r,isP)=>{const got=(isP?p.cp:p.cl).includes(l);
    if(got)return '<b class="rdy">'+tr('psDone')+'</b>';
-   if(isP&&!p.prem){const n=M.psAds(l);return '<div class="psa"><span class="psr">'+rwTxt(r)+'</span>'+(ok&&vd?'<button class="b o" data-a="pad" data-l="'+l+'">📺 '+n+'/'+M.PS_ADS+'</button><i class="pab"><em style="width:'+n/M.PS_ADS*100+'%"></em></i>':'<small>🔒</small>')+'</div>'}
+   if(isP&&!p.prem){const n=M.psAds(l);return '<div class="psa"><span class="psr">'+rwTxt(r)+'</span>'+(ok&&vd?'<button class="b o" data-a="pad" data-l="'+l+'"'+(psBusy||R.pend?' disabled':'')+'>📺 '+n+'/'+M.PS_ADS+'</button><i class="pab"><em style="width:'+n/M.PS_ADS*100+'%"></em></i>':'<small>🔒</small>')+'</div>'}
    return ok?'<button class="b g" data-a="cl" data-l="'+l+'" data-p="'+(isP?1:0)+'">'+rwTxt(r)+'</button>':'<span class="psr">'+rwTxt(r)+'</span>'};
   h+='<div class="psl'+(ok?' ok':'')+(l===M.PS_LV?' big':'')+(px?'':' np')+'"><b>'+l+'</b>'+cell(fr,0)+(px?cell(pm,1):'')+'</div>'}
  setT('pasB',h)}
 $('pasB').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='buy'){if(psBusy)return;psBusy=true;renderPas();try{const g=await buy('pass_premium',saveSure);if(g){sfx('win');toast('👑 '+tr('psPremOn'),1);track('pass_buy');burst($('pasB'),['👑','✨','🎟️'],16);ui();await g.done}}catch(x){toast(tr('buyFail'))}psBusy=false}
- else if(a==='pad'){const l=+b.dataset.l;adThen('pass',()=>{const r=M.psAd(l);if(!r)return;track('pass_ad',{l,n:r.n});if(r.got){grantMsg(r.got);sfx('win');if(r.got.chr&&r.got.chr.nw)reveal([r.got.chr],1)}else toast('📺 '+r.n+'/'+M.PS_ADS,1)}).then(()=>{renderPas();ui()});return}
+ else if(a==='pad'){const l=+b.dataset.l;adThen('pass',()=>{const r=M.psAd(l);if(!r)return;track('pass_ad',{l,n:r.n});if(r.got){grantMsg(r.got);sfx('win');if(r.got.chr&&r.got.chr.nw)reveal([r.got.chr],1)}else toast('📺 '+r.n+'/'+M.PS_ADS,1)}).then(()=>{renderPas();ui()});renderPas();return}
  else if(a==='cl'){const o=M.psClaim(+b.dataset.l,+b.dataset.p);if(o){grantMsg(o);sfx('claim');if(o.chr&&o.chr.nw)reveal([o.chr],1)}}
  else if(a==='all'){let got=null;for(let l=1;l<=M.psLv();l++)for(const pm of [0,1]){const o=M.psClaim(l,pm);if(o){got=got||{};for(const k of['t','tm','e','co'])if(o[k])got[k]=(got[k]||0)+o[k];if(o.gear)got.gear=o.gear;if(o.cd)got.cd=o.cd;if(o.chr)got.chr=o.chr}}
   if(got){grantMsg(got);sfx('claim');if(got.chr&&got.chr.nw)reveal([got.chr],1)}}

@@ -733,3 +733,5 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
  .sk em,.sk u{position:static;flex:none;width:22px;height:22px;line-height:22px;font-size:13px;padding:0;border-radius:50%;text-align:center}.sk u{font-size:11px}.sk u+em{display:none}
 }
 @media (max-width:374px) and (max-height:640px),(min-aspect-ratio:5/4) and (min-width:480px) and (max-width:720px) and (max-height:520px){.sk{padding-left:2px;padding-right:2px;font-size:clamp(9.6px,3vw,10.4px)}.sk b{gap:3px}.sk em,.sk u{width:18px;height:18px;line-height:18px;font-size:11px}.sk u{font-size:10px}}
+/* pausa della piattaforma o pubblicità a schermo intero: tutto fermo, non solo il gioco (syncPlay() in platform.js) */
+.pz *,.pz *::before,.pz *::after{animation-play-state:paused!important}

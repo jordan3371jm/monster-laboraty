@@ -12,8 +12,9 @@ const later=p=>{try{Promise.resolve(p).catch(()=>{})}catch(e){}};
 const msg=(m,o)=>safe(b=>later(b.platform.sendMessage(m,o)));
 
 // gameplay_started / gameplay_stopped: si gioca quando la pagina è visibile, non in pausa e senza pubblicità aperte
+// In pausa o con una pubblicità a schermo si ferma anche ciò che è solo decorativo: classe .pz (style.css) e sfondo (juice.js)
 let play=null;
-function syncPlay(){const on=!!(window.__ready&&!R.PZ&&!AU.ad&&!document.hidden);if(on===play)return;play=on;msg(on?'gameplay_started':'gameplay_stopped')}
+function syncPlay(){const stop=!!(R.PZ||AU.ad),on=!!(window.__ready&&!stop&&!document.hidden);document.documentElement.classList.toggle('pz',stop);if(on===play)return;play=on;msg(on?'gameplay_started':'gameplay_stopped')}
 
 // Livelli di battaglia: solo il livello record (il farm e le ripetizioni dopo una sconfitta non mandano messaggi doppi)
 const lv={s:0,f:0};
@@ -78,8 +79,10 @@ async function settle1(list,sure){try{if(!await sure())return}catch(e){return}
  for(const p of list)if(!PROD[p.id].perm)try{await maxT(Promise.resolve(B().payments.consumePurchase(p.id)),8000)}catch(e){}}
 let turn=Promise.resolve();const settleBuy=(list,sure)=>turn=turn.then(()=>settle1(list,sure)); // in fila, anche quelli dell'avvio con un acquisto nuovo: l'SDK unisce i consumi contemporanei
 // Restituisce ciò che ha consegnato; .done si risolve quando l'acquisto è salvato e consumato (fino ad allora non se ne fa un altro)
-async function buy(id,sure){if(!payOn()||!PROD[id]||owned(id))return null;
- const pur={...await B().payments.purchase(id),id},g=grant(id,pur,1);return g&&{...g,done:settleBuy([pur],sure)}}
+// Mai insieme a un video: né mentre si carica (R.pend) né con una pubblicità a schermo (AU.ad); e un pagamento per volta (R.buy = inizio):
+// l'SDK a un secondo darebbe la risposta del primo
+async function buy(id,sure){if(!payOn()||!PROD[id]||owned(id)||R.pend||AU.ad||R.buy)return null;
+ let pur;R.buy=Date.now();try{pur={...await B().payments.purchase(id),id}}finally{R.buy=0}const g=grant(id,pur,1);return g&&{...g,done:settleBuy([pur],sure)}}
 // All'avvio: ripristina i permanenti e consegna i consumabili rimasti in sospeso (pagati ma non consumati)
 async function restore(sure){if(!payOn())return[];let list=[];try{list=await B().payments.getPurchases()}catch(e){return[]}
  const out=[],mine=(Array.isArray(list)?list:[]).filter(p=>p&&PROD[p.id]);for(const p of mine){const g=grant(p.id,p);if(g)out.push(g)}

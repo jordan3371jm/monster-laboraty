@@ -25,7 +25,7 @@ import {metaLang,metaUi} from './meta.js';
 import * as Mt from '../game/meta.js';
 import * as Ul from '../game/unlocks.js';
 import {adOk,banner,bannerGap} from '../platform.js';
-import {offerCheck,shopName,shopOn} from './shop.js';
+import {shopName,shopOn,shopUi} from './shop.js';
 
 // ---- Sblocchi a obiettivi (game/unlocks.js): all'inizio c'è solo il laboratorio, il resto si apre raggiungendo dei traguardi.
 // Ogni sblocco ha una finestra «Nuova funzione!»; le schede ancora chiuse restano visibili con il lucchetto e dicono cosa serve.
@@ -98,7 +98,7 @@ function ui(){const b=Date.now()<S.boost;
  if($('set').classList.contains('on'))renderSet();if($('stat').classList.contains('on'))renderStats();
  if($('ups').classList.contains('on'))upsTabs();if($('sqp').classList.contains('on'))renderSq(); // la squadra segue le unioni fatte intanto
  setT('tMute',S.sfxOn||S.musOn?'🔊':'🔇');if($('labV').classList.contains('on'))hint();
- drawTimers();drawB();renderGoal();gate();metaUi();offerCheck();
+ drawTimers();drawB();renderGoal();gate();metaUi();shopUi();
  banner(!!document.querySelector('#ups.on,.ov.on:not(#ulp):not(#pull):not(#wb):not(#intro)'));$('app').classList.toggle('bnm',bannerGap())}
 // Testo «🎁 Missioni» → icona sopra ed etichetta sotto (pulsanti in alto e barra di navigazione)
 const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\S+\s/,'')};
