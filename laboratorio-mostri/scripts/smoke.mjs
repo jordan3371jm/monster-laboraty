@@ -29,6 +29,29 @@ async function boot(save,{bridge=false,lang='it',bx=null,nav=''}={}){
 }
 const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:30,up:{l:3,d:2,o:1,a:2},ess:4,run:3e6,boost:0,st:8,disc:[1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],tut:3,dl:{d:-1,m:[],last:-1,st:2,dbl:1,lr:null},essT:4,lt:2e7,wd:1,pk:{s:1,a:1,o:0,g:1,b:1},ach:{mg:60,sp:120,ev:3,pr:1,wn:3,ch:2},sq:[]};
 
+// --- musica: un brano vero (public/music), mai generato dal codice (requisito Playgama 3.3.2). AudioContext e rete finti: si guarda che cosa suona davvero
+{const suona=async(save,{manca=()=>false}={})=>{const M={req:[],osc:0,src:[],ctx:null,ev:{}};const t=await boot({...base,introSeen:1,...save},{bridge:true,bx:(calls,w)=>{
+   const gain=()=>({gain:{value:1,setValueAtTime(v){this.value=v},exponentialRampToValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v},setTargetAtTime(v){this.value=v}},connect(d){this.verso=d}});
+   w.AudioContext=class{constructor(){this.state='suspended';this.sampleRate=48000;this.destination={};this.t0=w.Date.now();M.ctx=this}get currentTime(){return(w.Date.now()-this.t0)/1000}createGain(){return gain()}
+    createOscillator(){M.osc++;return{frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){},stop(){}}}createBiquadFilter(){return{frequency:{},connect(){}}}createBuffer(){return{getChannelData:()=>new Float32Array(9)}}
+    createBufferSource(){const x={playbackRate:{value:1},connect(d){this.verso=d},start(...q){this.partita=q},stop(){this.ferma=1}};M.src.push(x);return x}decodeAudioData(b,ok,no){b.guasto?no(Error('guasto')):ok({nome:b.nome,duration:184.92})}resume(){this.state='running';return Promise.resolve()}suspend(){this.state='suspended';return Promise.resolve()}};
+   w.fetch=u=>{M.req.push(String(u));return Promise.resolve({ok:!manca(String(u),M),arrayBuffer:async()=>({nome:String(u)})})};return{platform:{language:'it',on:(e,cb)=>{M.ev[e]=cb},sendMessage:()=>Promise.resolve(),isAudioEnabled:true}}}});
+   M.t=t;M.tocco=async(ms=300)=>{t.w.dispatchEvent(new t.w.Event('pointerdown'));await t.adv(ms)};M.mus=()=>M.src.filter(x=>x.buffer&&/^music\//.test(x.buffer.nome));M.scarica=()=>M.req.filter(u=>/^music\//.test(u)).length;M.vol=()=>M.mus().length?M.mus()[0].verso.gain.value:0;
+   M.tasto=k=>{if(!t.$('set').classList.contains('on'))t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[0]);t.click(t.q('[data-a=au][data-v='+k+']'))};return M};
+ const m=await suona({});await m.t.adv(2500);const prima=m.req.length;await m.tocco(3500);const x=m.mus()[0]||{};
+ ok(prima===0&&m.scarica()===1&&m.mus().length===1&&!!x.partita&&m.vol()>.1&&m.vol()<.5,'musica: dopo il primo tocco parte un brano da file, una volta sola ('+[prima,m.scarica(),m.mus().length,m.vol()]+')');
+ ok(m.req.findIndex(u=>/^music\//.test(u))>=14,'…scaricato dopo gli effetti, che servono subito');
+ ok(x.loop===true&&Math.abs(x.loopEnd-x.loopStart-184.32)<1e-6&&x.loopStart>=.05&&x.loopEnd<=184.92-.05,'…gira senza fine per 96 battute esatte, con margine per i decodificatori ('+[x.loopStart,x.loopEnd]+')');
+ m.osc=0;for(let k=0;k<6;k++)await m.tocco(4000);ok(m.osc===0&&m.scarica()===1&&m.mus().length===1,'…e il codice non genera più nessuna nota ('+m.osc+')');
+ m.tasto('musOn');await m.t.adv(400);const spenta=m.vol(),ctx1=m.ctx.state;m.tasto('musOn');await m.t.adv(400);ok(spenta===0&&ctx1==='running'&&m.vol()>.1&&m.scarica()===1&&m.mus().length===1,'musica spenta e riaccesa: gli effetti restano, nessun secondo scaricamento né due brani insieme ('+[spenta,ctx1,m.vol()]+')');
+ const st=[];for(const [e,v] of [['pause_state_changed',true],['pause_state_changed',false],['audio_state_changed',false],['audio_state_changed',true]]){m.ev[e](v);await m.t.adv(100);st.push(m.ctx.state)}ok(st.join()==='suspended,running,suspended,running','musica ferma in pausa e quando la piattaforma toglie l\'audio, poi riprende ('+st+')');
+ const z=await suona({musOn:0,sfxOn:1});await z.tocco(4000);const no=z.scarica();z.tasto('musOn');await z.t.adv(3000);ok(no===0&&z.scarica()===1&&z.vol()>.1,'musica spenta dalle impostazioni: il file non si scarica finché non la si accende ('+[no,z.scarica()]+')');
+ let c=0;const g=await suona({},{manca:u=>/^music\//.test(u)&&++c<2});await g.tocco(3000);for(let k=0;k<8;k++)await g.tocco(1000);const una=g.scarica();g.osc=0;await g.t.adv(62000);await g.tocco(2000);ok(una===1&&g.scarica()===2&&g.mus().length===1&&g.osc===0,'brano che non si carica: silenzio, niente note finte, e si riprova dopo un minuto, non a ogni tocco ('+[una,g.scarica(),g.mus().length,g.osc]+')');
+ ok([m,z,g].every(q=>q.t.errs.length===0),'musica: nessun errore JS '+[m,z,g].flatMap(q=>q.t.errs).slice(0,2));
+ // il file c'è davvero, è un mp3 lungo quanto dice il codice, e ha la sua licenza accanto
+ const f=fs.existsSync(P+'/public/music/lab.mp3')?fs.readFileSync(P+'/public/music/lab.mp3'):Buffer.alloc(0);let i=f.toString('latin1',0,3)==='ID3'?10+((f[6]&127)<<21|(f[7]&127)<<14|(f[8]&127)<<7|f[9]&127):0;const kb=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320][f[i+2]>>4],sec=(f.length-i)*8/(kb*1000);
+ ok(f[i]===255&&(f[i+1]&0xe6)===0xe2&&Math.abs(sec-184.92)<.6&&/CC0/.test(fs.readFileSync(P+'/public/music/LICENSE-loyalty-freak-music.txt','utf8')),'musica: mp3 vero ('+kb+' kbps, '+sec.toFixed(1)+' s) con la licenza CC0 accanto')}
+
 // --- impostazioni, lingua, audio, statistiche, reset
 {const t=await boot({...base,snd:0});
  ok(t.S().sfxOn===0&&t.S().musOn===0&&t.S().snd===undefined,'vecchio salvataggio snd:0 → effetti e musica spenti');
