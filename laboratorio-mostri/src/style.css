@@ -381,6 +381,7 @@ img{-webkit-user-drag:none;user-select:none}
 @media (max-width:350px){#stg{display:none}}
 /* Icone disegnate al posto delle emoji (ui/icons.js). I margini negativi le tengono dentro la riga: sostituire il carattere non sposta niente */
 x-ico{display:inline-block;width:1.24em;height:1.24em;margin:-.2em .02em;vertical-align:-.04em;font-style:normal;text-decoration:none;background:center/contain no-repeat}x-ico>s{display:none!important}
+:is(.tb,.ib,nav button) x-ico{width:1.46em;height:1.46em;margin:-.32em 0;vertical-align:-.05em}
 /* Trascinamento: il mostro segue il dito, la cella di partenza si svuota, quella sotto si illumina (verde = unione) */
 #grid{touch-action:none}
 .dg{position:fixed;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;translate:-50% -50%;scale:1.12;border-radius:16px;
@@ -689,7 +690,7 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 @keyframes breathe{0%,100%{transform:scale(1.02,.98)}50%{transform:translateY(-2%) scale(.97,1.04)}}
 :is(.c,.fly,.dg) i em.mon{display:block;width:1.62em;height:1.62em}
 /* targhetta del livello */
-.c::after{content:attr(data-t);position:absolute;z-index:2;right:5%;bottom:5%;min-width:1.75em;padding:.06em .42em;border-radius:1em;text-align:center;font-size:max(10px,calc(var(--cs,80px)*.155));font-weight:700;color:#fff;background:hsl(var(--h) 66% 24%);box-shadow:0 0 0 1.5px hsl(var(--h) 90% 84% / .85),0 2px 3px #0007}
+.c::after{content:attr(data-t);position:absolute;z-index:2;right:4%;bottom:4%;min-width:1.6em;padding:0 .36em;border-radius:1em;text-align:center;font-size:max(10px,calc(var(--cs,80px)*.145));line-height:1.3;font-weight:700;color:#fff;background:hsl(var(--h) 66% 24%);box-shadow:0 0 0 1.5px hsl(var(--h) 90% 84% / .85),0 2px 3px #0007}
 .c[data-t='']::after{display:none}
 .c.f[data-r="3"]::after{background:linear-gradient(#ffe88f,#d8911a);color:#3a2000}
 .c.f.gold::after{padding-right:1.55em;background:var(--ic-spark) right .22em center/1.2em 1.2em no-repeat,linear-gradient(#ffe88f,#d8911a);color:#3a2000}
