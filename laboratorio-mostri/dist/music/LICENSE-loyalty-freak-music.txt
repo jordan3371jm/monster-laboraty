@@ -1,0 +1,14 @@
+lab.mp3
+"This is a cute song to do other thing will listening to it"
+Loyalty Freak Music (Rrrrrose), album "GAME MUSIC", 21 August 2024
+Source: https://loyaltyfreakmusic.com/music/game-music/
+
+License: Creative Commons Zero (CC0 1.0, public domain)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Free for personal, educational and commercial use, also modified.
+Attribution is not required. The author only asks not to register
+the music with Content ID systems.
+
+Changes made for this game: mixed to mono, lowered by 4 dB,
+end and start repeated around the loop, encoded as 80 kbps MP3.
