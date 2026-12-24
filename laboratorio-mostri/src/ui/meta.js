@@ -5,7 +5,7 @@ import {R,S} from '../core/state.js';
 import {fmt,ico} from '../core/util.js';
 import {cName,evoAt,mImg,CH,RAR,PITY_R,PITY_L,MAXSTAR,GEAR,ALB} from '../data/champs.js';
 import {W} from '../data/config.js';
-import {tr} from '../data/text.js';
+import {tr,trn} from '../data/text.js';
 import {EL} from '../game/combat.js';
 import {dayNum} from '../game/economy.js';
 import * as M from '../game/meta.js';
@@ -155,7 +155,7 @@ $('triB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)ret
 // dove non ci sono né l'acquisto né i video la colonna Premium non si vede (px).
 let psBusy=false;
 function renderPas(){M.psCheck();const p=S.ch.ps,lv=M.psLv(),xp=p.xp-lv*M.PS_XP,pr=priceOf('pass_premium'),vd=adOk(),px=p.prem||pr||vd;
- let h=hero('ps')+'<div class="cs">'+tr('psLv')+' <b>'+lv+'/'+M.PS_LV+'</b> · '+M.psLeft()+' '+tr('psLeft')+'<small class="d">'+tr('psD')+'</small></div>'
+ let h=hero('ps')+'<div class="cs">'+tr('psLv')+' <b>'+lv+'/'+M.PS_LV+'</b> · '+M.psLeft()+' '+trn('psLeft',M.psLeft())+'<small class="d">'+tr('psD')+'</small></div>'
   +(lv<M.PS_LV?'<div class="bar"><i style="width:'+Math.round(xp/M.PS_XP*100)+'%"></i></div><small class="d" style="text-align:center">'+xp+' / '+M.PS_XP+'</small>':'');
  if(!p.prem&&px)h+='<div class="psp"><b>👑 '+tr('psPremT')+'</b><small>'+[pr?tr('psPremB'):'',vd?tr('psPremV').replace('{n}',M.PS_ADS):''].filter(Boolean).join(' ')+'</small>'
   +(pr?'<button class="b g" data-a="buy"'+(psBusy?' disabled':'')+'>'+tr('psBuy')+' · '+pr+'</button>':'')+'</div>';

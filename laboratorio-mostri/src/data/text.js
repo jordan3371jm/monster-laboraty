@@ -11,7 +11,7 @@ u3:'Velocità di unione',u3d:'L\'unione automatica agisce più spesso',u4:'Labor
 fmOn:'🔁 Farm: sì',fmOff:'🔁 Farm: no',retreat:'Troppo forte! Torno al livello {n}',slamW:'Colpo in arrivo! Tocca per schivare',dodge:'Schivato!',wbBat:'Livelli vinti mentre eri via',
 pr:'Evocazione oscura',prd:'Ricomincia e ottieni Essenze 🔮: +10% guadagni ciascuna (le prime 50, poi sempre meno), da spendere nell\'albero',get:'Ottieni',need:'Guadagna ancora',
 noad:'Nessuna pubblicità disponibile ora, riprova più tardi',full:'Laboratorio pieno! Unisci i mostri',
-dly:'🎁 Bonus',dT:'🎁 Bonus giornaliero',dayB:'Bonus giornaliero',streak:'Serie',days:'giorni',claim:'Riscuoti',claimed:'Riscosso',dbl:'📺 Raddoppia il premio',back:'Torna domani per il prossimo bonus!',mis:'Missioni di oggi',
+dly:'🎁 Bonus',dT:'🎁 Bonus giornaliero',dayB:'Bonus giornaliero',streak:'Serie',days:'giorni',days1:'giorno',claim:'Riscuoti',claimed:'Riscosso',dbl:'📺 Raddoppia il premio',back:'Torna domani per il prossimo bonus!',mis:'Missioni di oggi',
 m_merge:'Unisci {n} mostri',m_win:'Vinci {n} livelli',m_spawn:'Evoca {n} uova',m_upg:'Compra {n} potenziamenti',
 colT:'📖 Collezione',found:'Mostri scoperti',rew:'Premio',newm:'Nuovo mostro!',mall:'✨ Unisci tutto',nomerge:'Nessuna coppia da unire',
 t_fast:'⚡ Veloce',t_armor:'🛡️ Corazzato',t_heal:'💚 Rigenera',t_boss:'BOSS',enr:'🔥 Furia!',
@@ -47,7 +47,7 @@ u3:'Merge speed',u3d:'Auto-merge acts more often',u4:'Bigger laboratory',u4d:'+1
 fmOn:'🔁 Farm: on',fmOff:'🔁 Farm: off',retreat:'Too strong! Back to stage {n}',slamW:'Slam incoming! Tap to dodge',dodge:'Dodged!',wbBat:'Stages won while away',
 pr:'Dark summoning',prd:'Restart and gain Essences 🔮: +10% income each (first 50, then less and less), to spend in the tree',get:'Gain',need:'Keep earning',
 noad:'No ad available right now, try again later',full:'Lab is full! Merge your monsters',
-dly:'🎁 Bonus',dT:'🎁 Daily bonus',dayB:'Daily bonus',streak:'Streak',days:'days',claim:'Claim',claimed:'Claimed',dbl:'📺 Double the reward',back:'Come back tomorrow for the next bonus!',mis:'Today\'s missions',
+dly:'🎁 Bonus',dT:'🎁 Daily bonus',dayB:'Daily bonus',streak:'Streak',days:'days',days1:'day',claim:'Claim',claimed:'Claimed',dbl:'📺 Double the reward',back:'Come back tomorrow for the next bonus!',mis:'Today\'s missions',
 m_merge:'Merge {n} monsters',m_win:'Win {n} stages',m_spawn:'Summon {n} eggs',m_upg:'Buy {n} upgrades',
 colT:'📖 Collection',found:'Monsters found',rew:'Reward',newm:'New monster!',mall:'✨ Merge all',nomerge:'No pairs to merge',
 t_fast:'⚡ Fast',t_armor:'🛡️ Armored',t_heal:'💚 Regenerates',t_boss:'BOSS',enr:'🔥 Enraged!',
@@ -93,7 +93,7 @@ Object.assign(TX.it,{
  twTries:'Tentativi',twBest:'Record di oggi',twRec:'Record assoluto',twStart:'⚔️ Inizia la scalata',twFloor:'Piano',twFight:'⚔️ Combatti il piano {n}',twQuit:'Ritirati',twWin:'Piano {n} superato!',twLose:'Sconfitto al piano {n}',
  twPick:'Scegli un potenziamento',twNoTry:'Tentativi finiti: torna domani!',twBoss:'Boss',twBufs:'Potenziamenti attivi',twNext:'Prossimo nemico',
  buf_a:'+20% attacco',buf_h:'+25% vita',buf_b:'+10% attacco e vita',buf_r:'+40% attacco, -15% vita',buf_g:'+50% monete della Torre',
- psT:'🎟️ Pass stagionale',psD:'Si riempie giocando: missioni, boss, Torre, unioni e vittorie. Al livello 30 il campione esclusivo Conte Mezzanotte.',psLv:'Livello',psLeft:'giorni alla fine della stagione',
+ psT:'🎟️ Pass stagionale',psD:'Si riempie giocando: missioni, boss, Torre, unioni e vittorie. Al livello 30 il campione esclusivo Conte Mezzanotte.',psLv:'Livello',psLeft:'giorni alla fine della stagione',psLeft1:'giorno alla fine della stagione',
  psFree:'Gratis',psPrem:'Premium',psUnl:'📺 Sblocca il Premium con un video',psAll:'Riscuoti tutto',psDone:'✓',
  ivT:'⚔️ Invasione dei boss',ivD:'Ogni sabato e domenica: nemici +25% vita, monete x2 e punti per ogni livello vinto (i boss valgono 5 volte). Scala la classifica!',ivOff:'La prossima invasione inizia sabato.',
  ivPts:'Punti',ivRank:'Posizione',ivYou:'Tu',ivRewT:'Premi finali',ivR1:'1°: 30 🎫 + Dullaghan',ivR3:'2°-3°: 20 🎫 + Dullaghan',ivR6:'4°-6°: 10 🎫',ivR10:'7°-10°: 4 🎫',ivClaim:'Riscuoti il premio',ivOn:'Invasione in corso!',ivEnd:'Invasione finita: riscuoti il premio!',ivGot:'Invasione: {n}° posto',
@@ -117,7 +117,7 @@ Object.assign(TX.en,{
  twTries:'Attempts',twBest:'Today\'s best',twRec:'All-time best',twStart:'⚔️ Start the climb',twFloor:'Floor',twFight:'⚔️ Fight floor {n}',twQuit:'Retreat',twWin:'Floor {n} cleared!',twLose:'Defeated on floor {n}',
  twPick:'Pick a power-up',twNoTry:'No attempts left: come back tomorrow!',twBoss:'Boss',twBufs:'Active power-ups',twNext:'Next enemy',
  buf_a:'+20% attack',buf_h:'+25% health',buf_b:'+10% attack and health',buf_r:'+40% attack, -15% health',buf_g:'+50% Tower coins',
- psT:'🎟️ Season Pass',psD:'Fills up as you play: missions, bosses, Tower, merges and wins. Level 30 gives the exclusive champion Conte Mezzanotte.',psLv:'Level',psLeft:'days until the season ends',
+ psT:'🎟️ Season Pass',psD:'Fills up as you play: missions, bosses, Tower, merges and wins. Level 30 gives the exclusive champion Conte Mezzanotte.',psLv:'Level',psLeft:'days until the season ends',psLeft1:'day until the season ends',
  psFree:'Free',psPrem:'Premium',psUnl:'📺 Unlock Premium with a video',psAll:'Claim all',psDone:'✓',
  ivT:'⚔️ Boss Invasion',ivD:'Every Saturday and Sunday: enemies +25% health, coins x2 and points for every stage won (bosses are worth 5x). Climb the leaderboard!',ivOff:'The next invasion starts on Saturday.',
  ivPts:'Points',ivRank:'Rank',ivYou:'You',ivRewT:'Final rewards',ivR1:'1st: 30 🎫 + Dullaghan',ivR3:'2nd-3rd: 20 🎫 + Dullaghan',ivR6:'4th-6th: 10 🎫',ivR10:'7th-10th: 4 🎫',ivClaim:'Claim reward',ivOn:'Invasion in progress!',ivEnd:'Invasion over: claim your reward!',ivGot:'Invasion: rank {n}',
@@ -132,6 +132,8 @@ for(const l in MORE){TX[l]=MORE[l].tx;}
 const LANGS=['en','it','es','fr','ru','zh'],LANGN={en:'English',it:'Italiano',es:'Español',fr:'Français',ru:'Русский',zh:'中文'};
 const pickLang=s=>{const c=String(s||'').slice(0,2).toLowerCase();return LANGS.includes(c)?c:'en'};
 const tr=k=>{const t=TX[R.lang]&&TX[R.lang][k];return t!==undefined?t:TX.en[k]};
+// Parola che segue un numero, al singolare o al plurale: «1 giorno» (chiave k1), «3 giorni» (chiave k). In francese anche lo zero vuole il singolare
+const trn=(k,n)=>tr(n===1||(!n&&R.lang==='fr')?k+'1':k);
 // Messaggi con più varianti (scelta a caso): la prima è il testo originale. Nei «win» ogni variante finisce con uno spazio.
 const VAR={it:{
  lose:['Sconfitti, riprovo il livello','I mostri chiedono una pausa caffè… riprovo','Ahia! Rimettiamo insieme i pezzi e riproviamo','Il nemico vince il round, non la guerra'],
@@ -149,4 +151,4 @@ en:{
  noad:['No ad available right now, try again later','The sponsors are asleep: try again soon','No video for now, come back later']}};
 for(const l in MORE)VAR[l]=MORE[l].vr;
 const trv=k=>{const a=(VAR[R.lang]||VAR.en)[k]||VAR.en[k];return a[Math.random()*a.length|0]};
-export {TX,VAR,LANGS,LANGN,pickLang,tr,trv};
+export {TX,VAR,LANGS,LANGN,pickLang,tr,trn,trv};

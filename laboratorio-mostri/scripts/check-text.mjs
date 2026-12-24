@@ -1,5 +1,5 @@
 // Controllo statico dei testi in tutte le lingue (en, it, es, fr, ru, zh):
-// - ogni chiave usata con tr()/trv() esiste in inglese (la lingua di riserva);
+// - ogni chiave usata con tr()/trv() esiste in inglese (la lingua di riserva); con trn() servono il plurale (k) e il singolare (k1);
 // - ogni lingua ha esattamente le chiavi dell'inglese, con gli stessi segnaposto ({n}, {e}, {v}…);
 // - varianti dei messaggi e storie dei 26 mostri sono complete (i nomi dei campioni sono nomi propri, uguali in tutte le lingue);
 // - elenca le frasi rimaste identiche all'inglese (possibili traduzioni dimenticate), tranne sigle ed emoji.
@@ -16,7 +16,8 @@ const files=[];
  if(statSync(p).isDirectory())walk(p);else if(p.endsWith('.js'))files.push(p)}})(root);
 const used=new Set();
 for(const f of files){const t=readFileSync(f,'utf8');
- for(const m of t.matchAll(/tr(?:v)?\(\s*'([A-Za-z0-9_]+)'\s*\)/g))used.add(m[1])}
+ for(const m of t.matchAll(/tr(?:v)?\(\s*'([A-Za-z0-9_]+)'\s*\)/g))used.add(m[1]);
+ for(const m of t.matchAll(/trn\(\s*'([A-Za-z0-9_]+)'\s*,/g))used.add(m[1]).add(m[1]+'1')}
 
 let err=0;const bad=(m,x)=>{console.error('✗ '+m,x||'');err=1};
 const ph=s=>(String(s).match(/\{[a-z]\}/g)||[]).sort().join('');

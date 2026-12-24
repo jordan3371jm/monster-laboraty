@@ -255,3 +255,8 @@ Controllato sulla documentazione ufficiale (wiki.playgama.com: requisiti, checkl
 - La pubblicità a schermo intero non parte più se si riprende a giocare durante il conto alla rovescia.
 - «Nuova funzione!» e «Offerta speciale!» non si chiudono più con un tocco dato un istante prima.
 - Negozio senza prodotti con il prezzo «—».
+
+**Dopo il secondo controllo QA** (1.5.2; ogni punto ha la sua prova in `scripts/smoke.mjs`)
+- «Colpo in arrivo! Tocca per schivare» resta al centro dell'arena finché il colpo arriva o lo si schiva (`.say.a`): prima svaniva in un decimo di secondo. Per la stessa causa sparivano subito anche danni, abilità e «Schivato!»: ora restano pieni per mezzo secondo e poi sfumano, e le abilità lanciate insieme hanno una riga ciascuna.
+- I messaggi sugli ordini, la campanella e l'annuncio della festa arrivano solo dopo lo sblocco delle Avventure: prima un giocatore nuovo leggeva «Ordine completato: riscuoti!» alla terza unione, senza un posto dove farlo.
+- «1 giorno», non «1 giorni», nella serie giornaliera e alla fine della stagione (`trn()` in `data/text.js`: chiave `k1` per il singolare).

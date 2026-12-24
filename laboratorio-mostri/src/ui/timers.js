@@ -117,11 +117,12 @@ function renderIntro(){setT('introB','<h2>'+tr('introT')+'</h2>'+[1,2,3,4].map(n
 $('tExp').onclick=openTm;$('tmClose').onclick=()=>$('tm').classList.remove('on');
 $('intro').onclick=e=>{if(e.target.id==='introOk'||e.target.id==='intro')$('intro').classList.remove('on')};
 
-// Campanella: il portale web non ha notifiche push, quindi i premi pronti si segnalano dentro il gioco (pallino + messaggio)
+// Campanella: il portale web non ha notifiche push, quindi i premi pronti si segnalano dentro il gioco (pallino + messaggio).
+// Solo dopo lo sblocco delle Avventure: gli ordini si completano già dalle prime unioni, ma prima non c'è un posto dove riscuoterli
 const bellTxt=b=>tr({xb:'expRdy',hb:'nidRdy',ob:'ordRdy',goEv:'evGo',xf:'expRdy',hf:'nidRdy'}[b.a]||'expRdy');
-function drawTimers(){const b=bells();$('tExp').classList.toggle('n',b.length>0);
+function drawTimers(){const on=has('exp'),b=on?bells():[];$('tExp').classList.toggle('n',b.length>0);
  if(R.bell>=0&&b.length>R.bell)toast('🔔 '+bellTxt(b[b.length-1]),1);R.bell=b.length;
- if(R.evNew){R.evNew=0;toast('🎪 '+tr('evNew').replace('{n}',ELN[S.ev.el]+' '+tr('evN'+S.ev.el)),1)}
+ if(R.evNew){R.evNew=0;if(on)toast('🎪 '+tr('evNew').replace('{n}',ELN[S.ev.el]+' '+tr('evN'+S.ev.el)),1)}
  if(R.evEgg){R.evEgg=0;toast(tr('evEggGot'),1)}
  if($('tm').classList.contains('on'))renderTm();renderIntro()}
 

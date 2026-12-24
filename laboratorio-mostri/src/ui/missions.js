@@ -2,7 +2,7 @@ import {sfx} from '../audio.js';
 import {$} from '../core/dom.js';
 import {S} from '../core/state.js';
 import {fmt} from '../core/util.js';
-import {tr} from '../data/text.js';
+import {tr,trn} from '../data/text.js';
 import {EL} from '../game/combat.js';
 import {dayNum,give,rBase} from '../game/economy.js';
 import {REW,claimable,lists,misCheck,msLeft} from '../game/missions.js';
@@ -29,7 +29,7 @@ function claim(k,i,x){const m=(lists()[k]||[])[i];if(!m||m.c||m.p<m.n)return;m.c
  toast('🪙 +'+fmt(c)+(r.e?' · 🔮 +'+r.e:'')+' · 🎫 +'+t+(r.tm?' · 📘 +'+r.tm:''),k>0);sfx(k?'win':'claim');save(true)}
 const ONE=['gold','chest','exp','pull','pr','days','wmis','bonus']; // missioni che possono chiedere una cosa sola: testo al singolare («Apri un forziere», non «Apri 1 forzieri»)
 const mText=m=>tr((m.n===1&&ONE.includes(m.t)?'m1_':'m_')+m.t).replace('{n}',fmt(m.n)).replace('{e}',m.el===undefined?'':EL[m.el]);
-function renderDaily(){const i=dailyInfo();let h='<div class="dc">🔥 '+tr('streak')+': <b>'+i.st+'</b> '+tr('days')+'</div><div class="dc">'+(i.sv?tr('shieldUse'):S.dl.sh?tr('shieldOn'):tr('shieldOff'))+'</div><div class="pips">';
+function renderDaily(){const i=dailyInfo();let h='<div class="dc">🔥 '+tr('streak')+': <b>'+i.st+'</b> '+trn('days',i.st)+'</div><div class="dc">'+(i.sv?tr('shieldUse'):S.dl.sh?tr('shieldOn'):tr('shieldOff'))+'</div><div class="pips">';
  for(let k=0;k<7;k++)h+='<div class="pip'+(k<i.done?' done':'')+(i.can&&k===i.done?' cur':'')+'">'+(k===6?'🔮':'')+'x'+(1+.4*k).toFixed(1)+'</div>';
  h+='</div>';
  if(i.can)h+='<button class="b g" data-a="cd">🎁 '+tr('claim')+' · 🪙 '+fmt(i.coins)+(i.done===6?' + 🔮1':'')+'</button>';

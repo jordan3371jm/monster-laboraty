@@ -9,6 +9,7 @@ import {onMerge} from '../game/timers.js';
 import {save} from '../save.js';
 import {disc} from './collection.js';
 import {burst,hold,holdStop,toast} from './common.js';
+import {has} from '../game/unlocks.js';
 import {track} from '../analytics.js';
 import {ui} from './hud.js';
 import {prog} from './missions.js';
@@ -72,11 +73,11 @@ function tap(i){const g=S.g;
  if(R.sel<0){if(g[i]){R.sel=i;sfx('tap')}}
  else if(R.sel===i)R.sel=-1;
  else if(!g[i]){g[i]=g[R.sel];g[R.sel]=0;S.gv[i]=S.gv[R.sel];S.gv[R.sel]=0;R.sel=-1;sfx('move')}
- else if(g[i]===g[R.sel]&&g[i]<MAXT){mergeFly(grid.children[R.sel],grid.children[i],g[i]+1);S.gv[i]=S.gv[i]&&S.gv[R.sel]?1:0;S.gv[R.sel]=0;g[i]++;g[R.sel]=0;R.sel=-1;const lo=g[i];handBonus(i);sfx('merge',g[i]);merged(i,1);if(onMerge(lo,g[i]))toast('📜 '+trv('ordRdy'),1);save()}
+ else if(g[i]===g[R.sel]&&g[i]<MAXT){mergeFly(grid.children[R.sel],grid.children[i],g[i]+1);S.gv[i]=S.gv[i]&&S.gv[R.sel]?1:0;S.gv[R.sel]=0;g[i]++;g[R.sel]=0;R.sel=-1;const lo=g[i];handBonus(i);sfx('merge',g[i]);merged(i,1);if(onMerge(lo,g[i])&&has('exp'))toast('📜 '+trv('ordRdy'),1);save()}
  else{R.sel=i;sfx('tap')}
  draw()}
 // Unisci tutto / Unione automatica: solo fino al livello amMax(); n = quante unioni al massimo (l'automatica ne fa una per volta)
-function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;pop(x.i,k>=m.length-3?6:0);if(k>=m.length-3)shock(grid.children[x.i],0,false)});if(od)toast('📜 '+trv('ordRdy'),1);
+function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;pop(x.i,k>=m.length-3?6:0);if(k>=m.length-3)shock(grid.children[x.i],0,false)});if(od&&has('exp'))toast('📜 '+trv('ordRdy'),1);
  if(n){if(!lim||!S.g[R.sel])R.sel=-1;track('first_merge');prog('merge',n);S.ach.mg+=n;sfx('mall',n);tutNext(3);save();draw()}
  return n}
 // mt = mostro uguale a quello selezionato o trascinato: si illumina, così si vede subito con chi unirlo

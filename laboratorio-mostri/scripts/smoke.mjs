@@ -145,6 +145,24 @@ const z=n=>Array(n).fill(0);
  ok(warned,'il boss avvisa prima del colpo a terra');ok(dodged,'toccare l\'arena durante l\'avviso schiva il colpo');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
 
+// --- l'avviso del colpo del boss si legge per tutto il tempo in cui si può schivare (prima svaniva in un decimo di secondo, come i numeri dei danni)
+{const sv={...base,g:[13,13,13,13,...z(16)],st:20,bs:20,fm:1,essT:0,ess:0,up:{l:0,d:0,o:0,a:0},pk:{s:0,a:0,o:0,g:0,b:0},sq:[]},av=t=>t.q('#arena .say.a'),carica=t=>t.$('en').classList.contains('warn');
+ const attendi=async t=>{t.click(t.$('n1'));for(let i=0;i<400&&!carica(t);i++)await t.adv(50);return carica(t)};
+ const t=await boot(sv,{});const c=await attendi(t);ok(c&&/Colpo in arrivo! Tocca per schivare|Slam incoming! Tap to dodge/.test((av(t)||{}).textContent||''),'avviso del boss: scritta grande al centro, non tra i numeri dei danni');
+ let ms=0;while(carica(t)&&av(t)&&ms<3000){await t.adv(50);ms+=50}ok(ms>=1400,'…resta finché arriva il colpo ('+ms+' ms)');await t.adv(300);ok(!av(t),'…e poi se ne va');
+ const t2=await boot(sv,{});await attendi(t2);await t2.adv(300);const c2=!!av(t2);t2.down(t2.$('arena'));ok(c2&&!av(t2),'chi tocca vede sparire subito l\'avviso: la schivata è registrata');
+ let d=false;for(let i=0;i<10&&!d;i++){await t2.adv(250);d=/Schivato|Dodged/.test(t2.$('arena').textContent)}ok(d,'…e quando il colpo arriva legge «Schivato!»');
+ const t3=await boot(sv,{});await attendi(t3);t3.click(t3.$('stPrev'));await t3.adv(600);ok(!av(t3),'cambiando livello durante l\'avviso, la scritta non resta sul nemico nuovo');ok(t.errs.length+t2.errs.length+t3.errs.length===0,'avviso del boss: nessun errore JS '+[t,t2,t3].flatMap(x=>x.errs).slice(0,2));
+ // ora che restano visibili, due abilità lanciate insieme non devono scriversi una sull'altra: ognuna ha la sua riga
+ const t4=await boot({...sv,g:[1,0,0,5,6,4,0,8,...z(12)],st:15,bs:15,fm:0},{});t4.click(t4.$('n1'));let insieme=0,righe=new Set();for(let i=0;i<900&&insieme<2;i++){await t4.adv(50);const e=t4.qa('#arena .dm.sp');if(e.length>=2){insieme=e.length;righe=new Set(e.map(x=>x.style.getPropertyValue('--n')))}}
+ ok(insieme>=2&&righe.size===insieme&&!righe.has(''),'abilità lanciate insieme: una riga ciascuna ('+insieme+' scritte, righe «'+[...righe].join(' ')+'»)');
+ // la riga occupata può non essere la prima (quella sopra è già sparita): la scritta nuova prende una riga libera, non quella occupata
+ {const t5=await boot({...sv,g:[1,0,0,5,6,4,0,8,...z(12)],st:15,bs:15,fm:0},{});t5.click(t5.$('n1'));const finta=t5.w.document.createElement('div');finta.className='dm sp';finta.id='finta';finta.style.setProperty('--n',1);t5.$('arena').appendChild(finta);
+  let n=null;for(let i=0;i<900&&n===null;i++){await t5.adv(50);const e=t5.q('#arena .dm.sp:not(#finta)');if(e)n=e.style.getPropertyValue('--n')}ok(n!==null&&n!=='1','una scritta nuova non copre quella rimasta nella seconda riga (riga '+n+')')}
+ // i testi che volano via (danni, abilità, «Schivato!»): la curva dell'animazione portava subito l'opacità a zero
+ const css=fs.readFileSync(P+'/src/style.css','utf8'),k=[...css.matchAll(/@keyframes rise\{((?:[^{}]*\{[^{}]*\})*)\}/g)].pop()[1],pieno=Math.max(0,...[...k.matchAll(/(\d+)%\{[^{}]*opacity:1\b/g)].map(m=>+m[1])),dur=+[...css.matchAll(/\.dm\{[^{}]*animation:rise ([\d.]+)s/g)].pop()[1];
+ ok(pieno/100*dur>=.5,'danni e abilità restano ben visibili per almeno mezzo secondo ('+(pieno/100*dur).toFixed(2)+' s)')}
+
 // --- bentornato con la battaglia che avanza da sola
 {const clock0=1.8e12;const t=await boot({...base,g:[10,10,10,10,...z(16)],st:5,bs:5,fm:0,essT:0,ess:0,ls:clock0-7200e3},{});await t.adv(1500);
  ok(t.$('wb').classList.contains('on')&&/Stages won while away|Livelli vinti/.test(t.$('wbB').textContent),'la finestra «bentornato» mostra i livelli vinti mentre eri via: '+t.$('wbB').textContent.replace(/\s+/g,' ').slice(0,90));
@@ -153,6 +171,23 @@ const z=n=>Array(n).fill(0);
 // --- punto 1: scudo serie, barra obiettivo, rami infiniti, festeggiamento, analytics
 const dn=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 const dl0=o=>({d:-1,m:[],last:-1,st:0,dbl:1,lr:null,wk:-1,w:null,...o});
+
+// --- «1 giorno», non «1 giorni»: serie del bonus giornaliero e giorni alla fine della stagione, in ogni lingua (in francese anche lo zero è singolare)
+for(const [l,uno,tanti,zero,fine] of [['it','1 giorno','3 giorni','0 giorni','1 giorno alla fine della stagione'],['en','1 day','3 days','0 days','1 day until the season ends'],['es','1 día','3 días','0 días','1 día para el final de la temporada'],['fr','1 jour','3 jours','0 jour','1 jour avant la fin de la saison'],['ru','1 дн.','3 дн.','0 дн.','1 дн. до конца сезона'],['zh','1 天','3 天','0 天','1 天后赛季结束']]){
+ const serie=async st=>{const t=await boot({...base,lp:l,introSeen:1,dl:dl0({d:dn,last:dn,st})},{});await t.adv(300);t.click(t.$('tDaily'));return t.$('dBody').querySelector('.dc').textContent.replace(/^.*[:：]\s*/,'').trim()};
+ const s1=await serie(1),s3=await serie(3),s0=await serie(0);const t=await boot({...base,lp:l,introSeen:1,dl:dl0({d:dn,last:dn,st:1}),ul:['v2','ups','day','pas'],ch:{ps:{o:dn-27,s:0,xp:0,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{});await t.adv(300);t.click(t.$('tPas'));const p=t.$('pasB').querySelector('.cs').textContent;
+ ok(s1===uno&&s3===tanti&&s0===zero&&p.includes(fine),l+': «'+s1+'», «'+s3+'», «'+s0+'», «'+p.replace(/^.*· /,'').slice(0,40)+'»')}
+// --- prima dello sblocco delle Avventure nessun messaggio parla di ordini o feste: il giocatore nuovo leggeva «Ordine completato: riscuoti!» alla terza unione, senza un posto dove farlo
+{const t=await boot({tut:3,c:1e7,g:[1,1,1,1,...z(16)],ls:1.8e12-1000},{}),msg=[],leggi=()=>{const x=t.$('toast');if(x.style.opacity!=='0'&&x.textContent&&msg[msg.length-1]!==x.textContent)msg.push(x.textContent)},aperte=()=>t.$('tExp').style.display!=='none',ord=()=>msg.filter(m=>/ordin|committent|riscuot|order|collect|🔔|📜|🎪/i.test(m));
+ let un=0;for(let i=0;i<1500&&!aperte();i++){for(const id of ['ulp','ups','daily','mis','col','trop','intro'])t.$(id).classList.remove('on');
+  const by={};let fatto=0;for(const e of t.qa('#grid .c')){const k=e.dataset.t;if(!k)continue;if(by[k]){t.click(by[k]);t.click(e);fatto=1;un++;break}by[k]=e}if(!fatto)t.click(t.$('spawn'));if(!aperte()){await t.adv(260);if(!aperte())leggi()}}
+ ok(aperte()&&un>20&&t.S().ord.list.some(o=>o.d),'partita nuova fino alle Avventure: '+un+' unioni, con un ordine già completato');ok(!ord().length,'…e prima dello sblocco nessun messaggio su ordini o feste ('+ord().slice(0,2).join(' / ')+')');
+ msg.length=0;for(let i=0;i<20;i++){await t.adv(250);leggi()}ok(msg.some(m=>/^🔔/.test(m))&&t.$('tExp').classList.contains('n'),'appena si aprono, la campanella avvisa che c\'è un ordine da riscuotere ('+msg.slice(0,3).join(' / ')+')');ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));
+ // stessa cosa per «Nuova festa»: chi non ha le Avventure non ha la scheda Evento
+ const ev=async ul=>{const m=[],spia=(c,w)=>{new w.MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>m.push(n.textContent)))).observe(w.document.getElementById('toast'),{childList:true});return{}}; // registra ogni messaggio fin dall'avvio
+  const t=await boot({...base,ul,introSeen:1,dl:dl0({last:dn}),ev:{wk:Math.floor((dn+3)/7)-1,el:0,p:0,tot:0,b:0,ok:0,x:0,m:null,got:0,cl:[],sp:{}}},{bridge:true,bx:spia});await t.adv(4000);return m.filter(x=>/^🎪/.test(x))};
+ const senza=await ev(['v2','ups']),con=await ev(['v2','ups','col','exp']);ok(!senza.length&&con.length===1,'la festa nuova si annuncia solo a chi ha già le Avventure («'+senza+'» / «'+con+'»)')}
+
 {const wk=Math.floor((dn+3)/7),d=new Date(1.8e12),mo=d.getFullYear()*12+d.getMonth(),M=(t,n,p)=>({t,n,p,c:0});
  const t=await boot({...base,dl:dl0({last:dn,d:dn,m:[M('merge',30,30),M('spawn',20,3)],wk,wl:[M('dmis',15,14),M('days',5,1)],mo,ml:[M('wmis',10,0),M('days',20,1)]})},{});
  t.click(t.$('tMis'));ok(t.qa('#misB [data-a=c]').length===1,'missione giornaliera completata: si può riscuotere');

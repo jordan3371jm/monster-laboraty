@@ -30,11 +30,14 @@ const bs=n=>{if(!document.querySelector('.ov.on,#ups.on'))sfx(n)};
 const eName=s=>{const x=eEmo(s);return typeof x==='string'&&x[0]==='@'?cName(x.slice(1)):''};
 // Scritta grande nell'arena (vittoria, sconfitta, arriva il boss): sostituisce i messaggi che prima coprivano anche gli altri pannelli.
 // Se si sta guardando un'altra schermata la battaglia va avanti in silenzio: cambia solo il numero del livello in alto.
-function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),1700)}
+function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),c==='a'?2500:1700)}
+// Avviso del colpo del boss (.say.a): resta pieno al centro finché il colpo arriva o lo si schiva (lo toglie drawB, o subito chi tocca).
+// Prima volava via come i numeri dei danni: si leggeva per un decimo di secondo, mentre per schivare ce ne sono SLAM_W
+const noAv=()=>{const a=$('arena').querySelector('.say.a');if(a)a.remove()};
 function startFight(){F.st=S.st;if(!S.fm&&S.st>=S.bs&&Ul.has('bat'))levelStart(S.st);F.eh=eHp(S.st);F.th=tHp();F.wait=0;F.dm=0;F.stun=0;F.sl=0;F.wn=false;F.dd=false;F.nw=1;
  if(isBoss(S.st))F.stun=bossStun(); // Leone Reale: il boss parte stordito
  $('en').classList.remove('die');fx($('en'),'enter');if(isBoss(S.st)){fx($('arena'),'shake');if(onB()){bs('boss');say('<small>👑 '+tr('boss')+'</small>'+eName(S.st),'k')}}}
-function hitFx(d,sp,crit){if(!onB())return;const e=document.createElement('div');e.className='dm'+(crit?' crit':sp?' sp':'');e.textContent=sp?sp:'-'+fmt(d);e.style.left=(35+Math.random()*30)+'%';e.style.top='32%';$('arena').appendChild(e);setTimeout(()=>e.remove(),950);const n=$('en');n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}
+function hitFx(d,sp,crit){if(!onB())return;const e=document.createElement('div');e.className='dm'+(crit?' crit':sp?' sp':'');e.textContent=sp?sp:'-'+fmt(d);e.style.left=(35+Math.random()*30)+'%';e.style.top='32%';if(sp&&!crit){const u=[...$('arena').querySelectorAll('.dm.sp')].map(x=>+x.style.getPropertyValue('--n'));let r=0;while(u.includes(r))r++;e.style.setProperty('--n',r)}$('arena').appendChild(e);setTimeout(()=>e.remove(),950);const n=$('en');n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}
 function cast(i,pw){const a=tAtk(),h=tHp();prog('ability',1);S.ach.ab++;F.cd[i]=SK[i].cd*(1-.08*S.pk.a)*cdMul();F.rd[i]=0;
  if(i===0){const d=a*5*pw;F.eh-=d;hitFx(d,'🔥 '+tr('sk0')+' -'+fmt(d))}
  else if(i===1){const c=h*.35*pw;F.th=Math.min(h,F.th+c);hitFx(0,'💧 '+tr('sk1')+' +'+fmt(c))}
@@ -52,7 +55,7 @@ function fight(dt){
  else{F.th-=eAtk(s)*(tt==='boss'&&F.eh<mx*.5?1.3:1)*dt;if(tt==='heal')F.eh=Math.min(mx,F.eh+mx*.025*dt)}
  // Colpo a terra del boss: avviso SLAM_W secondi prima; chi tocca l'arena lo schiva (e stordisce il boss 2s), altrimenti la squadra perde SLAM_D della vita
  if(tt==='boss'){F.sl+=dt;
-  if(!F.wn&&F.sl>=SLAM_T-SLAM_W){F.wn=true;F.dd=false;if(onB()){hitFx(0,'⚠️ '+tr('slamW'));bs('boss')}}
+  if(!F.wn&&F.sl>=SLAM_T-SLAM_W){F.wn=true;F.dd=false;if(onB()){say('⚠️ '+tr('slamW'),'a');bs('boss')}}
   if(F.sl>=SLAM_T){F.sl=0;F.wn=false;fx($('en'),'slam');fx($('arena'),'shake');
    if(F.dd){F.stun=Math.max(F.stun,2);if(onB()){hitFx(0,'💨 '+tr('dodge'));bs('claim')}}
    else{if(F.stun<=0)F.th-=h*SLAM_D*slamMul();if(onB())bs('slam')}
@@ -71,7 +74,7 @@ function fight(dt){
   if(onB()){say(t,'l');bs('lose');fx($('team'),'hurt')}}}
 function drawB(){const s=S.st,b=isBoss(s),tt=trait(s);setT('stg',(ivOn()?'🔥 ':'⚔️ ')+'<span>'+tr('stage')+' </span>'+s+(S.bs>s?' · 🏁'+S.bs:'')); // <span>: la parola «Livello» si nasconde sugli schermi stretti
  if(!onB())return;
- en0.classList.toggle('warn',F.wn&&b);
+ en0.classList.toggle('warn',F.wn&&b);if(!F.wn||F.dd||!b)noAv();
  setT('fmB',S.fm?tr('fmOn'):tr('fmOff'));$('fmB').classList.toggle('g',!!S.fm);$('stPrev').disabled=s<=1;$('stNext').disabled=s>=S.bs;
  setT('en','<i>'+ico(eEmo(s))+'</i>');const en=$('en');en.classList.toggle('big',b);
  en.classList.toggle('enraged',b&&F.eh<eHp(s)*.5);['fast','armor','heal'].forEach(c=>en.classList.toggle(c,tt===c));
@@ -103,7 +106,7 @@ $('sqB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b
  else if(a==='rm'){sq.splice(+b.dataset.i,1);S.sq=sq}
  else if(a==='add'&&sq.length<SQN)S.sq=[...sq,+b.dataset.t];
  sfx('tap');save();renderSq();ui()};
-$('arena').addEventListener('pointerdown',()=>{if(F.wn){F.dt=Date.now()+700;if(!F.dd){F.dd=true;if(onB())sfx('tap')}}});
+$('arena').addEventListener('pointerdown',()=>{if(F.wn){F.dt=Date.now()+700;if(!F.dd){F.dd=true;noAv();if(onB())sfx('tap')}}});
 const goStage=d=>{S.st=Math.max(1,Math.min(S.bs,S.st+d));if(d<0)S.fm=1;F.lose=0;sfx('tap');save();drawB()};
 $('stPrev').onclick=()=>goStage(-1);$('stNext').onclick=()=>goStage(1);
 $('fmB').onclick=()=>{S.fm=S.fm?0:1;sfx('tap');save();drawB()};
