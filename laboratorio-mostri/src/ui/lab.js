@@ -14,7 +14,7 @@ import {track} from '../analytics.js';
 import {ui} from './hud.js';
 import {prog} from './missions.js';
 import {tutNext} from './tutorial.js';
-import {label,mergeFly,shock} from './juice.js';
+import {fxEnd,label,mergeFly,mergeFx} from './juice.js';
 import {addT,luckAdd} from '../game/meta.js';
 
 function pairIdx(){const g=S.g;for(let t=1;t<MAXT;t++){const ix=[];g.forEach((v,i)=>{if(v===t)ix.push(i)});if(ix.length>1)return ix.slice(0,2)}return[]}
@@ -43,7 +43,7 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<12)return; // sotto i 12px è un tocco
   drag.on=true;const c=grid.children[drag.i],r=c.getBoundingClientRect(),g=document.createElement('div');g.className='dg';drag.t=S.g[drag.i];
   g.innerHTML=c.innerHTML;g.style.fontSize=getComputedStyle(c).fontSize;g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.setProperty('--h',getComputedStyle(c).getPropertyValue('--h'));
-  document.body.appendChild(g);drag.gh=g;c.classList.add('dragf');R.sel=-1;draw();sfx('tap')}
+  document.body.appendChild(g);drag.gh=g;fxEnd(c);c.classList.add('dragf');R.sel=-1;draw();sfx('tap')}
  drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';
  const t=cellAt(e.clientX,e.clientY);if(t!==drag.tg){if(drag.tg)drag.tg.classList.remove('dt','dtm');drag.tg=t;
   if(t&&+t.dataset.i!==drag.i){const j=+t.dataset.i;t.classList.add(S.g[j]===S.g[drag.i]&&S.g[j]<MAXT?'dtm':'dt')}}},{passive:true});
@@ -54,11 +54,12 @@ const endDrag=e=>{if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=
   if(g[j]&&g[j]!==g[d.i]){[g[j],g[d.i]]=[g[d.i],g[j]];[S.gv[j],S.gv[d.i]]=[S.gv[d.i],S.gv[j]];R.sel=-1;sfx('move');save();draw()} // mostri diversi: si scambiano di posto
   else{R.sel=d.i;tap(j);if(R.sel>=0){R.sel=-1;draw()}}}else draw()};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
-function pop(i,n=6){const el=grid.children[i];el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(n)burst(grid,['✨','⭐','💫'],n,{x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight/2})} // le particelle stanno nella griglia, non nella cella: draw() riscrive il contenuto delle celle
-function drop(i){const el=grid.children[i];el.classList.remove('drop','pop');void el.offsetWidth;el.classList.add('drop');burst(grid,['💧','✨'],3,{x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight*.8})}
+// Effetto dell'unione nella cella i: parte alla fine di draw(), quando nella cella c'è già il mostro nuovo
+let FX=[];const pop=(i,n,big)=>FX.push([i,n,big]);
+function drop(i){const el=grid.children[i];el.classList.remove('drop');void el.offsetWidth;el.classList.add('drop');burst(grid,['💧','✨'],3,{x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight*.8})}
 // Ogni AD_MERGES unioni (a mano, «Unisci tutto» o automatiche) parte un interstitial (la piattaforma ne tiene almeno 60s tra uno e l'altro)
 function adCount(n){if(S.tut<3)return;S.mga+=n;if(S.mga>=AD_MERGES){S.mga=0;R.adPend=1}} // la mostra loop.js alla prima pausa
-function merged(i,n){adCount(n);disc(S.g[i]);pop(i,4+Math.min(8,S.g[i]));shock(grid.children[i],S.g[i],S.g[i]>=8);prog('merge',n);S.ach.mg+=n;track('first_merge');tutNext(3)}
+function merged(i,n){adCount(n);disc(S.g[i]);pop(i,8+Math.min(6,S.g[i]>>1),S.g[i]>=8);label(grid.children[i],'LV '+S.g[i],'l');prog('merge',n);S.ach.mg+=n;track('first_merge');tutNext(3)}
 // Solo per le unioni fatte a mano: combo (unioni entro CMB_T ms l'una dall'altra danno monete crescenti, fino a x10)
 // e «fusione perfetta» (probabilità LUCK di saltare un livello; non durante il tutorial). Premiano chi gioca attivamente.
 // Varianti dorate: GOLD_P per ogni uovo, GOLD_M per un'unione a mano (oltre a due dorati che si uniscono)
@@ -77,14 +78,15 @@ function tap(i){const g=S.g;
  else{R.sel=i;sfx('tap')}
  draw()}
 // Unisci tutto / Unione automatica: solo fino al livello amMax(); n = quante unioni al massimo (l'automatica ne fa una per volta)
-function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;pop(x.i,k>=m.length-3?6:0);if(k>=m.length-3)shock(grid.children[x.i],0,false)});if(od&&has('exp'))toast('📜 '+trv('ordRdy'),1);
+function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;if(k>=m.length-3)pop(x.i,6)});if(od&&has('exp'))toast('📜 '+trv('ordRdy'),1);
  if(n){if(!lim||!S.g[R.sel])R.sel=-1;track('first_merge');prog('merge',n);S.ach.mg+=n;sfx('mall',n);tutNext(3);save();draw()}
  return n}
 // mt = mostro uguale a quello selezionato o trascinato: si illumina, così si vede subito con chi unirlo
 function draw(){const g=S.g,hl=S.tut===1?pairIdx():[],sl=slots(),src=drag&&drag.on?drag.i:R.sel,st=src>=0?g[src]:0;if(sl!==gn)fitGrid();
  for(let i=0;i<N;i++){const el=grid.children[i],t=g[i],h=hl.includes(i),mt=!!t&&t===st&&i!==src&&t<MAXT,k=t+'|'+(i===R.sel)+'|'+h+'|'+(i<sl)+'|'+(t&&S.gv[i]?1:0)+mt;
   if(el._v!==(i<sl)){el._v=i<sl;el.style.display=i<sl?'':'none'}
- if(el._k!==k){el._k=k;el.innerHTML=t?'<i>'+E[t-1]+'</i>':'';el.dataset.t=t||'';el.dataset.r=t?rar(t):'';el.style.setProperty('--h',hueOf(t));el.classList.toggle('f',!!t);el.classList.toggle('sel',i===R.sel);el.classList.toggle('hl',h);el.classList.toggle('mt',mt);el.classList.toggle('gold',!!(t&&S.gv[i]))}}}
+ if(el._k!==k){el._k=k;fxEnd(el);el.classList.remove('drop');el.innerHTML=t?'<i>'+E[t-1]+'</i>':'';el.dataset.t=t||'';el.dataset.r=t?rar(t):'';el.style.setProperty('--h',hueOf(t));el.classList.toggle('f',!!t);el.classList.toggle('sel',i===R.sel);el.classList.toggle('hl',h);el.classList.toggle('mt',mt);el.classList.toggle('gold',!!(t&&S.gv[i]))}}
+ if(FX.length){const q=FX;FX=[];for(const[i,n,big]of q)if(g[i])mergeFx(grid.children[i],g[i],n,big)}}
 $('spawn').onclick=()=>{const c=spCost(),i=freeCell();if(i<0){holdStop();sfx('err');return toast(trv('full'))}if(S.c<c)return;S.c-=c;S.sp++;S.ach.sp++;S.g[i]=spT();S.gv[i]=0;for(let t=1;t<=spT();t++)S.disc[t-1]=1;prog('spawn',1);sfx('spawn');tutNext(1);track('first_spawn');goldRoll(i,GOLD_P);save();draw();drop(i);ui()};
 // Incubatrice automatica: un uovo gratis ogni eggInt() secondi in una cella libera (non conta per prezzo, missioni e statistiche delle uova)
 function autoEgg(dt){const iv=eggInt();if(!iv){R.eggT=0;return}if((R.eggT+=dt)<iv)return;const i=freeCell();if(i<0){R.eggT=iv;return}
@@ -104,4 +106,4 @@ function hint(){const n=Date.now();if(S.am||S.tut<3||drag||R.sel>=0||n<S.amAd||n
  for(const i of pairIdx()){const e=grid.children[i];e.classList.remove('hint');void e.offsetWidth;e.classList.add('hint')}}
 grid.addEventListener('animationend',e=>{if(e.animationName==='hint')e.target.classList.remove('hint')});
 hold('labV','#spawn'); // tenere premuto «Evoca uovo» ne evoca più di fila
-export {draw,pop,mergeAll,rar,autoEgg,offAuto,hint};
+export {draw,mergeAll,rar,autoEgg,offAuto,hint};

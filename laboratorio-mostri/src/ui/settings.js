@@ -36,14 +36,14 @@ function renderSet(){const on=k=>S[k]?' g':'';
  +'<div class="dh">'+tr('setAud')+'</div><div class="row"><button class="b'+on('sfxOn')+'" data-a="au" data-v="sfxOn">'+(S.sfxOn?'🔊':'🔇')+' '+tr('setSfx')+'</button><button class="b'+on('musOn')+'" data-a="au" data-v="musOn">'+(S.musOn?'🎵':'🔇')+' '+tr('setMus')+'</button></div>'
  +'<button class="b" data-a="stat">'+tr('setStat')+'</button>')}
 // Azzeramento: riparte da zero ma tiene lingua, audio e stile scelti; il tutorial ricomincia.
-function resetSave(){const x=def(),ps=S.ch&&S.ch.ps;['lp','sfxOn','musOn','look','iap'].forEach(k=>x[k]=S[k]); // gli acquisti fatti con soldi veri restano…
+function resetSave(){const x=def(),ps=S.ch&&S.ch.ps;['lp','sfxOn','musOn','look','lookN','iap'].forEach(k=>x[k]=S[k]); // gli acquisti fatti con soldi veri restano…
  if(ps&&ps.prem){x.ch=defCh();Object.assign(x.ch.ps,{o:ps.o,s:ps.s,prem:1})} // …anche il Premium del Pass, per la sua stagione
  setS(x);clearTimeout(R.ulT);
  Object.assign(R,{sel:-1,trC:0,mallT:0,autoT:0,eggT:0,evK:null,offA:0,pO:0,pS:0,pB:0,pC:0,chR:null,rs:0,colSel:0,wbInter:'',ulq:[],ulT:0,oA:0,pE:0,pH:0,expCh:-1,chSel:-1,gearSl:-1,twRes:null,cmb:0,cmbT:0,adPend:0,adCd:0,adCl:0,bell:-1,prC:0});$('ev').style.display='none';$('wb').classList.remove('on');
  initAnalytics();dayCheck();startFight();tutDraw();draw();show(0);save(true);toast(tr('rsDone'))} // show(0): dalla Battaglia si torna al laboratorio (la Battaglia è di nuovo chiusa: senza menu si restava bloccati)
 const closeSet=()=>{R.rs=0;$('set').classList.remove('on')};
 onTab('setTabs',k=>{tab=k;R.rs=0;sfx('tap');renderSet()});
-$('tSet').onclick=()=>{R.rs=0;tab=0;renderSet();$('set').classList.add('on')};$('setClose').onclick=closeSet;
+$('tSet').onclick=()=>{R.rs=0;tab=0;if(!S.lookN){S.lookN=1;save()}renderSet();$('set').classList.add('on');ui()};$('setClose').onclick=closeSet;
 $('setB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='lang'){R.lang=v;S.lp=v;applyLang();tutDraw();save()}
  else if(a==='look'){S.look=+v;applyLook();sfx('tap');save();track('look_'+LOOKS[S.look])}

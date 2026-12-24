@@ -247,7 +247,7 @@ for(const [l,uno,tanti,zero,fine] of [['it','1 giorno','3 giorni','0 giorni','1 
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({...base,g:[8,8,...z(18)],disc:Array(26).fill(0).map((_,i)=>i<8?1:0),dl:dl0({last:dn})},{});
  const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);
- ok(t.qa('#grid .pt').length>0,'unione: particelle sulla griglia (non cancellate dal ridisegno)');
+ ok(t.qa('.mfx i').length>0&&!t.q('#grid .mfx'),'unione: scintille fuori dalla griglia (non cancellate dal ridisegno)');
  ok(t.$('cele').classList.contains('on')&&!!t.q('#cele .ci .evs .old')&&!!t.q('#cele .ci .evs .nw'),'mostro nuovo: scheda con l\'evoluzione (mostro di prima → mostro nuovo)');await t.adv(800);ok(t.qa('#cele .pt').length>0,'dopo il lampo dell\'evoluzione: particelle');
  const an=t.S().an;ok(an.f.first_merge>0&&an.ss===1&&an.d.length===1,'analytics: prima unione registrata (a '+an.f.first_merge+'s), 1 sessione, 1 giorno');
  await t.adv(2200);ok(!t.$('cele').classList.contains('on'),'la scheda sparisce da sola');
@@ -549,7 +549,7 @@ for(const [nome,vd,pay,col,re] of [['solo i video',true,false,3,/^(?!.*subito).*
   ok(a&&!t.$(id).classList.contains('on'),'pannello '+id+': si apre e «Chiudi» lo chiude'+(a?'':' (non si è aperto)'))}
  ok(t.qa('#porB .vtx i').length===3&&t.qa('#porB .vtx .q').length===3&&/Ombriel/.test(t.q('#towB .hro b').textContent)&&/Dullaghan/.test(t.q('#invB .hro b').textContent)&&/Mezzanotte/.test(t.q('#pasB .hro b').textContent),'vortice del Portale con tre leggendari in sagoma; Torre, Invasione e Pass mostrano il loro campione esclusivo');
  const z=c=>{const e=t.w.document.createElement('div');e.className=c;t.$('app').appendChild(e);const v=+t.w.getComputedStyle(e).zIndex;e.remove();return v};
- ok(['orb','shock','lvup','fly','cfly'].every(c=>z(c)<+t.w.getComputedStyle(t.$('por')).zIndex),'globi e lampi degli effetti passano sotto i pannelli aperti');
+ ok(['orb','mfx','lvup','fly','cfly'].every(c=>z(c)<+t.w.getComputedStyle(t.$('por')).zIndex),'globi e lampi degli effetti passano sotto i pannelli aperti');
  ok(t.errs.length===0,'pannelli: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({...base,introSeen:1,up:{l:3,d:2,o:1,a:2,c:8},dl:dl0({last:dn})});await t.adv(600);t.click(t.$('n2'));
  ok(t.$('u4').classList.contains('mx')&&!t.$('u0').classList.contains('mx')&&t.$('upsH').textContent.length>10,'potenziamento al massimo evidenziato e suggerimento «tieni premuto» visibile');}
@@ -712,6 +712,21 @@ const FIN=[['ups','n2'],['daily','tDaily'],['mis','tMis'],['col','tCol'],['trop'
  t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[1]);t.click(t.q('[data-a=rs]'));t.click(t.q('[data-a=rsOk]'));await t.adv(400);ok(t.S().look===1&&H.dataset.look==='oro'&&t.S().tut===0,'…e anche dopo l\'azzeramento, come lingua e audio');
  ok(t.errs.length===0,'stili: nessun errore JS '+t.errs.slice(0,2))}
 for(const [v,n] of [['x',0],[7,0],[-1,0],[null,0],[1.5,0],[2,2]]){const t=await boot({...base,introSeen:1,look:v});await t.adv(300);ok(t.S().look===n,'stile salvato '+JSON.stringify(v)+' → '+n)}
+// pallino sulle impostazioni finché non le si apre una volta: così si scopre che lo stile si può scegliere. Non durante i primi passi
+{const punto=t=>t.$('tSet').classList.contains('n')&&!!t.q('#tSet .dot'),apri=async s=>{const t=await boot({...base,introSeen:1,...s});await t.adv(1200);return t};
+ const t=await apri({});ok(punto(t),'stile mai visto: pallino sulle impostazioni');t.click(t.$('tSet'));await t.adv(400);ok(!punto(t)&&t.S().lookN===1,'…aperte una volta, sparisce');const u=await apri(t.S());ok(!punto(u),'…e non torna più');
+ ok(!punto(await apri({tut:1}))&&!punto(await apri({st:2,bs:2})),'niente pallino durante il tutorial e nei primi livelli')}
 {const n={};for(const lp of ['it','en','es','fr','ru','zh']){const t=await boot({...base,introSeen:1,lp});await t.adv(300);t.click(t.$('tSet'));n[lp]=t.qa('#setB [data-a=look]').map(x=>vis(t,x).trim())}
  ok(Object.values(n).every(x=>x.length===3&&x.every(Boolean)&&new Set(x).size===3)&&new Set(Object.values(n).map(String)).size===6,'nomi degli stili in 6 lingue: '+Object.values(n).map(x=>x.join('/')).join(' · '))}
+// --- unione: i due mostri si tuffano uno nell'altro, lampo e scintille, il nuovo salta fuori. Solo grafica: il gioco va avanti subito
+{const g=[3,3,4,4,2,2,1,1,5,5,...z(10)],mk=async(calmo,look=0)=>{const t=await boot({...base,g,introSeen:1,look,am:0},{bridge:true,bx:(calls,w)=>{w.matchMedia=()=>({matches:!!calmo,addEventListener(){}});return{}}});await t.adv(600);t.n=s=>t.qa('#app>'+s).length;t.c=i=>t.qa('#grid .c')[i];return t};
+ const t=await mk();t.click(t.c(0));t.click(t.c(1));const sub=t.S().g[1];await t.flush();
+ ok(sub===4&&t.c(1).dataset.t==='4'&&t.n('.fly')===2&&t.n('.mfx')===1&&t.qa('.mfx i').length>=8&&t.c(1).classList.contains('mrg')&&!!t.q('.mfx .m4'),'unione a mano: il mostro nuovo c\'è subito, i due vecchi volano, scoppio e scintille');
+ t.click(t.c(1));t.click(t.c(2));await t.flush();ok(t.S().g[2]===5&&t.n('.mfx')===1&&!t.q('.mfx .m4')&&!t.c(1).classList.contains('mrg'),'unione subito dopo sulla stessa casella: resta solo l\'effetto nuovo');
+ await t.adv(1500);ok(t.n('.fly')+t.n('.mfx')===0,'…e la pagina torna pulita da sola');
+ t.click(t.c(2));t.click(t.c(12));await t.flush();ok(!t.c(12).classList.contains('mrg')&&t.n('.mfx')===0&&t.c(12).dataset.t==='5','spostare un mostro non fa ripartire l\'effetto');
+ const u=await mk();u.click(u.$('mall'));await u.flush();ok(u.n('.mfx')>=1&&u.n('.mfx')<=3,'«Unisci tutto»: al massimo tre scoppi insieme ('+u.n('.mfx')+')');
+ const c=await mk(1);c.click(c.c(0));c.click(c.c(1));await c.flush();ok(c.S().g[1]===4&&c.n('.fly')+c.n('.mfx')===0&&!c.c(1).classList.contains('mrg'),'con «riduci animazioni» l\'unione non lampeggia');
+ const ic=[];for(const k of [0,1,2]){const x=await mk(0,k);x.click(x.c(0));x.click(x.c(1));await x.flush();ic.push([...new Set(x.qa('.mfx i x-ico').map(e=>e.className))].sort().join('+'))}ok(new Set(ic).size===3,'scintille diverse in ogni stile: '+ic.join(' | '));
+ ok([t,u,c].every(x=>!x.errs.length),'unione: nessun errore JS '+[t,u,c].flatMap(x=>x.errs).slice(0,2))}
 process.exit(fails?1:0);

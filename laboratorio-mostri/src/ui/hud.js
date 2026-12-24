@@ -92,7 +92,7 @@ function ui(){const b=Date.now()<S.boost;
  const pg=pgain(),ask=pg>0&&Date.now()<R.prC;$('pr').classList.toggle('r',ask);
  setT('pr',ask?`<b>⚠️ ${tr('prAsk')}</b><br><small>${tr('prAskD')}</small>`:`<b>${tr('pr')}</b><br><small>${tr('prd')}</small><br>${pg>0?tr('get')+' 🔮 '+fmt(pg)+'<br><small>'+tr('prPrev').replace('{a}',xf(essMult(S.essT+pg))).replace('{b}',xf(essMult(S.essT)))+'</small>':tr('need')+' ('+fmt(S.run)+'/'+fmt(pgN())+')'}`);$('pr').disabled=pg<1;
  const di=dailyInfo();$('tDaily').classList.toggle('n',di.can);$('tMis').classList.toggle('n',misNew());
- $('tCol').classList.toggle('n',colNew());
+ $('tCol').classList.toggle('n',colNew());$('tSet').classList.toggle('n',!S.lookN&&S.tut>=3&&S.bs>=5); // c'è lo stile da scegliere: finché non si aprono le impostazioni una volta
  if($('daily').classList.contains('on'))renderDaily();if($('mis').classList.contains('on'))renderMis();if($('col').classList.contains('on'))renderCol();
  if($('trop').classList.contains('on'))renderTr();if($('ups').classList.contains('on')&&upTab===2)renderTree();if($('ups').classList.contains('on')&&upTab===1)renderUb();
  if($('set').classList.contains('on'))renderSet();if($('stat').classList.contains('on'))renderStats();

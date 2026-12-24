@@ -1,11 +1,11 @@
 import {$} from '../core/dom.js';
 import {AU} from '../audio.js';
 import {R,S} from '../core/state.js';
-import {E} from '../data/config.js';
+import {E,LOOKS} from '../data/config.js';
 import {elOf,squad} from '../game/combat.js';
-import {xmas} from '../core/util.js';
+import {hueOf,xmas} from '../core/util.js';
 
-// ---- Effetti grafici: sfondo animato, scia delle fusioni, onde d'urto, proiettili in battaglia, monete che volano al contatore ----
+// ---- Effetti grafici: sfondo animato, unione dei mostri, proiettili in battaglia, monete che volano al contatore ----
 // Solo estetica: nessuna logica di gioco passa di qui. Con «riduci animazioni» quasi tutto viene saltato.
 const calm=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const app=$('app');
@@ -48,20 +48,24 @@ function shoot1(){if(star)return;const s=document.createElement('i');s.className
 if(cx&&typeof requestAnimationFrame==='function'){size();if(!calm())requestAnimationFrame(frame);addEventListener('resize',()=>{dirty=true})}
 
 // Centro di un elemento in coordinate di #app
-function ctr(el){const a=app.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width}}
+function ctr(el){const a=app.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width,h:r.height}}
 function tmp(cls,html,x,y,ms){const e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;e.style.left=x+'px';e.style.top=y+'px';app.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
 
-// Fusione: il mostro di partenza vola sulla cella di arrivo, poi onda d'urto e scritta del livello
-function mergeFly(from,to,t){if(calm())return;const a=ctr(from),b=ctr(to);
- const g=tmp('fly','<i>'+E[t-2]+'</i>',a.x,a.y,420);g.style.fontSize=getComputedStyle(from).fontSize;
- g.style.setProperty('--dx',(b.x-a.x)+'px');g.style.setProperty('--dy',(b.y-a.y)+'px')}
-function shock(el,t,big){if(calm())return;const c=ctr(el);const s=tmp('shock','',c.x,c.y,650);s.style.setProperty('--h',el.style.getPropertyValue('--h'));s.style.width=s.style.height=c.w+'px';
- if(t>1)tmp('lvup','LV '+t,c.x,c.y-c.w*.3,900);
+// Unione, prima metà: i due mostri di partenza (livello t-1) si tuffano uno nell'altro
+function mergeFly(from,to,t){if(calm())return;const a=ctr(from),b=ctr(to),f=getComputedStyle(from).fontSize;
+ [a,b].forEach((p,k)=>{const g=tmp('fly','<i>'+E[t-2]+'</i>',p.x,p.y,220),s=g.style;s.fontSize=f;s.setProperty('--dx',(b.x-p.x)+'px');s.setProperty('--dy',(b.y-p.y)+'px');s.setProperty('--r',(k?-16:16)+'deg')})}
+// Seconda metà: lampo, scoppio, onda e n scintille (quelle dello stile scelto), e dal lampo salta fuori il mostro nuovo, più grande della sua casella.
+// Il mostro vero intanto aspetta nascosto (.mrg) e ricompare quando la copia è al suo posto. Una nuova unione, o qualunque cambio nella casella, toglie subito l'effetto.
+const SPK={cartone:['⭐','✨','💫'],oro:['✨','⭐','💎'],neon:['⚡','✨','💠']},FXT=820;
+function mergeFx(el,t,n,big){fxEnd(el);if(calm())return;const c=ctr(el),w=Math.min(c.w,c.h),sy=SPK[LOOKS[S.look]],f=tmp('mfx','',c.x,c.y,FXT),R=Math.random;let h='<u></u><u></u><em></em><strong><q class="mon m'+t+'"></q></strong><b></b>';
+ for(let i=0;i<n;i++){const a=(i+R()*.7)/n*6.283,d=w*(.8+R()*.6);h+='<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--r:'+Math.round(R()*140-70)+'deg;--k:'+(.7+R()*.7).toFixed(2)+'">'+sy[i%sy.length]+'</i>'}
+ f.style.setProperty('--w',w+'px');f.style.setProperty('--h',hueOf(t));f.innerHTML=h;el.classList.remove('mrg');void el.offsetWidth;el.classList.add('mrg');el._fx=f;
  if(big){app.classList.remove('quake');void app.offsetWidth;app.classList.add('quake');setTimeout(()=>app.classList.remove('quake'),420)}}
+function fxEnd(el){if(el._fx){el._fx.remove();el._fx=null}el.classList.remove('mrg')}
 
-// Scritta che sale da una cella (combo, fusione perfetta)
+// Scritta che sale da una cella (livello raggiunto, combo, fusione perfetta)
 function label(el,txt,cls){if(calm())return;const c=ctr(el),m=Math.min(110,app.clientWidth/2); // resta dentro lo schermo anche sulle celle di bordo
- tmp('lvup '+cls,txt,Math.max(m,Math.min(app.clientWidth-m,c.x)),c.y+c.w*(cls==='cmb'?.15:-.75),1100)}
+ tmp('lvup '+cls,txt,Math.max(m,Math.min(app.clientWidth-m,c.x)),c.y+c.w*(cls==='cmb'?.15:cls==='l'?-.35:-.75),1100)}
 
 // Battaglia: un membro della squadra salta e lancia un globo del suo elemento verso il nemico
 const ORB=['#ff7a2a','#3fb8ff','#6cdc3a'];
@@ -77,4 +81,4 @@ function coinFly(el,n){const c=$('coins');if(!c||!el)return;const bump=()=>{c.cl
  for(let i=0;i<k;i++){const x=a.x+(Math.random()*80-40),y=a.y+(Math.random()*50-25),f=tmp('cfly','🪙',x,y,900);
   f.style.setProperty('--dx',(b.x-b.w*.35-x)+'px');f.style.setProperty('--dy',(b.y-y)+'px');f.style.animationDelay=(i*45)+'ms'}
  setTimeout(bump,700)}
-export {mergeFly,shock,label,attack,coinFly};
+export {mergeFly,mergeFx,fxEnd,label,attack,coinFly};
