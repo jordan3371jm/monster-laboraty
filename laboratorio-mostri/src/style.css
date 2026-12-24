@@ -280,7 +280,7 @@ nav button.on{background:linear-gradient(#8a4ff0,#4b1fa0);box-shadow:0 0 16px #7
 /* Mostro dorato: bordo e riflesso d'oro che scorre */
 .c.f.gold{border-color:#ffd36b!important;box-shadow:inset 0 0 0 1px #fff6,inset 0 -10px 26px #ffb02e88,0 4px 0 #4a2a00,0 0 20px #ffc23acc!important}
 .c.f.gold i{filter:drop-shadow(0 4px 4px #000b) drop-shadow(0 0 10px #ffd36b) sepia(.5) saturate(2.2) brightness(1.1)}
-.c.f.gold::after{background:linear-gradient(#ffe48a,#d08a10);color:#3a2000;content:attr(data-t) ' ✨'}
+.c.f.gold::after{background:linear-gradient(#ffe48a,#d08a10);color:#3a2000;content:attr(data-t);padding-right:1.5em;background:var(--ic-spark) right .22em center/1.15em 1.15em no-repeat,linear-gradient(#ffe48a,#d08a10)}
 @media (prefers-reduced-motion:reduce){.pc,.chc.r3.f,.twb,.twe{animation:none!important}}
 .b.n .dot{display:block}
 /* Lingue: selettore a griglia e caratteri per il cinese */
@@ -342,7 +342,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding
 nav button b{font-size:22px;line-height:1.15;font-weight:400}
 nav button.on{color:#fff;transform:none}
 nav button.lk{opacity:.55}nav button.lk b{filter:grayscale(1)}
-nav button.lk::after{content:'🔒';position:absolute;top:3px;right:8px;font-size:12px}
+nav button.lk::after{content:'';position:absolute;top:3px;right:8px;font-size:12px;width:1.3em;height:1.3em;background:var(--ic-lock) center/contain no-repeat}
 /* Pannelli: titolo in alto e «Chiudi» in basso restano sempre visibili */
 .ov>h2,#ups>h2{position:sticky;top:calc(var(--pp)*-1);z-index:2;margin:calc(var(--pp)*-1) calc(var(--pp)*-1) 0!important;padding:13px 14px;background:#140b26;border-bottom:1px solid var(--line);font-size:19px}
 .ov>button.b:last-child,#ups>button.b:last-child{position:sticky;bottom:calc(10px - var(--pp));z-index:2;flex-shrink:0;margin-top:auto;box-shadow:inset 0 1px 0 #ffffff55,0 4px 0 #1a0f33,0 28px 0 14px #110922,0 0 0 9px #110922,0 -12px 18px 8px #110922}
@@ -433,10 +433,8 @@ img{-webkit-user-drag:none;user-select:none}
 #coins,#ess,#stg{white-space:nowrap}
 @media (max-width:400px){#coins{font-size:20px}#inc{font-size:11px}#stg{font-size:11px;padding:3px 7px}.ib{flex-basis:34px;height:34px;font-size:16px;border-radius:10px}#ess{font-size:14px;padding:3px 7px}.tr8{gap:4px}#top{gap:4px}}
 @media (max-width:350px){#stg{display:none}}
-/* Moneta disegnata (vedi ui/coin.js) */
-.ico-coin{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.2em;margin:0 .04em;font-style:normal;background:url('./assets/coin.svg') center/contain no-repeat;filter:drop-shadow(0 1px 1px #0006)}
-#coins .ico-coin{width:1.1em;height:1.1em;vertical-align:-.16em;filter:drop-shadow(0 0 6px #ffb02e88)}
-.pt .ico-coin,.cfly .ico-coin{width:1em;height:1em}
+/* Icone disegnate al posto delle emoji (ui/icons.js). I margini negativi le tengono dentro la riga: sostituire il carattere non sposta niente */
+x-ico{display:inline-block;width:1.24em;height:1.24em;margin:-.2em .02em;vertical-align:-.04em;font-style:normal;text-decoration:none;background:center/contain no-repeat}x-ico>s{display:none!important}
 /* Trascinamento: il mostro segue il dito, la cella di partenza si svuota, quella sotto si illumina (verde = unione) */
 #grid{touch-action:none}
 .dg{position:fixed;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;translate:-50% -50%;scale:1.12;border-radius:16px;
@@ -445,8 +443,8 @@ img{-webkit-user-drag:none;user-select:none}
 .c.dragf>*{opacity:.25}
 .c.dt{outline:3px dashed #ffffff66;outline-offset:-3px}
 .c.dtm{outline:3px solid #8be04a;outline-offset:-3px;box-shadow:0 0 18px #8be04a!important;transform:scale(1.05)}
-/* Mostri del laboratorio disegnati (data/monart.js, ui/monsters.js) */
-em.mon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;font-style:normal;background:center/contain no-repeat}
+/* Ritratti dei mostri del laboratorio (public/mon, ui/monsters.js): la posizione nel foglio la dà la classe m1…m39 */
+em.mon{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;font-style:normal;background:var(--mon) 0 0/800% 500% no-repeat}
 .c i em.mon{width:1.55em;height:1.55em;vertical-align:middle}
 .cm em.mon,.sqc em.mon{width:1.35em;height:1.35em}.ci i em.mon,.mi>i em.mon{width:1.3em;height:1.3em}
 #app{overflow:clip}
@@ -735,3 +733,16 @@ nav button.on b{transform:translateY(-1px) scale(1.12)}
 @media (max-width:374px) and (max-height:640px),(min-aspect-ratio:5/4) and (min-width:480px) and (max-width:720px) and (max-height:520px){.sk{padding-left:2px;padding-right:2px;font-size:clamp(9.6px,3vw,10.4px)}.sk b{gap:3px}.sk em,.sk u{width:18px;height:18px;line-height:18px;font-size:11px}.sk u{font-size:10px}}
 /* pausa della piattaforma o pubblicità a schermo intero: tutto fermo, non solo il gioco (syncPlay() in platform.js) */
 .pz *,.pz *::before,.pz *::after{animation-play-state:paused!important}
+
+/* =====================================================================
+   Stile del gioco: Cartone, Oro, Neon (ui/look.js mette <html data-look>)
+   ===================================================================== */
+/* Impostazioni: tre schede, ognuna già con l'aspetto del suo stile */
+.stys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sty{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 4px 9px;border-radius:18px;border:2px solid #8f73d6;background:linear-gradient(#5a37a8,#2a1557);box-shadow:0 4px 0 #160b30,inset 0 1px 0 #ffffff55;color:#fff;font:inherit;font-weight:700;font-size:14px;transition:transform .08s}
+.sty:active{transform:translateY(2px)}
+.sty>i{width:min(72%,92px);aspect-ratio:1;background:var(--stili) calc(var(--k)*50%) 0/300% 100% no-repeat}
+.sty>span{display:flex;gap:3px}.sty u{width:20px;height:20px;background:center/contain no-repeat}
+.sty.oro{border-color:#e7b047;background:radial-gradient(ellipse at 50% 30%,#7a4a16,#2c1507);color:#ffe7a8}
+.sty.neon{border-color:#35e4ff;background:radial-gradient(ellipse at 50% 30%,#241052,#080317);color:#aef4ff;box-shadow:0 4px 0 #04010d,0 0 12px #35e4ff66,inset 0 0 14px #35e4ff33}
+.sty.on{outline:3px solid #8be04a;outline-offset:2px}.sty.on::after{content:'✓';position:absolute;right:-5px;top:-7px;width:24px;height:24px;border-radius:50%;line-height:24px;text-align:center;font-size:14px;color:#fff;background:#4fa81c;box-shadow:0 0 0 2px #110922}

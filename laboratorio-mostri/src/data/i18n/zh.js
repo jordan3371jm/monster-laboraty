@@ -43,7 +43,7 @@ tx:{
  pk_g:"贪婪",pk_gd:"每级 +20% 收益",pk_b:"首领战利品",pk_bd:"每级首领奖励 +25%",
  wbT:"欢迎回来！",wbAway:"你离开了",wbDbl:"📺 翻倍",wbOk:"继续",
  w0n:"🧪 世界 1 · 实验室",w1n:"🌌 世界 2 · 星之深渊",w2n:"🌋 世界3 · 火山熔炉",wNew:"新世界已解锁！",wDesc:"13 只新怪物、新敌人和新背景。",wRew:"奖励：🔮 +3 和一笔金币",
- setT:"⚙️ 设置",setLang:"语言",setAud:"音频",setSfx:"音效",setMus:"音乐",setStat:"📊 统计",setData:"游戏数据",
+ setT:"⚙️ 设置",setLang:"语言",setLook:"游戏风格",lk0:"卡通",lk1:"黄金",lk2:"霓虹",setAud:"音频",setSfx:"音效",setMus:"音乐",setStat:"📊 统计",setData:"游戏数据",
  rsBtn:"🗑️ 重置存档",rsAsk:"确定要删除全部进度吗？此操作无法撤销。",rsYes:"是的，全部删除",rsNo:"取消",rsDone:"存档已重置",
  statT:"📊 统计",st_pt:"⏱️ 游戏时间",st_mg:"🔗 合成总数",st_sp:"🥚 召唤的蛋",st_wn:"⚔️ 赢得的关卡",st_st:"🏁 到达的关卡",st_tm:"👑 最高的怪物",st_dc:"📖 已发现怪物",
  st_lt:"🪙 赚取的金币",st_es:"🔮 获得的精华",st_pr:"🌑 暗之召唤次数",st_ch:"🎁 打开的宝箱",st_ev:"👻 抓住的事件",st_ab:"✨ 释放的技能",st_dy:"🔥 每日连续",st_tf:"🏆 奖杯",

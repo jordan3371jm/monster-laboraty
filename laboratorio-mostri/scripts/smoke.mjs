@@ -539,8 +539,8 @@ for(const [nome,vd,pay,col,re] of [['solo i video',true,false,3,/^(?!.*subito).*
 
 // --- la moneta nei testi non prende gli stili delle icone (<i>) del contenitore
 {const t=await boot({c:0,g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2'],introSeen:1});await t.adv(400);const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
- const c=t.q('#ulpB .ico-coin'),px=c&&parseFloat(t.w.getComputedStyle(c).fontSize);ok(!!c&&c.nodeName!=='I'&&!(px>30),'premio dello sblocco: moneta grande come il testo');
- t.w.document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'));const sp=t.q('#goal span');sp.innerHTML='Guadagna 🪙 35K';await t.flush();const g=t.q('#goal .ico-coin');
+ const c=t.q('#ulpB .i-coin'),px=c&&parseFloat(t.w.getComputedStyle(c).fontSize);ok(!!c&&c.nodeName!=='I'&&!(px>30),'premio dello sblocco: moneta grande come il testo');
+ t.w.document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'));const sp=t.q('#goal span');sp.innerHTML='Guadagna 🪙 35K';await t.flush();const g=t.q('#goal .i-coin');
  ok(!!g&&t.w.getComputedStyle(g).position!=='absolute','barra obiettivo: la moneta nel testo si vede');}
 // --- ogni pannello si apre dal suo pulsante e il suo «Chiudi» lo chiude (un commento aveva inghiottito quello della Squadra)
 {const t=await boot({...base,st:30,bs:30,wd:2,introSeen:1,ach:{...base.ach,wn:40},dl:dl0({last:dn}),ch:{t:5,own:{0:2,3:3},cp:{},ld:[0],pr:0,pl:0,n:1,free:1.8e12,adD:-1,adN:0}});await t.adv(800);
@@ -684,4 +684,34 @@ for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'
  const t=await boot({...base,c:1e9,up:{l:0,d:0,o:0,a:0},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n2'));const u=t.$('u0');t.down(u);await t.adv(1500);const l1=t.S().up.l;t.up(u);t.click(u);await t.adv(800);
  ok(l1>=6&&t.S().up.l===l1,'potenziamento tenuto premuto: '+l1+' livelli, fermo al rilascio');await t.adv(400);t.down(u);t.up(u);t.click(u);ok(t.S().up.l===l1+1,'il tocco semplice compra un livello solo');
  t.click(t.qa('#upsTabs .b')[1]);const b=()=>t.q('#upsBat [data-k=a]');t.down(b());await t.adv(1500);t.up(b());ok(t.S().ub.a>=6,'anche nella scheda Battaglia (i pulsanti si ridisegnano): '+t.S().ub.a+' livelli')}
+
+// ====== Stile del gioco: Cartone, Oro, Neon. Icone, mostri e colori cambiano subito, la scelta resta salvata ======
+const PIT=/\p{Extended_Pictographic}/gu,vis=(t,el)=>{const c=(el||t.w.document.body).cloneNode(true);c.querySelectorAll('[hidden],script,style,#boot').forEach(e=>e.remove());return c.textContent};
+const ricco={...base,st:30,bs:30,wd:3,introSeen:1,ess:40,essT:40,disc:Array(39).fill(1),ach:{...base.ach,wn:40,pr:3},pk:{s:1,a:1,o:0,g:1,b:1,x:2,t:2},dl:dl0({last:dn}),ch:{t:5,tm:900,own:{0:2,3:3,20:1},cp:{},ld:[0],pr:0,pl:0,n:1,free:1.8e12,adD:-1,adN:0}};
+const FIN=[['ups','n2'],['daily','tDaily'],['mis','tMis'],['col','tCol'],['trop','tTr'],['tm','tExp'],['por','tPor'],['pas','tPas'],['shop','tShop'],['set','tSet'],['tow','bTow'],['tri','bTri'],['inv','bInv'],['sqp','team']];
+{const res=[];let ico=0;for(const lp of ['it','en','es','fr','ru','zh']){const t=await boot({...ricco,lp});await t.adv(900);
+  const guarda=n=>{for(const m of vis(t).matchAll(PIT))if(!'★☆'.includes(m[0]))res.push(lp+' '+n+' '+m[0])};t.w.document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'));guarda('laboratorio');t.click(t.$('n1'));await t.adv(700);guarda('battaglia');
+  for(const [id,btn] of FIN){t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$(btn));await t.flush();guarda(id);const k=t.qa('#'+id+' .tabs .b').length;for(let i=1;i<k;i++){t.click(t.qa('#'+id+' .tabs .b')[i]);await t.flush();guarda(id+i)}}
+  ico+=t.qa('x-ico').length;if(t.errs.length)res.push(lp+' errore '+t.errs[0])}
+ ok(!res.length&&ico>600,'icone disegnate: nessuna emoji resta a schermo in 6 lingue, '+(FIN.length+2)+' schermate e tutte le schede ('+ico+' icone) '+[...new Set(res)].slice(0,8).join(' | '))}
+{const t=await boot(ricco);await t.adv(600);const b=t.q('#tDaily b'),i=b.firstChild,css=()=>[...t.w.document.styleSheets].flatMap(s=>[...s.cssRules]).map(r=>r.cssText).join('\n');
+ ok(i.nodeName==='X-ICO'&&i.classList.contains('i-gift')&&b.textContent==='🎁'&&!vis(t,b).trim(),'l\'icona prende il posto dell\'emoji, che resta nascosta nel testo (lettori di schermo esclusi)');
+ ok(/\.i-gift\s*\{[^}]*background-image:\s*url\("?data:image\/svg/.test(css())&&!/\.i-petri\b/.test(css()),'si disegnano solo le icone davvero comparse');
+ const sp=t.q('#goal span');sp.textContent='⚔️ Vinci 3 ✨ e 🔒 ora';await t.flush();const x=[...sp.querySelectorAll('x-ico')].map(e=>e.className);ok(x.length===3&&/i-swords/.test(x[0])&&sp.textContent==='⚔️ Vinci 3 ✨ e 🔒 ora','più icone nella stessa frase, testo intatto ('+x+')');
+ const c=sp.cloneNode(true);t.$('goal').appendChild(c);await t.flush();ok(c.querySelectorAll('x-ico').length===3&&c.querySelectorAll('x-ico x-ico').length===0,'un testo già disegnato e copiato altrove non si ridisegna due volte');c.remove()}
+{const R=[];const t=await boot({...ricco,look:undefined},{bridge:true,bx:(calls,w)=>{w.Image=class{set src(v){this.u=v;R.push(this)}decode(){return Promise.resolve()}};return{}}});await t.adv(600);const H=t.w.document.documentElement,mon=()=>H.style.getPropertyValue('--mon'),fogli=()=>R.filter(r=>/mon\/\w+\.webp/.test(r.u)).map(r=>r.u.match(/mon\/(\w+)/)[1]).join();
+ const css=()=>[...t.w.document.styleSheets].flatMap(s=>[...s.cssRules]).map(r=>r.cssText).filter(r=>/^\.i-gift\s*\{/.test(r)).join();
+ ok(H.dataset.look==='cartone'&&t.S().look===0&&fogli()==='cartone'&&mon()==='','si parte in stile Cartone e si scarica solo il suo foglio di mostri');
+ R.find(r=>/cartone/.test(r.u)).onload();await t.flush();ok(/mon\/cartone\.webp/.test(mon()),'i mostri compaiono quando il foglio è arrivato');
+ t.click(t.$('tSet'));const b=()=>t.qa('#setB [data-a=look]');ok(b().length===3&&b()[0].classList.contains('on')&&b().map(x=>vis(t,x).trim()).join()==='Cartone,Oro,Neon','impostazioni: scelta fra tre stili, quello attuale segnato ('+b().map(x=>vis(t,x).trim())+')');
+ const g0=css();t.click(b()[2]);await t.adv(50);ok(H.dataset.look==='neon'&&t.S().look===2&&b()[2].classList.contains('on')&&css()!==g0&&t.$('set').classList.contains('on'),'Neon: colori e icone cambiano subito, senza ricaricare e senza chiudere le impostazioni');
+ ok(fogli()==='cartone,neon'&&/cartone/.test(mon()),'finché il nuovo foglio non è arrivato restano i mostri di prima (mai caselle vuote)');const neon=()=>R.filter(r=>/neon/.test(r.u)),dopo=[];for(let k=0;k<60;k++){const l=neon().pop();if(!l.ko){l.ko=1;l.onerror();dopo.push(k)}await t.adv(1000)}
+ ok(neon().length>=4&&neon().length<=6&&/cartone/.test(mon()),'rete assente: si riprova da soli, sempre più di rado (dopo '+dopo+' s)');neon().pop().onload();await t.flush();ok(/neon/.test(mon()),'…e appena il foglio arriva i mostri cambiano');
+ t.click(b()[1]);t.click(b()[0]);await t.adv(50);const u=R.filter(r=>/oro/.test(r.u)).pop();if(u)u.onload();await t.flush();ok(H.dataset.look==='cartone'&&/cartone/.test(mon()),'cambio e ripensamento veloce: vale l\'ultima scelta');
+ t.click(b()[1]);await t.adv(50);t.click(t.$('setClose'));t.click(t.$('n2'));t.click(t.qa('#upsTabs .b')[2]);t.prestige();await t.adv(900);ok(t.S().look===1&&H.dataset.look==='oro','lo stile resta dopo l\'Evocazione oscura');
+ t.w.document.querySelectorAll('.ov.on,#ups.on').forEach(e=>e.classList.remove('on'));t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[1]);t.click(t.q('[data-a=rs]'));t.click(t.q('[data-a=rsOk]'));await t.adv(400);ok(t.S().look===1&&H.dataset.look==='oro'&&t.S().tut===0,'…e anche dopo l\'azzeramento, come lingua e audio');
+ ok(t.errs.length===0,'stili: nessun errore JS '+t.errs.slice(0,2))}
+for(const [v,n] of [['x',0],[7,0],[-1,0],[null,0],[1.5,0],[2,2]]){const t=await boot({...base,introSeen:1,look:v});await t.adv(300);ok(t.S().look===n,'stile salvato '+JSON.stringify(v)+' → '+n)}
+{const n={};for(const lp of ['it','en','es','fr','ru','zh']){const t=await boot({...base,introSeen:1,lp});await t.adv(300);t.click(t.$('tSet'));n[lp]=t.qa('#setB [data-a=look]').map(x=>vis(t,x).trim())}
+ ok(Object.values(n).every(x=>x.length===3&&x.every(Boolean)&&new Set(x).size===3)&&new Set(Object.values(n).map(String)).size===6,'nomi degli stili in 6 lingue: '+Object.values(n).map(x=>x.join('/')).join(' · '))}
 process.exit(fails?1:0);

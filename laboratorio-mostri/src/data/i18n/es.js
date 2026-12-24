@@ -43,7 +43,7 @@ tx:{
  pk_g:"Avaricia",pk_gd:"+20% ganancias por nivel",pk_b:"Botín de jefes",pk_bd:"+25% recompensa de los jefes por nivel",
  wbT:"¡Bienvenido de nuevo!",wbAway:"Estuviste fuera",wbDbl:"📺 Duplícalo",wbOk:"Continuar",
  w0n:"🧪 Mundo 1 · Laboratorio",w1n:"🌌 Mundo 2 · Abismo Estelar",w2n:"🌋 Mundo 3 · Forja del Volcán",wNew:"¡Nuevo mundo desbloqueado!",wDesc:"13 monstruos nuevos, enemigos nuevos y un fondo nuevo.",wRew:"Recompensa: 🔮 +3 y un bonus de monedas",
- setT:"⚙️ Ajustes",setLang:"Idioma",setAud:"Audio",setSfx:"Efectos",setMus:"Música",setStat:"📊 Estadísticas",setData:"Datos del juego",
+ setT:"⚙️ Ajustes",setLang:"Idioma",setLook:"Estilo del juego",lk0:"Dibujos",lk1:"Oro",lk2:"Neón",setAud:"Audio",setSfx:"Efectos",setMus:"Música",setStat:"📊 Estadísticas",setData:"Datos del juego",
  rsBtn:"🗑️ Borrar partida",rsAsk:"¿Seguro que quieres borrar todo tu progreso? No se puede deshacer.",rsYes:"Sí, borrar todo",rsNo:"Cancelar",rsDone:"Partida borrada",
  statT:"📊 Estadísticas",st_pt:"⏱️ Tiempo jugado",st_mg:"🔗 Fusiones totales",st_sp:"🥚 Huevos invocados",st_wn:"⚔️ Niveles ganados",st_st:"🏁 Nivel alcanzado",st_tm:"👑 Monstruo más alto",st_dc:"📖 Monstruos descubiertos",
  st_lt:"🪙 Monedas ganadas",st_es:"🔮 Esencias obtenidas",st_pr:"🌑 Invocaciones oscuras",st_ch:"🎁 Cofres abiertos",st_ev:"👻 Eventos atrapados",st_ab:"✨ Habilidades lanzadas",st_dy:"🔥 Racha diaria",st_tf:"🏆 Trofeos",

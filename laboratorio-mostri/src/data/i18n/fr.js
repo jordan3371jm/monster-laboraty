@@ -43,7 +43,7 @@ tx:{
  pk_g:"Avidité",pk_gd:"+20 % de gains par niveau",pk_b:"Butin des boss",pk_bd:"+25 % de récompense des boss par niveau",
  wbT:"Bon retour !",wbAway:"Tu es parti pendant",wbDbl:"📺 Double-le",wbOk:"Continuer",
  w0n:"🧪 Monde 1 · Laboratoire",w1n:"🌌 Monde 2 · Abîme étoilé",w2n:"🌋 Monde 3 · Forge du Volcan",wNew:"Nouveau monde débloqué !",wDesc:"13 nouveaux monstres, de nouveaux ennemis et un nouveau décor.",wRew:"Récompense : 🔮 +3 et un bonus de pièces",
- setT:"⚙️ Paramètres",setLang:"Langue",setAud:"Audio",setSfx:"Effets",setMus:"Musique",setStat:"📊 Statistiques",setData:"Données du jeu",
+ setT:"⚙️ Paramètres",setLang:"Langue",setLook:"Style du jeu",lk0:"Cartoon",lk1:"Or",lk2:"Néon",setAud:"Audio",setSfx:"Effets",setMus:"Musique",setStat:"📊 Statistiques",setData:"Données du jeu",
  rsBtn:"🗑️ Effacer la partie",rsAsk:"Veux-tu vraiment effacer toute ta progression ? C'est irréversible.",rsYes:"Oui, tout effacer",rsNo:"Annuler",rsDone:"Partie effacée",
  statT:"📊 Statistiques",st_pt:"⏱️ Temps de jeu",st_mg:"🔗 Fusions totales",st_sp:"🥚 Œufs invoqués",st_wn:"⚔️ Niveaux gagnés",st_st:"🏁 Niveau atteint",st_tm:"👑 Monstre le plus haut",st_dc:"📖 Monstres découverts",
  st_lt:"🪙 Pièces gagnées",st_es:"🔮 Essences obtenues",st_pr:"🌑 Invocations obscures",st_ch:"🎁 Coffres ouverts",st_ev:"👻 Événements attrapés",st_ab:"✨ Capacités lancées",st_dy:"🔥 Série quotidienne",st_tf:"🏆 Trophées",

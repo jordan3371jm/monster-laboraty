@@ -58,7 +58,7 @@ addEventListener('error',function(ev){var t=ev.target;if(t&&t.tagName==='SCRIPT'
 /* File di public/ usati dallo stile del gioco (qui i percorsi restano relativi alla pagina): caratteri e scenario del laboratorio */
 @font-face{font-family:Fredoka;src:url(f/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 @font-face{font-family:"Nunito Cyr";src:url(f/nunito-cyr.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{--scene:url(scene.webp)}body[data-w="2"]{--scene:url(scene2.webp)}body[data-w="3"]{--scene:url(scene3.webp)}
+:root{--scene:url(scene.webp);--stili:url(mon/stili.webp)}body[data-w="2"]{--scene:url(scene2.webp)}body[data-w="3"]{--scene:url(scene3.webp)}
 </style>
 <div id="boot"><div class="bt-in"><img class="bt-m" src="m/lumizucca.webp" alt=""><h1 id="bootT">MONSTER<small>LABORATORY</small></h1><div class="bt-bar"><i id="bootBar"></i></div><div id="bootPct">0%</div></div></div>
 <canvas id="bgfx" aria-hidden="true"></canvas>

@@ -19,9 +19,9 @@ function preload(){
  on=1;imageList().forEach(get)}
 function get(u){const im=new Image();keep.push(im);im.decoding='async';
  P[u]=new Promise(ok=>{im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok});im.src=u}
-// Aspetta le immagini indispensabili: names = nomi delle forme (es. dei capisquadra), wd = mondo raggiunto
-function preWait(onP,wd,names,maxMs=25000){const set=worldImgs(W[Math.min(W.length,wd||1)-1]);(names||[]).forEach(n=>set.add(n));
- if(on)get(scene(wd));const L=[scene(wd),...[...set].map(url)].filter(u=>P[u]);let done=0;onP(0,L.length);
+// Aspetta le immagini indispensabili: names = nomi delle forme (es. dei capisquadra), wd = mondo raggiunto, mon = promessa del foglio dei mostri (ui/look.js)
+function preWait(onP,wd,names,mon,maxMs=25000){const set=worldImgs(W[Math.min(W.length,wd||1)-1]);(names||[]).forEach(n=>set.add(n));
+ if(on){get(scene(wd));P.mon=mon}const L=['mon',scene(wd),...[...set].map(url)].filter(u=>P[u]);let done=0;onP(0,L.length);
  return new Promise(res=>{if(!L.length)return res();const t=setTimeout(res,maxMs);
   L.forEach(u=>P[u].then(()=>{done++;onP(done,L.length);if(done>=L.length){clearTimeout(t);res()}}))})}
 // Schermata di caricamento (#boot in index.html): compare solo quando il Bridge è pronto (o non c'è), nella lingua della piattaforma
