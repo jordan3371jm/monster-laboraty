@@ -25,7 +25,7 @@ import {metaLang,metaUi} from './meta.js';
 import * as Mt from '../game/meta.js';
 import * as Ul from '../game/unlocks.js';
 import {adOk,banner,bannerGap} from '../platform.js';
-import {offerCheck,shopOn} from './shop.js';
+import {offerCheck,shopName,shopOn} from './shop.js';
 
 // ---- Sblocchi a obiettivi (game/unlocks.js): all'inizio c'è solo il laboratorio, il resto si apre raggiungendo dei traguardi.
 // Ogni sblocco ha una finestra «Nuova funzione!»; le schede ancora chiuse restano visibili con il lucchetto e dicono cosa serve.
@@ -38,6 +38,7 @@ function gate(){Ul.ulMigrate();const tut=S.tut>=3,ads=adOk(),on=k=>tut&&Ul.has(k
  if(R.ulq.length&&!R.ulT&&!$('ulp').classList.contains('on'))R.ulT=setTimeout(openUl,900); // dopo la scheda del mostro nuovo
  for(const k in UIC)for(const id of UIC[k])$(id).style.display=on(k)?'':'none';
  const shop=tut&&Ul.has('ups')&&shopOn();$('tShop').style.display=shop?'':'none'; // negozio dopo lo sblocco dei Potenziamenti, se dentro c'è qualcosa
+ {const [ic,t,n]=shopName();txt('shopT',ic+' '+t);const b=$('tShop'),k=ic+n;if(b._n!==k){b._n=k;b.firstElementChild.textContent=ic;b.querySelector('span').textContent=n}} // «🛒 Negozio», o «🎫 Gratis» se non c'è niente in vendita
  $('tools').style.display=shop||['day','col','tr','exp','por','pas'].some(on)?'':'none';
  $('tools').dataset.n=[...$('tools').children].filter(e=>e.style.display!=='none').length; // tante icone: il CSS le stringe perché le etichette ci stiano
 $('nav').style.display=tut?'':'none';
@@ -102,7 +103,7 @@ function ui(){const b=Date.now()<S.boost;
 // Testo «🎁 Missioni» → icona sopra ed etichetta sotto (pulsanti in alto e barra di navigazione)
 const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\S+\s/,'')};
 function applyLang(){document.documentElement.lang=R.lang;document.title=tr('gameT');lbl('n0',tr('n0'));lbl('n1',tr('n1'));lbl('n2',tr('n2'));
- lbl('tPor',tr('lb_por'));lbl('tShop',tr('lb_shop'));$('shopT').textContent='🛒 '+tr('shopT');$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
+ lbl('tPor',tr('lb_por'));$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
  $('sqT').textContent=tr('sqT');$('sqClose').textContent=tr('close');lbl('tTr',tr('trb'));$('trT').textContent=tr('trT');$('trClose').textContent=tr('close');
  lbl('tDaily',tr('dly'));lbl('tMis',tr('lb_mis'));$('misT').textContent='📋 '+tr('misT');$('misClose').textContent=tr('close');lbl('tCol',tr('lb_col'));$('dT').textContent=tr('dT');$('cT').textContent=tr('colT');$('dClose').textContent=tr('close');$('cClose').textContent=tr('close');
  $('tmT').textContent=tr('introT');$('tmClose').textContent=tr('close');$('tExp').title=tr('expT');

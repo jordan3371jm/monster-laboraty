@@ -10,7 +10,7 @@ import {EL} from '../game/combat.js';
 import {dayNum} from '../game/economy.js';
 import * as M from '../game/meta.js';
 import {fmtT} from '../game/timers.js';
-import {save} from '../save.js';
+import {save,saveSure} from '../save.js';
 import {track} from '../analytics.js';
 import {adThen} from './ads.js';
 import {burst,onTab,pickTab,setT,tabs,toast} from './common.js';
@@ -169,7 +169,7 @@ function renderPas(){M.psCheck();const p=S.ch.ps,lv=M.psLv(),xp=p.xp-lv*M.PS_XP,
   h+='<div class="psl'+(ok?' ok':'')+(l===M.PS_LV?' big':'')+(px?'':' np')+'"><b>'+l+'</b>'+cell(fr,0)+(px?cell(pm,1):'')+'</div>'}
  setT('pasB',h)}
 $('pasB').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
- if(a==='buy'){if(psBusy)return;psBusy=true;renderPas();try{const g=await buy('pass_premium');if(g){sfx('win');toast('👑 '+tr('psPremOn'),1);track('pass_buy');burst($('pasB'),['👑','✨','🎟️'],16)}}catch(x){toast(tr('buyFail'))}psBusy=false}
+ if(a==='buy'){if(psBusy)return;psBusy=true;renderPas();try{const g=await buy('pass_premium',saveSure);if(g){sfx('win');toast('👑 '+tr('psPremOn'),1);track('pass_buy');burst($('pasB'),['👑','✨','🎟️'],16);ui();await g.done}}catch(x){toast(tr('buyFail'))}psBusy=false}
  else if(a==='pad'){const l=+b.dataset.l;adThen('pass',()=>{const r=M.psAd(l);if(!r)return;track('pass_ad',{l,n:r.n});if(r.got){grantMsg(r.got);sfx('win');if(r.got.chr&&r.got.chr.nw)reveal([r.got.chr],1)}else toast('📺 '+r.n+'/'+M.PS_ADS,1)}).then(()=>{renderPas();ui()});return}
  else if(a==='cl'){const o=M.psClaim(+b.dataset.l,+b.dataset.p);if(o){grantMsg(o);sfx('claim');if(o.chr&&o.chr.nw)reveal([o.chr],1)}}
  else if(a==='all'){let got=null;for(let l=1;l<=M.psLv();l++)for(const pm of [0,1]){const o=M.psClaim(l,pm);if(o){got=got||{};for(const k of['t','tm','e','co'])if(o[k])got[k]=(got[k]||0)+o[k];if(o.gear)got.gear=o.gear;if(o.cd)got.cd=o.cd;if(o.chr)got.chr=o.chr}}
