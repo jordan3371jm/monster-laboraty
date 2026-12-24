@@ -11,12 +11,13 @@ import {setT,toast} from './common.js';
 import {track} from '../analytics.js';
 import {gearRar,grant} from '../game/meta.js';
 import {RAR,ALB} from '../data/champs.js';
+import {adOk} from '../platform.js';
 
 // ---- Finestra «bentornato» / avvisi (raddoppio offline con pubblicità) ----
 function openWB(h){setT('wbB',h);$('wb').classList.add('on')}
 function showOff(o,secs,nb,nc,nm,ne){R.offA=o;const m=Math.floor(secs/60),t=m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m';
  openWB('<div class="wbi">🌙</div><div class="wbh">'+tr('wbT')+'</div><div class="dc">'+tr('wbAway')+' '+t+'</div><div class="wbc">🪙 +'+fmt(o)+'</div>'+(nb?'<div class="dc">⚔️ '+tr('wbBat')+': +'+nb+' · 🪙 +'+fmt(nc)+'</div>':'')+(nm||ne?'<div class="dc">'+[nm?'🔄 '+tr('wbMrg').replace('{n}',nm):'',ne?'🐣 '+tr('wbEgg').replace('{n}',ne):''].filter(Boolean).join(' · ')+'</div>':'')
- +'<button class="b o" data-a="wd">'+tr('wbDbl')+' · 🪙 +'+fmt(o)+'</button><button class="b g" data-a="wc">'+tr('wbOk')+'</button>')}
+ +(adOk()?'<button class="b o" data-a="wd">'+tr('wbDbl')+' · 🪙 +'+fmt(o)+'</button>':'')+'<button class="b g" data-a="wc">'+tr('wbOk')+'</button>')}
 $('wb').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='wc'){$('wb').classList.remove('on');R.chR=null;if(R.wbInter){const p=R.wbInter;R.wbInter='';inter(p)}} // interstitial solo alla chiusura del cambio mondo
 else if(b.dataset.a==='cd')adThen('chest',()=>{if(!R.chR)return;chApply(R.chR);toast('🎁 '+chTxt(R.chR),1);sfx('claim');$('wb').classList.remove('on');R.chR=null});
@@ -34,5 +35,5 @@ function chest(){const q=Math.random(),pe=.08+.04*S.pk.b,k=q<pe?2:q<pe+.3?1:0,d=
  const x={t:[1,2,3][k]};if(k||Math.random()<.35)x.g=gearRar([0,.2,.45][k]);if(Math.random()<.5)x.card=1;const xt=xTxt(grant(x));S.ach.ch++;prog('chest',1);track('first_boss');sfx('new');save();
  // finestra solo se si sta guardando la battaglia: nel laboratorio un popup a ogni boss interrompeva le unioni (il premio è già accreditato)
  if($('wb').classList.contains('on')||document.hidden||!$('batV').classList.contains('on'))toast(CHI[k]+' '+tr('ch'+k)+' · '+chTxt(r)+' · '+xt,1);
- else{R.chR=r;openWB('<div class="wbi">'+CHI[k]+'</div><div class="wbh">'+tr('ch'+k)+'</div><div class="wbc">'+chTxt(r).replace(/ · /g,'<br>')+'</div><div class="dc">'+xt+'</div><button class="b o" data-a="cd">'+tr('chDbl')+'</button><button class="b g" data-a="wc">'+tr('chOk')+'</button>')}}
+ else{R.chR=r;openWB('<div class="wbi">'+CHI[k]+'</div><div class="wbh">'+tr('ch'+k)+'</div><div class="wbc">'+chTxt(r).replace(/ · /g,'<br>')+'</div><div class="dc">'+xt+'</div>'+(adOk()?'<button class="b o" data-a="cd">'+tr('chDbl')+'</button>':'')+'<button class="b g" data-a="wc">'+tr('chOk')+'</button>')}}
 export {openWB,showOff,CHR,CHI,chTxt,chApply,chest};

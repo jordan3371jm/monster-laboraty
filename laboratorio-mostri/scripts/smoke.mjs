@@ -5,7 +5,7 @@ const P=fileURLToPath(new URL('..',import.meta.url)).replace(/\/$/,'');
 const js=(()=>{const d=P+'/dist/assets/';return fs.readFileSync(d+fs.readdirSync(d).find(f=>f.endsWith('.js')),'utf8')})();
 const html=fs.readFileSync(P+'/index.html','utf8').replace(/<script[\s\S]*?<\/script>/g,'');
 let fails=0;const ok=(c,m)=>{console.log((c?'✓ ':'✗ ')+m);if(!c)fails++};
-async function boot(save,{bridge=false,lang='it',bx=null}={}){
+async function boot(save,{bridge=false,lang='it',bx=null,nav=''}={}){
  let clock=1.8e12,seed=7;const timers=[];let id=1;const calls=[];
  const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://x.test/'});const w=dom.window;
  const D=w.Date;w.Date=class extends D{constructor(...a){a.length?super(...a):super(clock)}static now(){return clock}};
@@ -16,6 +16,7 @@ async function boot(save,{bridge=false,lang='it',bx=null}={}){
  if(bridge)w.bridge={initialize:async()=>{},platform:{language:lang,on(){},sendMessage(){},isAudioEnabled:true},advertisement:{on(){},showInterstitial:p=>{calls.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()},storage:{get:async k=>w.localStorage.getItem(k),set:async(k,v)=>{w.localStorage.setItem(k,v)}},EVENT_NAME:{}}; // Storage simulato: come l'SDK senza cloud (memoria locale, stessa chiave)
  if(bridge&&bx){const b=w.bridge;b.platform.sendMessage=(m,o)=>{calls.push('msg:'+m+(o&&o.level?':'+o.level:'')+(o&&o.achievement?':'+o.achievement:''));return Promise.resolve()};Object.assign(b,bx(calls,w))}
  if(save)w.localStorage.setItem('ml_save_v1',JSON.stringify({ls:clock-1000,...save}));
+ if(nav)Object.defineProperty(w.navigator,'language',{value:nav,configurable:true});
  w.eval(js);const flush=()=>new Promise(r=>setImmediate(r));
  const adv=async ms=>{const end=clock+ms;for(;;){let n=null;for(const t of timers)if(t.t<=end&&(!n||t.t<n.t))n=t;if(!n)break;clock=Math.max(clock,n.t);if(n.rep)n.t+=n.ms;else timers.splice(timers.indexOf(n),1);try{n.f()}catch(e){errs.push('T:'+e.stack)}await flush()}clock=end};
  await flush();await flush();await adv(500);
@@ -83,6 +84,29 @@ const CH0F=13;const base={c:5e5,g:[3,3,4,2,2,1,0,5,0,6,1,1,0,0,2,4,0,0,0,0],sp:3
  ok(t.$('wb').classList.contains('on')&&t.calls.length===0,'nuovo mondo: finestra aperta, ancora nessun interstitial');
  t.click(t.q('#wb [data-a=wc]'));ok(t.calls.join()==='world','alla chiusura del cambio mondo → interstitial «world» ('+t.calls+')');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
+// --- conto alla rovescia dell'interstitial: chi riprende a toccare lo annulla, la pubblicità aspetta una pausa vera (prima partiva comunque, sotto il dito)
+{const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true});const n=()=>t.calls.filter(c=>c==='merge').length,av=()=>/📺/.test(t.$('toast').textContent)&&t.$('toast').style.opacity!=='0',tap=el=>{t.down(el);t.up(el)};
+ const c=t.qa('#grid .c');tap(c[0]);t.click(c[0]);t.click(c[1]);await t.adv(3000);ok(av()&&!n(),'50 unioni e una pausa: conto alla rovescia ('+t.$('toast').textContent+')');
+ tap(c[5]);await t.adv(250);ok(!av(),'un tocco durante il conto alla rovescia lo toglie subito dallo schermo');await t.adv(1000);
+ for(let i=0;i<20;i++){tap(c[5]);await t.adv(1000)}ok(!n(),'finché si continua a toccare la pubblicità non parte');
+ await t.adv(2000);ok(av()&&!n(),'alla pausa dopo il conto alla rovescia riparte da capo');await t.adv(3500);ok(n()===1,'…e se non si tocca più la pubblicità arriva, una volta sola ('+t.calls+')');
+ await t.adv(20000);ok(n()===1&&t.errs.length===0,'…senza ripetersi '+t.errs.slice(0,2));}
+{ // tenere premuto (acquisto a raffica, trascinamento lungo) vale come toccare; un rilascio che non arriva mai non blocca la pubblicità per sempre
+ const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),n=()=>t.calls.filter(c=>c==='merge').length,c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);t.down(c[5]);await t.adv(8000);ok(!n(),'dito fermo sullo schermo per 8 secondi: la pubblicità non parte');
+ t.up(c[5]);await t.adv(4000);ok(!n(),'…e nemmeno appena si lascia');await t.adv(1500);ok(n()===1,'…ma dopo la pausa e il conto alla rovescia sì');
+ const t2=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),c2=t2.qa('#grid .c');t2.click(c2[0]);t2.click(c2[1]);t2.down(c2[5]);await t2.adv(40000);ok(t2.calls.filter(c=>c==='merge').length===1,'rilascio perso (es. fuori dalla finestra): dopo un po\' la pubblicità torna possibile')}
+{ // scorrere una lista: il browser annulla il puntatore (pointercancel) ma il dito è ancora giù finché non arriva touchend
+ const t=await boot({...base,mga:49,g:[1,1,...Array(18).fill(0)]},{bridge:true}),n=()=>t.calls.filter(c=>c==='merge').length,c=t.qa('#grid .c'),ev=e=>c[5].dispatchEvent(new t.w.Event(e,{bubbles:true}));t.click(c[0]);t.click(c[1]);t.down(c[5]);ev('pointercancel');await t.adv(8000);ok(!n(),'dito che scorre una lista per 8 secondi: la pubblicità non parte');
+ ev('touchend');await t.adv(5500);ok(n()===1,'…e arriva dopo che il dito si è alzato')}
+{ // se intanto si cambia scheda la pubblicità non parte alle spalle di chi gioca; dove non può arrivare nessuna pubblicità non c'è nemmeno il conto alla rovescia
+ const sv={...base,mga:49,g:[1,1,...Array(18).fill(0)]},go=async(o,x={})=>{const t=await boot({...sv,...x},o),c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);await t.adv(2500);return t},av=t=>/📺/.test(t.$('toast').textContent);
+ const t=await go({bridge:true});const h=v=>Object.defineProperty(t.w.document,'hidden',{value:v,configurable:true});ok(av(t),'conto alla rovescia partito');h(true);await t.adv(9000);ok(!t.calls.includes('merge'),'scheda nascosta durante il conto alla rovescia: la pubblicità non parte');
+ h(false);await t.adv(6000);ok(t.calls.filter(c=>c==='merge').length===1,'…e arriva quando si torna');
+ // telefono bloccato (i timer si fermano) o gioco messo in pausa dalla piattaforma: al ritorno il conto è scaduto, ma nessuno l'ha visto
+ const nm=t=>t.calls.filter(c=>c==='merge').length,b=await go({bridge:true});ok(av(b),'conto alla rovescia partito (telefono che si blocca)');b.jump(20e3);await b.adv(500);ok(!nm(b),'telefono sbloccato: la pubblicità non parte di colpo');await b.adv(6000);ok(nm(b)===1,'…ma con un nuovo conto alla rovescia');
+ let pz=null;const q=await go({bridge:true,bx:(c,w)=>({platform:{...w.bridge.platform,on:(e,f)=>{if(/pause/i.test(e))pz=f}}})});ok(av(q)&&!!pz,'conto alla rovescia partito (pausa della piattaforma)');pz(true);await q.adv(9000);pz(false);await q.adv(500);ok(!nm(q),'fine della pausa della piattaforma: la pubblicità non parte di colpo');await q.adv(6000);ok(nm(q)===1,'…ma con un nuovo conto alla rovescia');
+ for(const [nome,o,x] of [['senza interstitial',{bridge:true,bx:c=>({advertisement:{isInterstitialSupported:false,on(){},showInterstitial:p=>{c.push(p);return Promise.resolve()},showRewarded:()=>Promise.resolve()}})}],['con «Niente pubblicità»',{bridge:true},{iap:{x2:0,na:1,st:0,got:[]}}],['senza Bridge',{}]]){
+  const t=await go(o,x);const v=av(t);await t.adv(6000);ok(!v&&!av(t)&&!t.calls.includes('merge'),nome+': niente conto alla rovescia per una pubblicità che non arriva')}}
 // --- messaggi con varianti
 {const t=await boot({...base,g:Array(20).fill(1).map((_,i)=>i%2?2:3)},{});
  const seen=new Set();for(let i=0;i<30;i++){t.click(t.$('spawn'));await t.adv(2600);seen.add(t.$('toast').textContent)}
@@ -121,6 +145,24 @@ const z=n=>Array(n).fill(0);
  ok(warned,'il boss avvisa prima del colpo a terra');ok(dodged,'toccare l\'arena durante l\'avviso schiva il colpo');
  ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));}
 
+// --- l'avviso del colpo del boss si legge per tutto il tempo in cui si può schivare (prima svaniva in un decimo di secondo, come i numeri dei danni)
+{const sv={...base,g:[13,13,13,13,...z(16)],st:20,bs:20,fm:1,essT:0,ess:0,up:{l:0,d:0,o:0,a:0},pk:{s:0,a:0,o:0,g:0,b:0},sq:[]},av=t=>t.q('#arena .say.a'),carica=t=>t.$('en').classList.contains('warn');
+ const attendi=async t=>{t.click(t.$('n1'));for(let i=0;i<400&&!carica(t);i++)await t.adv(50);return carica(t)};
+ const t=await boot(sv,{});const c=await attendi(t);ok(c&&/Colpo in arrivo! Tocca per schivare|Slam incoming! Tap to dodge/.test((av(t)||{}).textContent||''),'avviso del boss: scritta grande al centro, non tra i numeri dei danni');
+ let ms=0;while(carica(t)&&av(t)&&ms<3000){await t.adv(50);ms+=50}ok(ms>=1400,'…resta finché arriva il colpo ('+ms+' ms)');await t.adv(300);ok(!av(t),'…e poi se ne va');
+ const t2=await boot(sv,{});await attendi(t2);await t2.adv(300);const c2=!!av(t2);t2.down(t2.$('arena'));ok(c2&&!av(t2),'chi tocca vede sparire subito l\'avviso: la schivata è registrata');
+ let d=false;for(let i=0;i<10&&!d;i++){await t2.adv(250);d=/Schivato|Dodged/.test(t2.$('arena').textContent)}ok(d,'…e quando il colpo arriva legge «Schivato!»');
+ const t3=await boot(sv,{});await attendi(t3);t3.click(t3.$('stPrev'));await t3.adv(600);ok(!av(t3),'cambiando livello durante l\'avviso, la scritta non resta sul nemico nuovo');ok(t.errs.length+t2.errs.length+t3.errs.length===0,'avviso del boss: nessun errore JS '+[t,t2,t3].flatMap(x=>x.errs).slice(0,2));
+ // ora che restano visibili, due abilità lanciate insieme non devono scriversi una sull'altra: ognuna ha la sua riga
+ const t4=await boot({...sv,g:[1,0,0,5,6,4,0,8,...z(12)],st:15,bs:15,fm:0},{});t4.click(t4.$('n1'));let insieme=0,righe=new Set();for(let i=0;i<900&&insieme<2;i++){await t4.adv(50);const e=t4.qa('#arena .dm.sp');if(e.length>=2){insieme=e.length;righe=new Set(e.map(x=>x.style.getPropertyValue('--n')))}}
+ ok(insieme>=2&&righe.size===insieme&&!righe.has(''),'abilità lanciate insieme: una riga ciascuna ('+insieme+' scritte, righe «'+[...righe].join(' ')+'»)');
+ // la riga occupata può non essere la prima (quella sopra è già sparita): la scritta nuova prende una riga libera, non quella occupata
+ {const t5=await boot({...sv,g:[1,0,0,5,6,4,0,8,...z(12)],st:15,bs:15,fm:0},{});t5.click(t5.$('n1'));const finta=t5.w.document.createElement('div');finta.className='dm sp';finta.id='finta';finta.style.setProperty('--n',1);t5.$('arena').appendChild(finta);
+  let n=null;for(let i=0;i<900&&n===null;i++){await t5.adv(50);const e=t5.q('#arena .dm.sp:not(#finta)');if(e)n=e.style.getPropertyValue('--n')}ok(n!==null&&n!=='1','una scritta nuova non copre quella rimasta nella seconda riga (riga '+n+')')}
+ // i testi che volano via (danni, abilità, «Schivato!»): la curva dell'animazione portava subito l'opacità a zero
+ const css=fs.readFileSync(P+'/src/style.css','utf8'),k=[...css.matchAll(/@keyframes rise\{((?:[^{}]*\{[^{}]*\})*)\}/g)].pop()[1],pieno=Math.max(0,...[...k.matchAll(/(\d+)%\{[^{}]*opacity:1\b/g)].map(m=>+m[1])),dur=+[...css.matchAll(/\.dm\{[^{}]*animation:rise ([\d.]+)s/g)].pop()[1];
+ ok(pieno/100*dur>=.5,'danni e abilità restano ben visibili per almeno mezzo secondo ('+(pieno/100*dur).toFixed(2)+' s)')}
+
 // --- bentornato con la battaglia che avanza da sola
 {const clock0=1.8e12;const t=await boot({...base,g:[10,10,10,10,...z(16)],st:5,bs:5,fm:0,essT:0,ess:0,ls:clock0-7200e3},{});await t.adv(1500);
  ok(t.$('wb').classList.contains('on')&&/Stages won while away|Livelli vinti/.test(t.$('wbB').textContent),'la finestra «bentornato» mostra i livelli vinti mentre eri via: '+t.$('wbB').textContent.replace(/\s+/g,' ').slice(0,90));
@@ -129,6 +171,23 @@ const z=n=>Array(n).fill(0);
 // --- punto 1: scudo serie, barra obiettivo, rami infiniti, festeggiamento, analytics
 const dn=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
 const dl0=o=>({d:-1,m:[],last:-1,st:0,dbl:1,lr:null,wk:-1,w:null,...o});
+
+// --- «1 giorno», non «1 giorni»: serie del bonus giornaliero e giorni alla fine della stagione, in ogni lingua (in francese anche lo zero è singolare)
+for(const [l,uno,tanti,zero,fine] of [['it','1 giorno','3 giorni','0 giorni','1 giorno alla fine della stagione'],['en','1 day','3 days','0 days','1 day until the season ends'],['es','1 día','3 días','0 días','1 día para el final de la temporada'],['fr','1 jour','3 jours','0 jour','1 jour avant la fin de la saison'],['ru','1 дн.','3 дн.','0 дн.','1 дн. до конца сезона'],['zh','1 天','3 天','0 天','1 天后赛季结束']]){
+ const serie=async st=>{const t=await boot({...base,lp:l,introSeen:1,dl:dl0({d:dn,last:dn,st})},{});await t.adv(300);t.click(t.$('tDaily'));return t.$('dBody').querySelector('.dc').textContent.replace(/^.*[:：]\s*/,'').trim()};
+ const s1=await serie(1),s3=await serie(3),s0=await serie(0);const t=await boot({...base,lp:l,introSeen:1,dl:dl0({d:dn,last:dn,st:1}),ul:['v2','ups','day','pas'],ch:{ps:{o:dn-27,s:0,xp:0,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{});await t.adv(300);t.click(t.$('tPas'));const p=t.$('pasB').querySelector('.cs').textContent;
+ ok(s1===uno&&s3===tanti&&s0===zero&&p.includes(fine),l+': «'+s1+'», «'+s3+'», «'+s0+'», «'+p.replace(/^.*· /,'').slice(0,40)+'»')}
+// --- prima dello sblocco delle Avventure nessun messaggio parla di ordini o feste: il giocatore nuovo leggeva «Ordine completato: riscuoti!» alla terza unione, senza un posto dove farlo
+{const t=await boot({tut:3,c:1e7,g:[1,1,1,1,...z(16)],ls:1.8e12-1000},{}),msg=[],leggi=()=>{const x=t.$('toast');if(x.style.opacity!=='0'&&x.textContent&&msg[msg.length-1]!==x.textContent)msg.push(x.textContent)},aperte=()=>t.$('tExp').style.display!=='none',ord=()=>msg.filter(m=>/ordin|committent|riscuot|order|collect|🔔|📜|🎪/i.test(m));
+ let un=0;for(let i=0;i<1500&&!aperte();i++){for(const id of ['ulp','ups','daily','mis','col','trop','intro'])t.$(id).classList.remove('on');
+  const by={};let fatto=0;for(const e of t.qa('#grid .c')){const k=e.dataset.t;if(!k)continue;if(by[k]){t.click(by[k]);t.click(e);fatto=1;un++;break}by[k]=e}if(!fatto)t.click(t.$('spawn'));if(!aperte()){await t.adv(260);if(!aperte())leggi()}}
+ ok(aperte()&&un>20&&t.S().ord.list.some(o=>o.d),'partita nuova fino alle Avventure: '+un+' unioni, con un ordine già completato');ok(!ord().length,'…e prima dello sblocco nessun messaggio su ordini o feste ('+ord().slice(0,2).join(' / ')+')');
+ msg.length=0;for(let i=0;i<20;i++){await t.adv(250);leggi()}ok(msg.some(m=>/^🔔/.test(m))&&t.$('tExp').classList.contains('n'),'appena si aprono, la campanella avvisa che c\'è un ordine da riscuotere ('+msg.slice(0,3).join(' / ')+')');ok(t.errs.length===0,'nessun errore JS '+t.errs.slice(0,2));
+ // stessa cosa per «Nuova festa»: chi non ha le Avventure non ha la scheda Evento
+ const ev=async ul=>{const m=[],spia=(c,w)=>{new w.MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>m.push(n.textContent)))).observe(w.document.getElementById('toast'),{childList:true});return{}}; // registra ogni messaggio fin dall'avvio
+  const t=await boot({...base,ul,introSeen:1,dl:dl0({last:dn}),ev:{wk:Math.floor((dn+3)/7)-1,el:0,p:0,tot:0,b:0,ok:0,x:0,m:null,got:0,cl:[],sp:{}}},{bridge:true,bx:spia});await t.adv(4000);return m.filter(x=>/^🎪/.test(x))};
+ const senza=await ev(['v2','ups']),con=await ev(['v2','ups','col','exp']);ok(!senza.length&&con.length===1,'la festa nuova si annuncia solo a chi ha già le Avventure («'+senza+'» / «'+con+'»)')}
+
 {const wk=Math.floor((dn+3)/7),d=new Date(1.8e12),mo=d.getFullYear()*12+d.getMonth(),M=(t,n,p)=>({t,n,p,c:0});
  const t=await boot({...base,dl:dl0({last:dn,d:dn,m:[M('merge',30,30),M('spawn',20,3)],wk,wl:[M('dmis',15,14),M('days',5,1)],mo,ml:[M('wmis',10,0),M('days',20,1)]})},{});
  t.click(t.$('tMis'));ok(t.qa('#misB [data-a=c]').length===1,'missione giornaliera completata: si può riscuotere');
@@ -227,7 +286,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('n1'));ok(!t.$('batV').classList.contains('on')&&/Dark summoning|Evocazione oscura/.test(t.$('toast').textContent),'toccare Battaglia chiusa non la apre e dice cosa serve ('+t.$('toast').textContent+')');
  const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
  ok(t.S().ul.includes('ads')&&!t.S().ul.includes('bat')&&t.$('ulp').classList.contains('on')&&t.$('adr').style.display!=='none','mostro di livello 4 → boost con video sbloccati con la finestra «Nuova funzione»');
- t.click(t.q('#ulp [data-a=go]'));ok(!t.$('ulp').classList.contains('on'),'«Andiamo!» chiude la finestra');
+ await t.adv(600);t.click(t.q('#ulp [data-a=go]'));ok(!t.$('ulp').classList.contains('on'),'«Andiamo!» chiude la finestra');
  t.click(t.$('n2'));t.prestige();ok(t.S().ach.pr===0,'senza abbastanza monete niente Evocazione oscura');
  ok(t.errs.length===0,'sblocchi: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({g:[5,5,...z(18)],tut:3,disc:[1,1,1,1,1,1,1,0,...z(18)],ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1},{});await t.adv(600);
@@ -248,6 +307,34 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  await t.adv(20500);ok(t.S().g.filter(x=>x===7).length===1,'le coppie di livello alto si uniscono anche loro (fino al livello 7)');
  t.click(t.$('a1'));await t.adv(300);ok(t.calls.includes('rw:boost')&&t.S().boost-1.8e12>=290e3,'x2 per 5 minuti');
  ok(t.errs.length===0,'video: nessun errore JS '+t.errs.slice(0,2));}
+// --- dove la piattaforma non ha i video con premio (isRewardedSupported falso) non si vedono né i loro pulsanti né i testi che ne parlano.
+// Lo stesso giro si fa anche con i video: così si vede che i posti controllati sono quelli giusti
+{const T=1.8e12,wk=Math.floor((dn+3)/7),d=new Date(T),mo=d.getFullYear()*12+d.getMonth(),M=(t,n,p)=>({t,n,p,c:0}),bx=sup=>()=>({advertisement:{isRewardedSupported:sup,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}});
+ const giro=async sup=>{const v={};
+  const t=await boot({...base,g:[13,13,13,13,...z(16)],st:10,bs:10,pk:{s:0,a:0,o:0,g:0,b:0},introSeen:1,dl:dl0({last:dn,d:dn,dbl:0,lr:{c:1000,e:0},m:[M('merge',30,30),M('spawn',20,3)],wk,wl:[M('dmis',15,1)],mo,ml:[M('wmis',10,0)]}),exp:{run:[{q:1,st:T-1000,et:T+9e6,v:500}]},inc:{r:[{k:1,t:1,st:T-1000,b:100}],h:2,nes:1,k:[0,1,2,3]},
+   ev:{wk,el:0,p:0,tot:0,b:0,ok:1,x:0,m:null,got:0,cl:[],sp:{},fx:{q:2,st:T-1000,et:T+2e7},fn:{st:T-1000,et:T+7e6}},ch:{ps:{o:dn,s:0,xp:500,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:bx(sup)});await t.adv(300);
+  const see=(k,id)=>{v[k]=(v[k]||0)+(t.$(id).textContent.match(/📺|video/gi)||[]).length};
+  v.laboratorio=+(t.$('adr').style.display!=='none');
+  for(const [k,btn,id,tabs,x] of [['missioni','tMis','misB',0,'misClose'],['bonus del giorno','tDaily','dBody',0,'dClose'],['spedizioni e nidi','tExp','tmB','tmTabs','tmClose'],['Portale','tPor','porB',0,'porClose'],['Pass','tPas','pasB',0,'pasClose'],['negozio','tShop','shopB',0,'shopClose']]){
+   t.click(t.$(btn));if(tabs)for(const i of [0,1]){t.click(t.qa('#'+tabs+' .b')[i]);see(k+' '+i,id)}else see(k,id);t.click(t.$(x))}
+  t.click(t.$('n1'));for(let i=0;i<40&&!t.$('wb').classList.contains('on');i++)await t.adv(500);see('forziere del boss','wbB');ok(!!t.q('#wbB [data-a=wc]'),'forziere del boss: la finestra si è aperta');t.click(t.q('#wbB [data-a=wc]'));
+  t.jump(3600e3);await t.adv(600);see('bentornato','wbB');ok(!!t.q('#wbB .wbc'),'bentornato: la finestra si è aperta');ok(t.errs.length===0,'giro dei video ('+(sup?'con':'senza')+'): nessun errore JS '+t.errs.slice(0,2));return v};
+ const si=await giro(true),no=await giro(false);
+ ok(Object.values(si).every(Boolean),'dove i video ci sono, i loro pulsanti si vedono dappertutto '+JSON.stringify(si));
+ for(const k in no)ok(!no[k],'senza video: niente pulsanti né testi sui video ('+k+')');}
+{ // …e nemmeno lo sblocco «Boost», che offre solo quelli: niente finestra e niente promessa nella barra obiettivo
+ const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(23)],ul:['v2','ups'],introSeen:0},{bridge:true,bx:(_,w)=>{w.Math.random=()=>.5;return{advertisement:{isRewardedSupported:false,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}}}});await t.adv(1200); // .5: niente fusione perfetta, il mostro è proprio di livello 4
+ ok(t.$('goal').classList.contains('ul')&&/level 5|livello 5/.test(t.$('goalT').textContent),'senza video: la barra obiettivo indica lo sblocco dopo i Boost ('+t.$('goalT').textContent+')');
+ const c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);await t.adv(2500);ok(t.S().g.includes(4)&&!t.$('ulp').classList.contains('on')&&t.$('adr').style.display==='none','senza video: a livello 4 niente finestra «Nuova funzione» per i Boost');}
+// --- in ogni lingua i pulsanti dei video dicono che cosa danno (con le parole del resto del gioco) e per quanto; niente parole fisse nei Potenziamenti
+for(const [l,x2,am,m5,off] of [['it','Guadagni ×2','Unione automatica','5 min','offline'],['en','Income ×2','Auto-merge','5 min','offline'],['es','Ganancias ×2','Fusión automática','5 min','sin conexión'],['fr','Gains ×2','Fusion auto','5 min','hors ligne'],['ru','Доход ×2','Автослияние','5 мин','офлайн'],['zh','收益 ×2','自动合成','5 分钟','离线']]){
+ const t=await boot({...base,pk:{s:0,a:0,o:0,g:0,b:0},introSeen:1,lp:l,dl:dl0({last:dn})},{});await t.adv(600);const a=i=>t.$('a'+i).textContent;
+ ok(a(1)===x2+m5&&a(3)===am+m5&&a(2).includes('+'+m5),l+': pulsanti dei video «'+a(1)+'» «'+a(2)+'» «'+a(3)+'»');
+ const t2=await boot({...base,am:1,ae:1,up:{l:3,d:2,o:1,a:2,n:1},introSeen:1,lp:l,dl:dl0({last:dn})},{});await t2.adv(600);t2.click(t2.$('n2'));const u=k=>t2.$('u'+k).textContent;
+ ok(u(2).includes('% '+off)&&u(7).includes(' '+m5.slice(2)),l+': «% '+off+'» e «'+m5.slice(2)+'» nei Potenziamenti');
+ if(l==='zh')ok(!/[A-Za-z]{3,}/.test(['u0','u1','u2','u3','u4','u5','u6','u7'].map(i=>t2.$(i).textContent).join(' ')),'zh: nessuna parola in lettere latine nei Potenziamenti')}
+{ // l'unione automatica comprata con un video: il pulsante mostra il tempo che resta
+ const t=await boot({...base,pk:{s:0,a:0,o:0,g:0,b:0},amAd:1.8e12+200e3,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);ok(/^Unione automatica|^Auto-merge/.test(t.$('a3').textContent)&&/3:1\d$/.test(t.$('a3').textContent),'video «Unione automatica» in corso: tempo rimasto sul pulsante ('+t.$('a3').textContent+')')}
 // --- Incubatrice automatica: si sblocca con 5 Essenze, poi -0,5s a livello; i vecchi salvataggi la tengono
 {const t=await boot({...base,ess:6,essT:6,c:1e9,am:1,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n2'));
  ok(t.$('aeB').style.display!=='none'&&t.$('u5').style.display==='none'&&/5/.test(t.$('aeB').textContent),'incubatrice: prima si sblocca con 🔮 5');
@@ -279,6 +366,11 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  ok(t.$('bTri').style.display!=='none','Mondo 2: compaiono le Prove dei Campioni');t.click(t.$('bTri'));ok(t.qa('#triB .trt .chc').length===3&&!!t.q('#triB [data-a=fight]'),'prove: squadra di 3 e pulsante per combattere');
  t.click(t.q('#triB [data-a=fight]'));await t.adv(300);ok(t.S().ch.tri.best>=1,'prova 1 superata');ok(t.errs.length===0,'campioni: nessun errore JS '+t.errs.slice(0,2));}
 {const t=await boot({...base,wd:1,introSeen:1,dl:dl0({last:dn})},{});ok(t.$('bTri').style.display==='none','Mondo 1: niente Prove dei Campioni');}
+// --- Pass Premium: si propone solo ciò che la piattaforma ha (acquisto, video, tutti e due o niente)
+for(const [nome,vd,pay,col,re] of [['solo i video',true,false,3,/^(?!.*subito).*5 video/],['solo l\'acquisto',false,true,3,/^(?!.*video).*subito/],['video e acquisto',true,true,3,/subito.*5 video/],['né video né acquisti',false,false,2,/^$/]]){
+ const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),ch:{ps:{o:dn,s:0,xp:2*230+10,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:()=>({advertisement:{isRewardedSupported:vd,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()},payments:{isSupported:pay,getCatalog:async()=>[{id:'pass_premium',price:'3 $'}],getPurchases:async()=>[]}})});
+ await t.adv(600);t.click(t.$('tPas'));const b=t.q('#pasB .psp small'),tx=b?b.textContent:'';
+ ok(re.test(tx)&&t.q('#pasB .psl').children.length===col&&t.q('#pasB .psh').children.length===col&&!!t.q('#pasB [data-a=buy]')===pay&&!!t.q('#pasB [data-a=pad]')===vd,'pass con '+nome+': '+(tx?'«'+tx+'»':'niente Premium, solo i premi gratis'))}
 // --- Pass: premio 👑 con 5 video (senza acquisto)
 {const rw={};const adv=calls=>({advertisement:{on:(e,cb)=>{if(e==='rewarded_state_changed')rw.cb=cb},showInterstitial:()=>Promise.resolve(),showRewarded:p=>{calls.push('rw:'+p);Promise.resolve().then(()=>{rw.cb('opened');rw.cb('rewarded');rw.cb('closed')})}}});
  const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),ch:{ps:{o:dn,s:0,xp:2*230+10,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}},{bridge:true,bx:adv});await t.adv(600);
@@ -312,7 +404,7 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  ok(t.calls.includes('msg:gameplay_started'),'Playgama: gameplay_started dopo il caricamento');
  ok(t.S().iap.x2===1&&t.calls.includes('lb:best_stage:9'),'Playgama: acquisto permanente «Guadagni ×2» ripristinato all\'avvio, classifica del livello record');
  ok(t.$('tShop').style.display!=='none','negozio: il pulsante 🛒 compare se ci sono i pagamenti');
- t.click(t.$('tShop'));ok(t.qa('#shopB [data-id]').length===11&&t.qa('#shopB [data-id]:not([disabled])').length===2&&/20 Gam/.test(t.$('shopB').textContent)&&t.q('#shopB [data-id=income_x2]').disabled,'negozio: tutti i prodotti, compra solo quelli con un prezzo, «Guadagni ×2» già posseduto');
+ t.click(t.$('tShop'));ok(t.qa('#shopB [data-id]').map(b=>b.dataset.id).join()==='tickets_10,income_x2,pass_premium'&&t.qa('#shopB [data-id]:not([disabled])').length===2&&/20 Gam/.test(t.$('shopB').textContent)&&!/—/.test(t.$('shopB').textContent)&&t.q('#shopB [data-id=income_x2]').disabled,'negozio: solo i prodotti con un prezzo, «Guadagni ×2» già posseduto');
  const t0=JSON.parse(t.w.localStorage.getItem('ml_save_v1')).ch.t||0;t.click(t.q('#shopB [data-id=tickets_10]'));await t.adv(400);
  ok(t.calls.includes('buy:tickets_10')&&t.calls.includes('consume:tickets_10')&&t.S().ch.t===t0+10,'negozio: 10 biglietti consegnati e acquisto consumato');
  t.click(t.$('shopClose'));
@@ -326,8 +418,67 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('tSet'));t.click(t.qa('#setTabs .b')[1]);ok(!!t.q('[data-a=login]')&&!!t.q('[data-a=soc][data-v=share]')&&!t.q('[data-a=soc][data-v=rate]'),'impostazioni: «Accedi» e solo i pulsanti social supportati');
  t.click(t.q('[data-a=login]'));t.click(t.q('[data-a=soc][data-v=share]'));await t.adv(300);ok(t.calls.includes('auth')&&t.calls.includes('share'),'accesso e condivisione chiamano il Bridge');
  ok(t.errs.length===0,'Playgama: nessun errore JS '+t.errs.slice(0,2));}
-{const t=await boot({...base},{});ok(t.$('tShop').style.display!=='none','il negozio 🛒 si vede sempre (anche senza pagamenti)');t.click(t.$('tShop'));
- ok(t.$('shop').classList.contains('on')&&t.qa('#shopB [data-id][disabled]').length===11&&!!t.q('#shopB [data-a=ad]'),'senza pagamenti: prodotti visibili ma non acquistabili, biglietto gratis con video');}
+{const t=await boot({...base},{});const ic=t.$('tShop');ok(ic.style.display!=='none'&&/^🎫\s*(Gratis|Free)$/.test(ic.textContent.trim())&&!/🛒|Negozio|Shop/.test(ic.textContent+t.$('shopT').textContent),'senza pagamenti non c\'è un negozio ma l\'icona «🎫 Gratis» («'+ic.textContent.trim()+'», titolo «'+t.$('shopT').textContent+'»)');t.click(t.$('tShop'));
+ ok(t.$('shop').classList.contains('on')&&!t.q('#shopB [data-id]')&&t.qa('#shopB .b').length===1&&!!t.q('#shopB [data-a=ad]')&&!/—/.test(t.$('shopB').textContent)&&t.qa('#shopB .dc').length===0,'senza pagamenti: resta solo il biglietto gratis con video, nessun prodotto che non si può comprare');}
+{ // un negozio vuoto non si apre: senza video né prodotti l'icona 🛒 non c'è; con i soli prodotti sì, senza la parte gratis
+ const go=async(cat,x={})=>{const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),...x},{bridge:true,bx:()=>({advertisement:{isRewardedSupported:false,on(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()},payments:{isSupported:cat.length>0,getCatalog:async()=>cat,getPurchases:async()=>[]}})});await t.adv(900);return t};
+ const t=await go([]);ok(t.$('tShop').style.display==='none'&&t.$('tDaily').style.display!=='none','senza video né prodotti in vendita: niente icona del negozio (le altre restano)');
+ const t2=await go([{id:'ess_10',price:'1 $'}]);ok(t2.$('tShop').style.display!=='none'&&/🛒/.test(t2.$('tShop').textContent)&&/Negozio|Shop/.test(t2.$('shopT').textContent),'solo prodotti in vendita: il negozio c\'è, con il suo nome');t2.click(t2.$('tShop'));ok(t2.qa('#shopB .b').length===1&&!!t2.q('#shopB [data-id=ess_10]')&&!t2.q('#shopB [data-a=ad]'),'…senza il biglietto con video');
+ ok(t2.qa('#shopB .dc').length===1,'…con la nota sui pagamenti sicuri');
+ const t4=await go([{id:'starter_pack',price:'5 $'}],{iap:{x2:0,na:0,st:0,got:[],of:1}});ok(t4.$('tShop').style.display==='none','solo il Pacchetto iniziale, fuori dall\'offerta: non c\'è niente da mostrare');t4.w.bridge.advertisement.isRewardedSupported=true;await t4.adv(600);t4.click(t4.$('tShop'));ok(!!t4.q('#shopB [data-a=ad]')&&t4.qa('#shopB .dc').length===0,'…e con i soli video niente nota sui pagamenti');
+ const t3=await go([],{iap:{x2:1,na:0,st:0,got:[]}});ok(t3.$('tShop').style.display==='none','senza pagamenti né video niente icona, anche per chi ha già comprato qualcosa');
+ const t5=await go([{id:'ess_10',price:'1 $'}],{iap:{x2:1,na:0,st:0,got:[]}});t5.click(t5.$('tShop'));ok(!!t5.q('#shopB [data-id=income_x2][disabled]'),'…che lo ritrova nel negozio dove i pagamenti ci sono')}
+
+// --- acquisti con soldi veri: niente di pagato va perso, niente arriva due volte. Piattaforma finta che resta la stessa tra un avvio e l'altro e si comporta
+// come l'SDK: set() mette solo in coda (spedisce dopo 5s), flush() spedisce subito; un acquisto resta «in sospeso» finché non viene consumato
+{const plat=o=>{const P={mem:{ml_save_v1:JSON.stringify({ls:1.8e12-1000,...base,introSeen:1,dl:dl0({last:dn}),...(o.save||{})})},coda:null,pend:o.pend||[],log:[],n:0},T=v=>(JSON.parse(v).ch||{}).t||0;
+  P.t=()=>T(P.mem.ml_save_v1);P.bx=(c,w)=>{const arriva=()=>{if(!P.coda)return;P.mem[P.coda[0]]=P.coda[1];P.log.push('salvato '+T(P.coda[1]));P.coda=null};P.mai=!!o.flushMai;
+   return{storage:o.diretto?{get:async k=>P.mem[k]??null,set:(k,v)=>new Promise((ok,no)=>w.setTimeout(()=>{if(o.diretto==='rotto')return no(Error('pieno'));P.mem[k]=v;P.log.push('salvato '+T(v));ok()},700))}:{get:async k=>P.mem[k]??null,set:async(k,v)=>{P.coda=[k,v];if(!P.mai)w.setTimeout(arriva,5000)},flush:()=>new Promise(ok=>{if(!P.mai)w.setTimeout(()=>{arriva();ok()},300)})},
+    payments:{isSupported:true,getCatalog:async()=>[{id:'tickets_10',price:'0.99 $'},{id:'ess_10',price:'0.5 $'},{id:'income_x2',price:'19.99 $'}],getPurchases:async()=>P.pend.map(x=>({...x})),
+     purchase:async id=>{const x={id,...o.codici(id,P.n++)};P.log.push('compra '+id);P.pend.push(x);return{...x}},
+     consumePurchase:id=>new Promise((ok,no)=>{if(P.uso)P.log.push('SOVRAPPOSTI');P.uso=1;w.setTimeout(()=>{P.uso=0;const i=P.pend.findIndex(x=>x.id===id);P.log.push('consuma '+id);if(i<0)return no(Error('niente da consumare'));P.pend.splice(i,1);ok()},o.lento||50)})}}};return P};
+ const avvia=async P=>{const t=await boot(null,{bridge:true,bx:P.bx});await t.adv(900);return t},compra=async(t,id,ms=1500)=>{if(!t.$('shop').classList.contains('on'))t.click(t.$('tShop'));t.click(t.q('#shopB [data-id='+id+']'));await t.adv(ms);return t.$('toast').textContent};
+ const PG=(id,n)=>({orderId:'ordine-'+n,externalId:id+'_'+n}),SIM=(id,n)=>({orderId:'sempre-lo-stesso',externalId:id+'_'+n});
+ {const P=plat({codici:SIM}),t=await avvia(P),t0=P.t()||0,m=[];for(let i=0;i<3;i++){t.$('toast').textContent='';m.push(await compra(t,'tickets_10'))}ok(P.t()===t0+30&&m.every(x=>/🛒/.test(x)),'tre acquisti uguali con lo stesso orderId (come nel simulatore di Playgama): tutti consegnati ('+t0+' → '+P.t()+', '+m[2]+')')}
+ {const P=plat({codici:()=>({})}),t=await avvia(P),t0=P.t()||0;await compra(t,'tickets_10');await compra(t,'tickets_10');ok(P.t()===t0+20,'piattaforma che non dà nessun codice: acquisti consegnati lo stesso ('+t0+' → '+P.t()+')')}
+ {const P=plat({codici:PG}),t=await avvia(P),t0=P.t()||0;P.log.length=0;await compra(t,'tickets_10');const s=P.log.indexOf('salvato '+(t0+10)),c=P.log.indexOf('consuma tickets_10');ok(s>=0&&c>s&&!P.pend.length,'prima il salvataggio arriva alla piattaforma, poi l\'acquisto si consuma ('+P.log.join(', ')+')');
+  P.log.length=0;await compra(t,'income_x2');ok(!P.log.includes('consuma income_x2')&&JSON.parse(P.mem.ml_save_v1).iap?.x2===1,'il permanente si salva subito e non si consuma')}
+ {const P=plat({codici:PG,flushMai:1}),t=await avvia(P);const g0=t.qa('#shopB [data-id]');await compra(t,'tickets_10',30000);ok(!P.log.some(x=>/consuma/.test(x))&&P.pend.length===1,'se il salvataggio non arriva l\'acquisto resta in sospeso, non si consuma');ok(t.qa('#shopB [data-id]:not([disabled])').length>=2,'…e il negozio torna comunque utilizzabile');
+  // pagina chiusa senza che il salvataggio sia arrivato: all'avvio dopo l'acquisto in sospeso viene consegnato
+  P.mai=false;const t0=P.t()||0;const Q=plat({codici:PG});Q.mem=P.mem;Q.pend=P.pend;const t2=await avvia(Q);await t2.adv(2500);ok(Q.t()===t0+10&&!Q.pend.length,'chiuso prima del salvataggio: consegnato al riavvio, una volta sola ('+t0+' → '+Q.t()+')')}
+ {const P=plat({codici:PG}),t=await avvia(P),t0=P.t()||0;t.click(t.$('tShop'));t.click(t.q('#shopB [data-id=tickets_10]'));for(let i=0;i<40&&P.t()!==t0+10;i++)await t.adv(20);const pend=P.pend.length;const Q=plat({codici:PG});Q.mem=P.mem;Q.pend=P.pend.map(x=>({...x}));const t2=await avvia(Q);await t2.adv(2500);
+  ok(pend===1&&Q.t()===t0+10&&!Q.pend.length,'chiuso tra il salvataggio e il consumo: al riavvio non si consegna due volte, si consuma e basta ('+t0+' → '+Q.t()+')')}
+ {const P=plat({codici:PG,pend:[{id:'tickets_10',purchaseToken:'a'},{id:'tickets_10',purchaseToken:'b'},{id:'ess_10',orderId:'c'}]}),t0=P.t()||0,e0=JSON.parse(P.mem.ml_save_v1).ess;const t=await avvia(P);await t.adv(3000);const e1=JSON.parse(P.mem.ml_save_v1).ess;
+  ok(P.t()===t0+20&&e1===e0+10&&!P.pend.length&&!P.log.includes('SOVRAPPOSTI')&&t.errs.length===0,'più acquisti in sospeso all\'avvio: consegnati tutti e consumati uno alla volta ('+P.log.filter(x=>/consuma|SOVR/.test(x)).join(', ')+') '+t.errs.slice(0,1))}
+ {const P=plat({codici:PG,lento:1500,pend:[{id:'tickets_10',purchaseToken:'a'},{id:'tickets_10',purchaseToken:'b'}]}),t0=P.t()||0;const t=await avvia(P);await compra(t,'ess_10',9000);ok(P.t()===t0+20&&!P.pend.length&&!P.log.includes('SOVRAPPOSTI')&&P.log.includes('consuma ess_10'),'chi compra mentre si sistemano gli acquisti in sospeso: aspettano il loro turno ('+P.log.filter(x=>/consuma|SOVR|compra/.test(x)).join(', ')+')')}
+ {const P=plat({codici:PG,diretto:1}),t=await avvia(P),t0=P.t()||0;await t.adv(1500);P.log.length=0;await compra(t,'tickets_10',2500);const s=P.log.indexOf('salvato '+(t0+10)),c=P.log.indexOf('consuma tickets_10');ok(s>=0&&c>s&&!P.pend.length,'piattaforma senza flush(): si aspetta che set() abbia finito, poi si consuma ('+P.log.join(', ')+')');
+  const Q=plat({codici:PG,diretto:'rotto'}),t2=await avvia(Q);await compra(t2,'tickets_10',2500);ok(Q.pend.length===1&&!Q.log.some(x=>/consuma/.test(x))&&t2.errs.length===0,'…e se set() fallisce l\'acquisto resta in sospeso ('+Q.log.join(', ')+')')}
+ {const lungo='x'.repeat(900),P=plat({codici:(id,n)=>({purchaseToken:lungo+n})}),t=await avvia(P),t0=P.t()||0;for(let i=0;i<4;i++)await compra(t,'tickets_10');const g=JSON.parse(P.mem.ml_save_v1).iap.got;ok(P.t()===t0+40&&new Set(g).size===4&&Math.max(...g.map(x=>x.length))<=80,'codici lunghissimi: si salvano accorciati ma restano distinti ('+g.map(x=>x.length).join(', ')+')');
+  const Q=plat({codici:PG,pend:[{id:'tickets_10',purchaseToken:lungo+'1'},{id:'tickets_10',purchaseToken:lungo+'9'}]});Q.mem=P.mem;const q0=Q.t();const t2=await avvia(Q);await t2.adv(2500);ok(Q.t()===q0+10&&!Q.pend.length,'…e al riavvio si riconoscono: quello già consegnato no, quello nuovo sì ('+q0+' → '+Q.t()+')')}}
+
+// --- un video e un pagamento non si aprono mai insieme (visto nel QA Tool: un tocco mentre il video compariva apriva anche la finestra di pagamento)
+{const nuovo=async(x={})=>{const ev={},pag={};const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),...x},{bridge:true,bx:calls=>({
+   platform:{language:'it',on:(e,cb)=>{ev[e]=cb},sendMessage:m=>{calls.push('msg:'+m);return Promise.resolve()},isAudioEnabled:true},
+   advertisement:{isRewardedSupported:true,on:(e,cb)=>{ev[e]=cb},showInterstitial:()=>Promise.resolve(),showRewarded:p=>{calls.push('video:'+p);return Promise.resolve()}},
+   payments:{isSupported:true,getCatalog:async()=>['tickets_10','ess_10','pass_premium'].map(id=>({id,price:'1 $'})),getPurchases:async()=>[],purchase:id=>{calls.push('paga:'+id);return new Promise((ok,no)=>{pag.ok=()=>ok({id,orderId:'o'+calls.length});pag.no=()=>no(Error('chiuso'))})},consumePurchase:async()=>{}}})});await t.adv(1200);
+   t.ev=ev;t.pag=pag;t.n=k=>t.calls.filter(c=>c.startsWith(k)).length;
+   t.tocca=async s=>{const e=t.q(s);e.disabled=false;t.click(e);await t.adv(120)}; // anche se il pulsante risultasse ancora acceso
+   t.spenti=s=>{const q=t.qa(s);return q.length>0&&q.every(b=>b.disabled)};return t};
+ const t=await nuovo(),P10='#shopB [data-id=tickets_10]',AD='#shopB [data-a=ad]';t.click(t.$('tShop'));t.click(t.q(AD));await t.adv(100);const g=t.spenti('#shopB button');
+ await t.tocca(P10);t.ev.rewarded_state_changed('opened');await t.tocca(P10);t.ev.rewarded_state_changed('rewarded');await t.tocca(P10);ok(t.n('video')===1&&t.n('paga')===0,'negozio: mentre un video si carica o è a schermo non parte nessun pagamento ('+t.n('paga')+')');ok(g,'…e intanto i pulsanti del negozio sono spenti');
+ t.ev.rewarded_state_changed('closed');await t.adv(300);const c=t.qa('#shopB button').filter(b=>b.disabled).length;t.click(t.q(P10));await t.adv(200);ok(c===0&&t.n('paga')===1,'…finito il video si riaccendono e si compra ('+c+', '+t.n('paga')+')');
+ await t.tocca(AD);ok(t.n('video')===1,'negozio: durante un pagamento non parte un video');t.pag.no();await t.adv(300);ok(t.qa('#shopB button').every(b=>!b.disabled),'…pagamento annullato: tutto di nuovo acceso');
+ t.click(t.q(AD));await t.adv(100);t.ev.rewarded_state_changed('failed');await t.adv(300);ok(t.n('video')===2&&t.qa('#shopB button').every(b=>!b.disabled),'video che non si carica: i pulsanti si riaccendono');
+ t.ev.interstitial_state_changed('opened');await t.tocca(P10);const k=t.n('paga');t.ev.interstitial_state_changed('closed');await t.adv(100);t.click(t.q(P10));await t.adv(100);ok(k===1&&t.n('paga')===2,'pubblicità a schermo intero: niente pagamento finché non si chiude');t.pag.no();await t.adv(200);
+ // pausa della piattaforma o pubblicità a schermo: si ferma anche ciò che è solo decorativo (mostri che respirano, bagliori, sfondo). Misurato poi nel browser
+ {const z=()=>t.w.document.documentElement.classList.contains('pz'),v=[z()];for(const [e,x] of [['pause',true],['pause',false],['interstitial','opened'],['interstitial','closed'],['rewarded','opened'],['rewarded','closed']]){t.ev[e+'_state_changed'](x);await t.adv(60);v.push(z())}
+  const css=fs.readFileSync(P+'/src/style.css','utf8');ok(v.map(Number).join('')==='0101010'&&/\.pz \*,\.pz \*::before,\.pz \*::after\{animation-play-state:paused!important\}/.test(css),'in pausa e durante le pubblicità le animazioni si fermano, poi ripartono ('+v.map(Number).join('')+')')}
+ // la piattaforma non risponde mai a un pagamento: i video non restano bloccati per tutta la partita (ma un secondo pagamento no: l'SDK darebbe la risposta del primo)
+ {const v=await nuovo();v.click(v.$('tShop'));v.click(v.q(P10));await v.adv(200);v.click(v.$('shopClose'));v.click(v.$('a2'));await v.adv(200);const subito=v.n('video');await v.adv(11000);v.click(v.$('a2'));await v.adv(200);const dopo=v.n('video');v.ev.rewarded_state_changed('closed');await v.adv(200);v.click(v.$('tShop'));await v.tocca('#shopB [data-id=ess_10]');ok(subito===0&&dopo===1&&v.n('paga')===1,'pagamento rimasto senza risposta: i video ripartono dopo 10 secondi, un altro pagamento no ('+[subito,dopo,v.n('paga')]+')')}
+ // video partito da un altro pulsante, negozio o pass aperti mentre si carica: alla fine si riaccendono da soli
+ for(const [ic,sel,id,extra] of [['tShop','#shopB [data-id]','negozio',{}],['tPas','#pasB [data-a=buy]','pass',{}]]){const v=await nuovo(extra);v.click(v.$('a2'));await v.adv(80);v.click(v.$(ic));await v.adv(100);const g=v.spenti(sel);v.ev.rewarded_state_changed('opened');await v.adv(300);v.ev.rewarded_state_changed('rewarded');v.ev.rewarded_state_changed('closed');await v.adv(1200);ok(v.n('video')===1&&g&&v.qa(sel).length>0&&v.qa(sel).every(b=>!b.disabled),id+' aperto mentre si carica un video partito da un altro pulsante: spento, poi si riaccende da solo ('+[v.n('video'),g,v.qa(sel).map(b=>+b.disabled).join('')]+')')}
+ const u=await nuovo({ch:{ps:{o:dn,s:0,xp:2*230+10,cl:[],cp:[],prem:0,dd:-1,dm:0,dw:0}}}),BUY='#pasB [data-a=buy]',PAD='#pasB [data-a=pad]';u.click(u.$('tPas'));const cose=[!!u.q(BUY),!!u.q(PAD)].join();u.click(u.q(PAD));await u.adv(100);const g2=u.q(BUY).disabled;await u.tocca(BUY);ok(cose==='true,true'&&g2&&u.n('video')===1&&u.n('paga')===0,'pass: durante un video «Sblocca tutto» è spento e non fa partire il pagamento ('+[cose,g2,u.n('video'),u.n('paga')]+')');
+ u.ev.rewarded_state_changed('closed');await u.adv(300);u.click(u.q(BUY));await u.adv(100);await u.tocca(PAD);ok(u.n('paga')===1&&u.n('video')===1,'pass: durante il pagamento non parte un video ('+[u.n('paga'),u.n('video')]+')');u.pag.no();await u.adv(300);ok(!u.q(BUY).disabled&&t.errs.length+u.errs.length===0,'…poi torna tutto acceso, nessun errore JS '+t.errs.concat(u.errs).slice(0,2))}
 
 // --- app di Playgama: Bridge che arriva tardi → si collega e recupera il salvataggio della piattaforma (più tempo di gioco)
 {const t=await boot({...base,g:[1,1,...z(18)],c:50,pt:10,introSeen:1,dl:dl0({last:dn})},{});await t.adv(1500);
@@ -345,6 +496,15 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(t.$('closeUps'));await t.adv(500);ok(t.calls[t.calls.length-1]==='bn:main','banner: di nuovo «main» alla chiusura');
  const t2=await boot({...base,introSeen:1,iap:{x2:0,na:1,st:0,got:[]},dl:dl0({last:dn})},{bridge:true,bx:bn});await t2.adv(800);
  ok(!t2.calls.some(c=>c==='bn:main'||c==='bn:menu'),'banner: nessuno con «Niente pubblicità»');}
+// --- banner in verticale: lo spazio in fondo ai pannelli c'è da subito e non cambia più (prima arrivava dopo il banner, che intanto copriva «Chiudi»)
+{const go=async(sv,sup,w0,h0)=>{let cb=()=>{};const bx=(calls,w)=>{w.innerWidth=w0;w.innerHeight=h0;return{advertisement:{isAdvancedBannersSupported:sup,on:(e,f)=>{if(e==='advanced_banners_state_changed')cb=f},showAdvancedBanners:p=>calls.push('bn:'+p),hideAdvancedBanners(){},showInterstitial:()=>Promise.resolve(),showRewarded:()=>Promise.resolve()}}};
+  const t=await boot({...base,introSeen:1,dl:dl0({last:dn}),...sv},{bridge:true,bx});await t.adv(800);return{t,st:s=>cb(s),gap:id=>parseFloat(t.w.getComputedStyle(t.$(id)).borderBottomWidth)||0}};
+ const {t,st,gap}=await go({},true,390,844);
+ t.click(t.$('n2'));const g0=gap('ups');ok(g0>0,'banner in verticale: lo spazio c\'è già nell\'istante in cui si apre il pannello ('+g0+')');
+ await t.adv(1000);st('shown');await t.adv(500);const g1=gap('ups');st('failed');await t.adv(500);ok(g0>0&&g1===g0&&gap('ups')===g0,'…e resta uguale quando il banner compare o non arriva: «Chiudi» non si sposta');
+ t.click(t.$('closeUps'));t.click(t.$('tMis'));ok(g0>0&&gap('mis')===g0,'…in tutti i pannelli');
+ for(const [nome,sv,sup,w0,h0] of [['dove i banner non ci sono',{},false,390,844],['con «Niente pubblicità»',{iap:{x2:0,na:1,st:0,got:[]}},true,390,844],['in orizzontale',{},true,1280,800]]){const o=await go(sv,sup,w0,h0);o.t.click(o.t.$('n2'));await o.t.adv(500);ok(o.gap('ups')===0,'banner: nessuno spazio perso '+nome)}
+ ok(t.errs.length===0,'banner in verticale: nessun errore JS '+t.errs.slice(0,2));}
 
 // --- regola Playgama: con il Bridge il salvataggio passa solo da bridge.storage (mai localStorage diretto)
 {const mem={};const st=()=>({storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v}}});
@@ -393,6 +553,29 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  t.click(rs);ok(w.localStorage.getItem('ml_save_v1')===sv&&!!sv,'gioco non partito: un solo tocco non azzera il salvataggio');
  t.click(rs);await t.flush();ok(w.localStorage.getItem('ml_save_v1')===null&&w.localStorage.getItem('ml_save_v1_old')===sv,'gioco non partito: il secondo tocco azzera, ma resta una copia');}
 
+{const mem={ml_save_v1:JSON.stringify({...base,ls:1.8e12-1000})},car=[],t=await boot(null,{bridge:true,lang:'fr',nav:'it-IT',bx:()=>({setGameLoadingProgress:v=>{car.push(v)},storage:{get:async k=>mem[k]||null,set:async(k,v)=>{mem[k]=v},delete:async k=>{delete mem[k]}}})});await t.adv(2000);
+ const src=fs.readFileSync(P+'/index.html','utf8').match(/<script>\s*\/\/ Schermata di caricamento[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g,''),w=t.w,b=w.document.createElement('div');b.id='boot';w.document.body.append(b);w.eval(src);w.__ready=0;car.length=0;w.__fatal(new Error('rotto'));
+ ok(car.join()==='100','gioco non partito: la piattaforma toglie la sua schermata di caricamento, che altrimenti coprirebbe «Riprova»');
+ ok(/Réessayer/.test(t.$('bootRt').textContent),'gioco non partito: messaggio nella lingua della piattaforma, non del browser ('+t.$('bootRt').textContent+')');
+ w.dispatchEvent(new w.Event('pagehide'));w.localStorage.setItem('ml_save_v1','copia locale dell\'SDK');const sv=mem.ml_save_v1,rs=t.$('bootRs');t.click(rs);t.click(rs);for(let i=0;i<9;i++)await t.flush();w.dispatchEvent(new w.Event('pagehide'));await t.flush();
+ ok(mem.ml_save_v1===undefined&&mem.ml_save_v1_old===sv,'gioco non partito: sulla piattaforma il reset azzera davvero (la pagina che si chiude non riscrive il salvataggio) e lascia una copia');
+ ok(w.localStorage.length===1&&w.localStorage.getItem('ml_save_v1')==='copia locale dell\'SDK','gioco non partito: con il Bridge localStorage non viene toccato');}
+// --- avvio come chiede Playgama: prima il Bridge (finché non è pronto non si vede nulla del gioco), poi il caricamento comunicato fino a 100, poi game_ready
+{const s=[...fs.readFileSync(P+'/dist/index.html','utf8').matchAll(/<script\b([^>]*)>/g)].map(m=>m[1]);
+ ok(/bridge\.playgama\.com/.test(s[0])&&!/async|defer/.test(s[0]),'il Bridge è il primo script della pagina, caricato normalmente');}
+{const t=await boot({...base},{bridge:true,nav:'en-US',bx:(calls,w)=>({initialize:()=>new Promise(r=>w.setTimeout(()=>{calls.push('pronto');r()},2000)),setGameLoadingProgress:v=>{calls.push('car:'+v)}})});
+ const seen=()=>{const b=t.q('#boot .bt-in');return !!b&&t.w.getComputedStyle(b).visibility!=='hidden'};
+ ok(t.calls.length===0&&!!t.q('#boot .bt-in')&&!seen(),'avvio: finché il Bridge non è pronto non si vede nulla del gioco');
+ await t.adv(1700);ok(seen()&&/LABORATORIO.*MOSTRI/.test(t.$('bootT').textContent)&&/Caricamento/.test(t.$('bootPct').textContent),'avvio: poi compare la schermata di caricamento, nella lingua della piattaforma');
+ await t.adv(3000);const c=t.calls,i=c.findIndex(x=>x.startsWith('car:'));
+ ok(c[0]==='pronto'&&i>0&&c.indexOf('car:100')>0&&c.indexOf('car:100')<c.indexOf('msg:game_ready'),'avvio: avanzamento comunicato al Bridge fino a 100, poi game_ready ('+c.slice(0,4).join(' → ')+')');}
+// --- lingua: solo dal Bridge (3.4.2), mai dal browser
+{const t=await boot({...base,introSeen:1,dl:dl0({last:dn})},{nav:'it-IT'});await t.adv(600);ok(t.w.document.documentElement.lang==='en','lingua: senza la piattaforma si parte in inglese, mai in quella del browser');
+ const car=[],late=(t,language)=>{t.w.bridge={initialize:async()=>{},setGameLoadingProgress:v=>car.push(v),platform:{language,on(){},sendMessage:async()=>{},isAudioEnabled:true},advertisement:{on(){}},storage:{get:async()=>null,set:async()=>{}}}};
+ late(t,'it');await t.adv(4000);ok(t.w.document.documentElement.lang==='it'&&/Battaglia/.test(t.$('n1').textContent),'lingua: il Bridge arrivato tardi porta quella della piattaforma');
+ ok(car.pop()===100,'avvio: anche al Bridge arrivato tardi si comunica che il caricamento è finito');
+ const t2=await boot({...base,introSeen:1,lp:'fr',dl:dl0({last:dn})},{});await t2.adv(600);late(t2,'it');await t2.adv(4000);ok(t2.w.document.documentElement.lang==='fr','lingua: quella scelta nelle impostazioni resta');}
+
 // --- premio a ogni sblocco e offerta a tempo del Pacchetto iniziale (72 ore dopo la prima Evocazione oscura)
 {const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0,c:0},{});await t.adv(600);
  const t0=(t.S().ch&&t.S().ch.t)||0,c0=t.S().c;const cells=t.qa('#grid .c');t.click(cells[0]);t.click(cells[1]);await t.adv(1500);
@@ -402,6 +585,21 @@ const dn2=Math.floor((1.8e12-new Date().getTimezoneOffset()*60000)/864e5);
  ok(t.$('ulp').classList.contains('on')&&!!t.q('#ulpB [data-a=ofr]'),'dopo la prima Evocazione oscura: finestra «Offerta speciale!»');
  t.click(t.q('#ulpB [data-a=ofr]'));ok(t.$('shop').classList.contains('on')&&!!t.q('#shopB .ofr .oft'),'«Vedi l\'offerta» apre il negozio con il conto alla rovescia sul Pacchetto iniziale');
  t.jump(73*3600e3);await t.adv(600);t.click(t.$('shopClose'));t.click(t.$('tShop'));ok(!t.q('#shopB [data-id=starter_pack]'),'dopo 72 ore il Pacchetto iniziale non è più in vendita');}
+{ // il Pacchetto iniziale è permanente ma dà anche dei premi: si consegna una volta, non si consuma e al riavvio non si ripete (fm:1: niente forzieri dei boss di mezzo)
+ const log=[],mie=[],pay=()=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>mie.map(x=>({...x})),purchase:async id=>{const x={id,purchaseToken:'t1'};mie.push(x);return{...x}},consumePurchase:async id=>{log.push(id)}}});
+ const t=await boot({...base,fm:1,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});await t.adv(6000);const a=t.S(),t0=(a.ch&&a.ch.t)||0;t.click(t.q('#ulpB [data-a=ofr]'));t.click(t.q('#shopB [data-id=starter_pack]'));await t.adv(1500);const s=t.S();
+ ok(s.ch.t===t0+30&&s.ess===a.ess+30&&s.c>a.c&&s.iap.st===1&&!log.length&&t.q('#shopB [data-id=starter_pack]').disabled,'Pacchetto iniziale comprato: 🎫 +30, 🔮 +30, monete, «posseduto» ('+[t0,s.ch.t,a.ess,s.ess]+')');
+ const r=await boot(JSON.parse(t.w.localStorage.getItem('ml_save_v1')),{bridge:true,bx:pay});await r.adv(6000);const u=r.S();r.click(r.$('tShop'));ok(u.ch.t===s.ch.t&&u.ess===s.ess&&!r.$('ulp').classList.contains('on')&&r.q('#shopB [data-id=starter_pack]').disabled&&!log.length&&t.errs.length+r.errs.length===0,'…al riavvio resta «posseduto», senza premi doppi né altre offerte')}
+{ // le 72 ore partono quando la finestra si vede davvero, col pacchetto in vendita: prima cominciavano anche dove gli acquisti erano spenti e l'offerta si «bruciava»
+ const pay=cat=>()=>({payments:{isSupported:cat.length>0,getCatalog:async()=>cat.map(id=>({id,price:'1 $'})),getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
+ const of=t=>t.$('ulp').classList.contains('on')&&!!t.q('#ulpB [data-a=ofr]'),gioca=async(save,cat,ms=6000)=>{const t=await boot(save,{bridge:true,bx:pay(cat)});await t.adv(ms);return t},letto=t=>JSON.parse(t.w.localStorage.getItem('ml_save_v1')),
+  conto=t=>{t.click(t.q('#ulpB [data-a=ofr]')||t.$('tShop'));return(t.q('#shopB .ofr .oft')||{textContent:'manca'}).textContent};
+ const s0={...base,introSeen:1,dl:dl0({last:dn})};
+ for(const [n,cat] of [['pagamenti spenti',[]],['pacchetto non in vendita',['tickets_10']]]){const a=await gioca(s0,cat,14000);const prima=of(a),t=await gioca(letto(a),['starter_pack','tickets_10']);ok(!prima&&of(t)&&/2d 23h|3d 0h/.test(conto(t)),'offerta, prima '+n+' poi in vendita: compare adesso, con tutte le sue 72 ore')}
+ const v=await gioca({...s0,iap:{x2:0,na:0,st:0,got:[],os:1.8e12-200*3600e3}},['starter_pack']);ok(of(v)&&/2d 23h|3d 0h/.test(conto(v)),'salvataggi di prima, con l\'offerta scaduta senza che il pacchetto fosse in vendita: la ricevono');
+ const d=await gioca({...base,introSeen:1},['starter_pack']);const col=d.$('daily').classList.contains('on')&&!d.$('ulp').classList.contains('on');d.click(d.$('dClose'));await d.adv(3500);ok(col&&of(d),'offerta all\'avvio: aspetta che si chiuda il premio giornaliero ('+col+', '+of(d)+')');
+ const r=await gioca({...letto(d),dl:dl0({last:dn})},['starter_pack'],9000);ok(!r.$('ulp').classList.contains('on')&&/⏳/.test(conto(r)),'…e la finestra si vede una volta sola, il conto alla rovescia continua');
+ const c=await gioca({...s0,iap:{x2:0,na:0,st:1,got:[]}},['starter_pack']);ok(!of(c),'chi ha già il pacchetto non riceve l\'offerta');ok([v,d,r,c].every(t=>t.errs.length===0),'offerta: nessun errore JS')}
 
 // --- salvataggi rovinati: l'avvio non deve rompersi (prima la pagina restava bianca per sempre)
 for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'x',tr:5,dl:{m:null,w:7}}],['celle sporche',{g:['a',null,99,-3,2,1]}],['numeri NaN',{st:'9',bs:null,essT:'много',tut:77}],['missioni sporche',{dl:{d:-1,m:[],last:-1,st:0,wk:Math.floor((dn+3)/7),wl:[{t:'merge',n:'x',p:null},{t:'win',n:-5,p:1e9}],mo:'?',ml:[{t:'days',n:NaN,p:'a'}]}}]]){
@@ -438,15 +636,23 @@ for(const [nome,sv] of [['sq null',{sq:null}],['campi null',{c:null,up:null,pk:'
  const pay=calls=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
  const t=await boot({...base,g:[5,5,...z(18)],disc:[1,1,1,1,1,...z(34)],ach:{...base.ach,pr:0},ul:['v2','ups','ads','day','col','exp','pr','u2','u3','u4'],run:9e5,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});await t.adv(600);
  t.click(t.$('n2'));t.prestige();await t.adv(4500);ok(!!t.q('#ulpB [data-a=go]'),'offerta: non copre la finestra «Nuova funzione sbloccata»');
- for(let k=0;k<4&&t.q('#ulpB [data-a=go]')&&t.$('ulp').classList.contains('on');k++){t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true}));await t.adv(700)}
+ for(let k=0;k<4&&t.q('#ulpB [data-a=go]')&&t.$('ulp').classList.contains('on');k++){t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true}));await t.adv(1200)}
  await t.adv(5000);ok(t.$('ulp').classList.contains('on')&&!!t.q('#ulpB [data-a=ofr]'),'…e compare dopo');ok(t.errs.length===0,'offerta: nessun errore JS '+t.errs.slice(0,2))}
+{ // finestre che si aprono da sole mentre si gioca («Nuova funzione!», «Offerta speciale!»): un tocco partito per il gioco sotto non le chiude
+ const bg=t=>t.$('ulp').dispatchEvent(new t.w.MouseEvent('click',{bubbles:true})),on=t=>t.$('ulp').classList.contains('on'),apre=async t=>{for(let i=0;i<200&&!on(t);i++)await t.adv(25);return on(t)};
+ const t=await boot({g:[3,3,...z(18)],tut:3,disc:[1,1,1,...z(36)],ul:['v2','ups'],introSeen:0},{});await t.adv(600);const c=t.qa('#grid .c');t.click(c[0]);t.click(c[1]);ok(await apre(t),'«Nuova funzione!» si apre');
+ bg(t);ok(on(t),'…un tocco fuori appena si apre non la chiude');await t.adv(250);t.click(t.q('#ulp [data-a=go]'));ok(on(t),'…e nemmeno uno finito per caso sul pulsante');
+ await t.adv(500);bg(t);ok(!on(t),'…dopo mezzo secondo un tocco fuori la chiude come prima');
+ const pay=()=>({payments:{isSupported:true,getCatalog:async()=>[{id:'starter_pack',price:'4.99 $'}],getPurchases:async()=>[],purchase:async id=>({id,orderId:'x'}),consumePurchase:async()=>{}}});
+ const t2=await boot({...base,introSeen:1,dl:dl0({last:dn})},{bridge:true,bx:pay});ok(await apre(t2),'«Offerta speciale!» si apre');bg(t2);t2.click(t2.q('#ulp [data-a=ofr]'));ok(on(t2)&&!t2.$('shop').classList.contains('on'),'…e ignora anche lei i tocchi appena aperta');
+ await t2.adv(700);t2.click(t2.q('#ulp [data-a=ofr]'));ok(!on(t2)&&t2.$('shop').classList.contains('on'),'…poi il pulsante funziona');ok(t.errs.length+t2.errs.length===0,'finestre che si aprono da sole: nessun errore JS')}
 { // pannello Squadra aperto: si aggiorna quando il laboratorio cambia
  const t=await boot({...base,am:1,g:[4,4,3,2,...z(16)],up:{l:0,d:0,o:0,a:0,m:9},introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);t.click(t.$('n1'));t.click(t.$('team'));await t.adv(10);const h0=t.$('sqB').innerHTML;await t.adv(16000);
  ok(t.$('sqp').classList.contains('on')&&t.$('sqB').innerHTML!==h0,'squadra: il pannello segue le unioni fatte nel frattempo')}
-{ // tastiera e mouse sul PC: Esc e clic fuori chiudono il pannello, la barra spaziatrice preme il pulsante attivo
+{ // tastiera e mouse sul PC: il clic fuori chiude il pannello, la barra spaziatrice preme il pulsante attivo. Esc no: Playgama lo riserva all'uscita dallo schermo intero (1.5.2)
  const t=await boot({...base,introSeen:1,dl:dl0({last:dn})},{});await t.adv(600);const key=(k,el)=>{const e=new t.w.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});(el||t.w.document.body).dispatchEvent(e);return e};
- t.click(t.$('n2'));key('Escape');ok(!t.$('ups').classList.contains('on'),'Esc chiude i Potenziamenti');t.click(t.$('tMis'));key('Escape');ok(!t.$('mis').classList.contains('on'),'Esc chiude un pannello');
- t.click(t.$('n2'));t.click(t.$('app'));ok(!t.$('ups').classList.contains('on'),'clic fuori dalla finestra: si chiude');
+ t.click(t.$('n2'));const es=key('Escape');ok(t.$('ups').classList.contains('on')&&!es.defaultPrevented,'Esc non fa nulla nel gioco: serve al browser per uscire dallo schermo intero');
+ t.click(t.$('app'));ok(!t.$('ups').classList.contains('on'),'clic fuori dalla finestra: si chiude');
  ok(!key(' ',t.$('spawn')).defaultPrevented&&key(' ').defaultPrevented,'spazio: preme il pulsante selezionato, ma non fa scorrere la pagina');ok(t.errs.length===0,'tastiera: nessun errore JS '+t.errs.slice(0,2))}
 { // finestre dell'avvio una alla volta: introduzione, poi (chiusa quella) il bonus del giorno
  const t=await boot({...base,introSeen:0,dl:dl0({last:dn-1})},{});await t.adv(4000);const n=()=>t.qa('.ov.on').map(x=>x.id).join();

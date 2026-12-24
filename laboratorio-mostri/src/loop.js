@@ -1,7 +1,8 @@
 import {R,S} from './core/state.js';
 import {AU} from './audio.js';
 import {inter} from './ui/ads.js';
-import {toast} from './ui/common.js';
+import {toast,untoast} from './ui/common.js';
+import {interOk} from './platform.js';
 import {tr} from './data/text.js';
 import {MAXT} from './data/config.js';
 import {AMV_INT,amInt,earn,inc,incBase,offRate} from './game/economy.js';
@@ -19,11 +20,18 @@ import {grantMsg} from './ui/meta.js';
 import {has} from './game/unlocks.js';
 
 // ---- Ciclo di gioco ----
-function tick(){const n=Date.now();if(R.PZ||AU.ad){R.lastT=n;return} // pausa della piattaforma o pubblicità a schermo intero: gioco fermo (regola Playgama)
+// Il conto alla rovescia della pubblicità si annulla e ricomincia da capo alla pausa successiva
+const adStop=()=>{if(R.adCd){R.adCd=0;R.adCl=0;R.adPend=1;untoast('📺')}};
+function tick(){const n=Date.now();if(R.PZ||AU.ad){R.lastT=n;adStop();return} // pausa della piattaforma o pubblicità a schermo intero: gioco fermo (regola Playgama)
  // interstitial delle 50 unioni: il gioco non ha pause naturali, quindi (come consiglia Playgama) aspetta 1,5s senza tocchi
- // e poi avvisa con un conto alla rovescia «Pubblicità tra 3…2…1» prima di mostrarla: mai all'improvviso sotto il dito
- if(R.adPend&&!R.adCd&&n-R.lastTap>1500&&!document.hidden){R.adPend=0;R.adCd=n+3000}
- if(R.adCd){const l=Math.ceil((R.adCd-n)/1000);if(l>0){if(l!==R.adCl){R.adCl=l;toast('📺 '+tr('adBreak').replace('{n}',l),1)}}else{R.adCd=0;R.adCl=0;inter('merge')}} // se nel frattempo ha toccato, si aspetta la pausa successiva
+ // e poi avvisa con un conto alla rovescia «Pubblicità tra 3…2…1» prima di mostrarla: mai all'improvviso sotto il dito.
+ // Si annulla se intanto si riprende a toccare, si cambia scheda o il telefono si blocca (il ciclo è rimasto fermo: nessuno ha visto il conto).
+ // Il dito tenuto giù (acquisto a raffica, trascinamento) vale come un tocco; oltre 20s il rilascio si considera perso (es. fuori dalla finestra)
+ const tap=R.press&&n-R.press<2e4?n:R.lastTap;
+ if(R.adPend&&!interOk())R.adPend=0;
+ if(R.adPend&&!R.adCd&&n-tap>1500&&!document.hidden){R.adPend=0;R.adCd=n+3000}
+ if(tap>R.adCd-3000||document.hidden||n-R.lastT>2000)adStop();
+ if(R.adCd){const l=Math.ceil((R.adCd-n)/1000);if(l>0){if(l!==R.adCl){R.adCl=l;toast('📺 '+tr('adBreak').replace('{n}',l),1)}}else{R.adCd=0;R.adCl=0;inter('merge')}}
  const dt=Math.max(0,(n-R.lastT)/1000);R.lastT=n;
  const full=Math.min(dt,5),rest=Math.min(dt-full,8*3600),i=inc();
  let g=i*full,off=0;

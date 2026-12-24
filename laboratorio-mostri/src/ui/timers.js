@@ -16,7 +16,7 @@ import {draw} from './lab.js';
 import {CH} from '../data/champs.js';
 import {busy,ch,expMulCh} from '../game/meta.js';
 import {ci} from './meta.js';
-import {notify} from '../platform.js';
+import {adOk,notify} from '../platform.js';
 import {elOf} from '../game/combat.js';
 import {rBase} from '../game/economy.js';
 import {msLeft} from '../game/missions.js';
@@ -35,11 +35,14 @@ function tickT(){const n=Date.now(),b=$('tmB');
 const tmN=n=>has('por')?n||0:0;
 const gain=(c,e,tm)=>'🪙 '+fmt(c)+(e?' · 🔮 '+fmt(e):'')+(tmN(tm)?' · 📘 '+tm:'');
 
+// Pulsante «meno tempo con un video» e la frase che lo spiega: solo dove i video ci sono
+const adB=(a,t,i)=>adOk()?'<button class="b o" data-a="'+a+'"'+(i===undefined?'':' data-i="'+i+'"')+'>'+t+'</button>':'',evAdD=()=>adOk()?' '+tr('evAdD'):'';
+
 function secExp(){let h='<div class="dh">'+tr('expT')+'</div>';const run=S.exp.run;
  run.forEach((e,i)=>{const l=expLeft(e),x=EXP[e.q];
   h+='<div class="xc"><div class="xh">'+x.ic+(e.c>=0&&CH[e.c]?' '+ci(e.c,'sm'):'')+' '+(l>0?tr('expBack')+' '+tt(e.et):'<b class="rdy">'+tr('expRdy')+'</b>')+'</div>'+barT(e.st,e.et)
    +'<div class="xr">'+tr('expRew')+': '+gain(expCoins(e.v),expGain(e.q),EXP_TM[e.q])+'</div><div class="xb">'
-   +(l>0?'<button class="b o" data-a="xp" data-i="'+i+'">'+tr('tmSpeed')+'</button>':'<button class="b g" data-a="xc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div></div>'});
+   +(l>0?adB('xp',tr('tmSpeed'),i):'<button class="b g" data-a="xc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div></div>'});
  if(run.length<EXPN){const pw=expPow(),fc=Object.keys(ch().own).map(Number).filter(i=>!busy(i));if(R.expCh>=0&&!fc.includes(R.expCh))R.expCh=-1;const cm=expMulCh(R.expCh);
   h+='<div class="xc"><div class="xh">'+tr('expGo')+' · '+tr('expPow')+' <b>'+pw.toFixed(1)+'</b></div>'+(pw?'':'<div class="xr">'+tr('tmNoSquad')+'</div>')
    +(fc.length?'<div class="xr">'+tr('expCh')+':</div><div class="ecs"><button class="ech'+(R.expCh<0?' sl':'')+'" data-a="ec" data-c="-1">'+tr('expNoCh')+'</button>'+fc.map(i=>'<button class="ech'+(R.expCh===i?' sl':'')+'" data-a="ec" data-c="'+i+'">'+ci(i)+'</button>').join('')+'</div><small class="d">'+tr('expChD')+'</small>':'')+'<div class="xb">'
@@ -47,22 +50,22 @@ function secExp(){let h='<div class="dh">'+tr('expT')+'</div>';const run=S.exp.r
  return h}
 
 // Riquadro della festa nelle schede Spedizioni e Nidi: timer separato che dà 💠 per l'evento (un video toglie 5 minuti)
-const evAdTxt=()=>'📺 -'+Math.round(EV_AD/6e4)+' min';
-function secEvx(){if(!evOn())return '';const x=S.ev.fx,e=ELN[S.ev.el];let h='<div class="xc evx"><div class="xh">🎪 '+tr('evxT').replace('{e}',e)+'</div><small class="d">'+tr('evxD')+'</small>';
+const evAdTxt=()=>'📺 -'+Math.round(EV_AD/6e4)+' '+tr('min');
+function secEvx(){if(!evOn())return '';const x=S.ev.fx,e=ELN[S.ev.el];let h='<div class="xc evx"><div class="xh">🎪 '+tr('evxT').replace('{e}',e)+'</div><small class="d">'+tr('evxD')+evAdD()+'</small>';
  if(x){const l=evxLeft();h+='<div class="xh">'+EVX[x.q].ic+' '+(l>0?tr('expBack')+' '+tt(x.et):'<b class="rdy">'+tr('expRdy')+'</b>')+'</div>'+barT(x.st,x.et)+'<div class="xr">'+tr('expRew')+': 💠 '+EVX[x.q].pt+'</div><div class="xb">'
-  +(l>0?'<button class="b o" data-a="fp">'+evAdTxt()+'</button>':'<button class="b g" data-a="fc">'+tr('claim')+' 💠 '+EVX[x.q].pt+'</button>')+'</div>'}
+  +(l>0?adB('fp',evAdTxt()):'<button class="b g" data-a="fc">'+tr('claim')+' 💠 '+EVX[x.q].pt+'</button>')+'</div>'}
  else h+='<div class="ecs3">'+EVX.map((v,q)=>'<button class="b" data-a="fs" data-q="'+q+'"><b>'+v.ic+' '+fmtT(v.dur)+'</b><br><small>💠 '+v.pt+'</small></button>').join('')+'</div>';
  return h+'</div>'}
-function secEvn(){if(!evOn())return '';const n=S.ev.fn,c=evnCost();let h='<div class="xc evx"><div class="xh">🎪 '+tr('evnT')+'</div><small class="d">'+tr('evnD')+'</small>';
+function secEvn(){if(!evOn())return '';const n=S.ev.fn,c=evnCost();let h='<div class="xc evx"><div class="xh">🎪 '+tr('evnT')+'</div><small class="d">'+tr('evnD')+evAdD()+'</small>';
  if(n){const l=evnLeft();h+='<div class="nr"><i>'+EVN.ic+'</i><div class="nt"><div>'+(l>0?tt(n.et):'<b class="rdy">'+tr('nidRdy')+'</b>')+'</div>'+barT(n.st,n.et)+'<small>'+tr('nidGain')+' 💠 '+EVN.pt+'</small></div>'
-  +(l>0?'<button class="b o" data-a="np2">'+evAdTxt()+'</button>':'<button class="b g" data-a="nc2">'+tr('claim')+'</button>')+'</div>'}
+  +(l>0?adB('np2',evAdTxt()):'<button class="b g" data-a="nc2">'+tr('claim')+'</button>')+'</div>'}
  else h+='<div class="nr"><i>'+EVN.ic+'</i><div class="nt"><div>'+tr('nidTime')+' <b>'+fmtT(EVN.dur)+'</b> · '+tr('nidCost')+' 🪙 '+fmt(c)+'</div><small>'+tr('nidGain')+' 💠 '+EVN.pt+'</small></div><button class="b" data-a="nb2"'+(S.c<c?' disabled':'')+'>'+tr('nidBuy')+'</button></div>';
  return h+'</div>'}
 function secNest(){const mx=nidMax();let h='<div class="dh">'+tr('nidT')+'</div><div class="xc">';
  nidK().forEach(k=>{const d=NID[k],i=S.inc.r.findIndex(n=>n.k===k),g=nidGain(i>=0?S.inc.r[i]:{t:k}); // uovo già nel nido: il premio è quello fissato alla partenza
   if(i>=0){const n=S.inc.r[i],l=nidLeft(n);
    h+='<div class="nr"><i>'+d.ic+'</i><div class="nt"><div>'+(l>0?tt(n.st+nidDur(n.t)):'<b class="rdy">'+tr('nidRdy')+'</b>')+'</div>'+barT(n.st,n.st+nidDur(n.t))+'<small>'+tr('nidGain')+' '+gain(g.c,g.e)+'</small></div>'
-    +(l>0?'<button class="b o" data-a="np" data-i="'+i+'">'+tr('tmSpeed')+'</button>':'<button class="b g" data-a="nc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div>'}
+    +(l>0?adB('np',tr('tmSpeed'),i):'<button class="b g" data-a="nc" data-i="'+i+'">'+tr('claim')+'</button>')+'</div>'}
   else{const c=nidCost(k);
    h+='<div class="nr"><i>'+d.ic+'</i><div class="nt"><div>'+tr('nidTime')+' <b>'+fmtT(nidDur(k))+'</b> · '+tr('nidCost')+' 🪙 '+fmt(c)+'</div><small>'+tr('nidGain')+' '+gain(g.c,g.e)+'</small></div>'
     +'<button class="b" data-a="nb" data-k="'+k+'"'+(S.inc.r.length>=mx||S.c<c?' disabled':'')+'>'+tr('nidBuy')+'</button></div>'}});
@@ -114,11 +117,12 @@ function renderIntro(){setT('introB','<h2>'+tr('introT')+'</h2>'+[1,2,3,4].map(n
 $('tExp').onclick=openTm;$('tmClose').onclick=()=>$('tm').classList.remove('on');
 $('intro').onclick=e=>{if(e.target.id==='introOk'||e.target.id==='intro')$('intro').classList.remove('on')};
 
-// Campanella: il portale web non ha notifiche push, quindi i premi pronti si segnalano dentro il gioco (pallino + messaggio)
+// Campanella: il portale web non ha notifiche push, quindi i premi pronti si segnalano dentro il gioco (pallino + messaggio).
+// Solo dopo lo sblocco delle Avventure: gli ordini si completano già dalle prime unioni, ma prima non c'è un posto dove riscuoterli
 const bellTxt=b=>tr({xb:'expRdy',hb:'nidRdy',ob:'ordRdy',goEv:'evGo',xf:'expRdy',hf:'nidRdy'}[b.a]||'expRdy');
-function drawTimers(){const b=bells();$('tExp').classList.toggle('n',b.length>0);
+function drawTimers(){const on=has('exp'),b=on?bells():[];$('tExp').classList.toggle('n',b.length>0);
  if(R.bell>=0&&b.length>R.bell)toast('🔔 '+bellTxt(b[b.length-1]),1);R.bell=b.length;
- if(R.evNew){R.evNew=0;toast('🎪 '+tr('evNew').replace('{n}',ELN[S.ev.el]+' '+tr('evN'+S.ev.el)),1)}
+ if(R.evNew){R.evNew=0;if(on)toast('🎪 '+tr('evNew').replace('{n}',ELN[S.ev.el]+' '+tr('evN'+S.ev.el)),1)}
  if(R.evEgg){R.evEgg=0;toast(tr('evEggGot'),1)}
  if($('tm').classList.contains('on'))renderTm();renderIntro()}
 
@@ -126,17 +130,17 @@ $('tmB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)retu
  if(a==='ec'){R.expCh=+b.dataset.c;sfx('tap')}
  else if(a==='xs'){const q=+b.dataset.q;if(expStart(q,R.expCh)){R.expCh=-1;sfx('spawn');toast('🧭 '+EXP[q].ic+' '+fmtT(expDur(q)));notify('exp_ready',tr('ntExpT'),tr('ntExpD'),expDur(q)/1000);track('exp_start',{q});save(true)}}
  else if(a==='xc'){const r=expClaim(i);if(r){sfx('claim');toast('🧭 '+gain(r.c,r.e,r.tm)+(r.xp?' · '+r.xp+' XP':''),1);track('exp_claim');prog('exp',1);save(true)}}
- else if(a==='xp')adThen('speed',()=>{if(expSpeed(i))toast('⏩ -20 min')});
+ else if(a==='xp')adThen('speed',()=>{if(expSpeed(i))toast('⏩ -20 '+tr('min'))});
  else if(a==='nb'){if(nidBuy(+b.dataset.k)){sfx('spawn');notify('egg_ready',tr('ntEggT'),tr('ntEggD'),nidDur(+b.dataset.k)/1000);track('egg_start');save(true)}}
  else if(a==='nc'){const r=nidHatch(i);if(r){sfx('new');toast('🥚 '+gain(r.c,r.e),1);track('egg_hatch');save(true)}}
- else if(a==='np')adThen('speed',()=>{if(nidSpeed(i))toast('⏩ -20 min')});
+ else if(a==='np')adThen('speed',()=>{if(nidSpeed(i))toast('⏩ -20 '+tr('min'))});
  else if(a==='oc'){const r=ordClaim(i);if(r){sfx('claim');toast('📜 '+gain(r.c,r.e),1);track('order_done');prog('ord',1);save(true)}}
  else if(a==='fs'){if(evxStart(+b.dataset.q)){sfx('spawn');track('evx_start',{q:+b.dataset.q});save(true)}}
  else if(a==='fc'){const p=evxClaim();if(p){sfx('claim');toast('🎪 💠 +'+p,1);track('evx_claim');save(true)}}
- else if(a==='fp')adThen('speed',()=>{if(evSpeed('fx'))toast('⏩ -5 min')});
+ else if(a==='fp')adThen('speed',()=>{if(evSpeed('fx'))toast('⏩ -5 '+tr('min'))});
  else if(a==='nb2'){if(evnBuy()){sfx('spawn');track('evn_start');save(true)}}
  else if(a==='nc2'){const p=evnClaim();if(p){sfx('new');toast('🎪 💠 +'+p,1);track('evn_claim');save(true)}}
- else if(a==='np2')adThen('speed',()=>{if(evSpeed('fn'))toast('⏩ -5 min')});
+ else if(a==='np2')adThen('speed',()=>{if(evSpeed('fn'))toast('⏩ -5 '+tr('min'))});
  else if(a==='em'){const r=evMile(i);if(r){sfx('win');toast('🎪 '+[r.c?'🪙 +'+fmt(r.c):'',r.e?'🔮 +'+r.e:'',r.t?'🎫 +'+r.t:'',tmN(r.tm)?'📘 +'+r.tm:'',r.boost?'⚡x2 '+r.boost+'m':'',r.egg?'🥚':''].filter(Boolean).join(' · '),1);track('event_mile',{i});save(true)}}
  else if(a==='eb'){if(evBuy(i)){sfx('claim');track('event_buy',{i});draw();save(true)}}
  renderTm();ui()};

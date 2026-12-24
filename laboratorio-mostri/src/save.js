@@ -10,11 +10,16 @@ import {ulMigrate} from './game/unlocks.js';
 // e, quando il cloud riesce, cancella la copia locale con la stessa chiave. localStorage diretto solo se il Bridge non c'è (offline).
 const brSt=()=>R.inited&&window.bridge&&window.bridge.storage&&typeof window.bridge.storage.set==='function'?window.bridge.storage:null;
 function save(force){if(!R.loaded)return; // prima di load() S è lo stato vuoto: non deve sovrascrivere il salvataggio vero
+ if(window.__dead&&!window.__ready)return; // avvio fallito (schermata d'errore): lo stato in memoria non è affidabile
  const st=brSt();if(st&&!R.rd)return; // piattaforma non ancora letta (lenta o in errore): scrivere ora cancellerebbe i progressi veri
  if(st&&!force&&Date.now()-R.lastB<10000)return; // sulla piattaforma ogni 10s (e subito quando serve)
  S.ls=Date.now();const j=JSON.stringify(S);
- if(st){R.lastB=S.ls;try{Promise.resolve(st.set(K,j)).catch(()=>{})}catch(e){}return}
+ if(st){R.lastB=S.ls;let p;try{p=Promise.resolve(st.set(K,j))}catch(e){p=Promise.reject(e)}p.catch(()=>{});return p}
  try{localStorage.setItem(K,j)}catch(e){}}
+// Per gli acquisti: salva e aspetta che il salvataggio sia arrivato. set() dell'SDK lo mette solo in coda (lo spedisce fino a 5s dopo), flush() lo spedisce
+// subito. Restituisce false se non arriva entro 8s
+async function saveSure(){const st=brSt(),p=save(true);if(!st)return true;if(!p)return false; // piattaforma non ancora letta: non si è salvato niente
+ try{await lim(p,8000);if(typeof st.flush==='function')await lim(Promise.resolve(st.flush()),8000);return true}catch(e){return false}}
 const parse=r=>{try{return typeof r==='string'?JSON.parse(r):r||null}catch(e){return null}},
  lim=(p,ms)=>Promise.race([p,sleep(ms).then(()=>{throw 0})]); // errore se non risponde entro ms
 // La piattaforma non ha risposto in tempo: il gioco è già partito, ma si riprova a leggere finché non ci riesce e intanto save() non scrive.
@@ -54,4 +59,4 @@ async function load(got){const c=[],st=brSt();
   // Spedizioni e uova hanno un orario di fine: a gioco chiuso restano pronte da riscuotere. Il campione dell'evento scorre dall'ultimo salvataggio (col tetto offline); gli ordini scaduti si chiudono.
   R.lastO=Math.min(num0(S.ls),Date.now());ulMigrate();dayCheck();timersTick()}
   else{R.lastO=Date.now();dayCheck();timersTick()}}
-export {save,load,lateLoad,sanitize};
+export {save,saveSure,load,lateLoad,sanitize};

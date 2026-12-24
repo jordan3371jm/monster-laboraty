@@ -24,8 +24,8 @@ import {track} from '../analytics.js';
 import {metaLang,metaUi} from './meta.js';
 import * as Mt from '../game/meta.js';
 import * as Ul from '../game/unlocks.js';
-import {banner,bannerMenu} from '../platform.js';
-import {offerCheck} from './shop.js';
+import {adOk,banner,bannerGap} from '../platform.js';
+import {shopName,shopOn,shopUi} from './shop.js';
 
 // ---- Sblocchi a obiettivi (game/unlocks.js): all'inizio c'è solo il laboratorio, il resto si apre raggiungendo dei traguardi.
 // Ogni sblocco ha una finestra «Nuova funzione!»; le schede ancora chiuse restano visibili con il lucchetto e dicono cosa serve.
@@ -33,11 +33,12 @@ const UIC={day:['tDaily','tMis'],col:['tCol'],tr:['tTr'],exp:['tExp'],por:['tPor
 const NAVK={1:'bat',2:'ups'},UPI=['🧪','🏷️','😴','⏱️','➕','🐣','🆙','🌙'];
 const rqTxt=r=>r.m?tr('rq_m').replace('{n}',r.m+' '+E[r.m-1]):r.s?tr('rq_s').replace('{n}',r.s):r.c?tr('rq_c').replace('{n}',fmt(r.c)):tr('rq_p');
 const ulName=k=>k[0]==='u'&&k.length===2?tr(k):tr('ul_'+k);
-function gate(){Ul.ulMigrate();const tut=S.tut>=3,on=k=>tut&&Ul.has(k);
- for(const u of Ul.ulCheck()){if(u.up!==undefined)toast(tr('ulNew').replace('{n}',tr('u'+u.up)),1);else R.ulq.push(u.k)}
+function gate(){Ul.ulMigrate();const tut=S.tut>=3,ads=adOk(),on=k=>tut&&Ul.has(k)&&(k!=='ads'||ads); // senza video niente pulsanti dei Boost, e il loro sblocco non apre la finestra
+ for(const u of Ul.ulCheck()){if(u.up!==undefined)toast(tr('ulNew').replace('{n}',tr('u'+u.up)),1);else if(u.k!=='ads'||ads)R.ulq.push(u.k)}
  if(R.ulq.length&&!R.ulT&&!$('ulp').classList.contains('on'))R.ulT=setTimeout(openUl,900); // dopo la scheda del mostro nuovo
  for(const k in UIC)for(const id of UIC[k])$(id).style.display=on(k)?'':'none';
- const shop=tut&&Ul.has('ups');$('tShop').style.display=shop?'':'none'; // negozio sempre visibile dopo lo sblocco dei Potenziamenti
+ const shop=tut&&Ul.has('ups')&&shopOn();$('tShop').style.display=shop?'':'none'; // negozio dopo lo sblocco dei Potenziamenti, se dentro c'è qualcosa
+ {const [ic,t,n]=shopName();txt('shopT',ic+' '+t);const b=$('tShop'),k=ic+n;if(b._n!==k){b._n=k;b.firstElementChild.textContent=ic;b.querySelector('span').textContent=n}} // «🛒 Negozio», o «🎫 Gratis» se non c'è niente in vendita
  $('tools').style.display=shop||['day','col','tr','exp','por','pas'].some(on)?'':'none';
  $('tools').dataset.n=[...$('tools').children].filter(e=>e.style.display!=='none').length; // tante icone: il CSS le stringe perché le etichette ci stiano
 $('nav').style.display=tut?'':'none';
@@ -56,15 +57,19 @@ $('nav').style.display=tut?'':'none';
 const UGO={ups:()=>{R.tabGo=0;openUps()},pr:()=>{R.tabGo=2;openUps()},bat:()=>show(1),fm:()=>show(1),tow:()=>show(1),inv:()=>show(1),
  day:()=>$('tDaily').click(),col:()=>$('tCol').click(),tr:()=>$('tTr').click(),por:()=>$('tPor').click(),pas:()=>$('tPas').click(),
  exp:()=>{if(!S.introSeen){S.introSeen=1;openIntro()}else $('tExp').click()}};
+// Questa finestra e quella dell'offerta si aprono da sole mentre si gioca: per 600 ms ignorano i tocchi, che erano per il gioco sotto
+// (chi toccava in fretta le chiudeva senza averle viste)
+const ulShow=h=>{setT('ulpB',h);R.ulAt=Date.now();$('ulp').classList.add('on');sfx('new')};
+$('ulp').addEventListener('click',e=>{if(Date.now()-R.ulAt<600)e.stopImmediatePropagation()},true);
 // ogni sblocco dà anche un premio: 10 minuti di guadagni e 1 biglietto (consegnati subito)
 function openUl(){R.ulT=0;const k=R.ulq.shift();if(!k)return;const u=Ul.UL.find(x=>x.k===k),c=rBase()*2;give(c,0);Mt.addT(1);
- setT('ulpB','<div class="ulc"><small>'+tr('ulT')+'</small><i>'+u.ic+'</i><b>'+ulName(k)+'</b><p>'+tr('uld_'+k)+'</p><div class="ulr">🎁 '+tr('ulRew')+': 🪙 +'+fmt(c)+' · 🎫 +1</div><button class="b g" data-a="go" data-k="'+k+'">'+tr('ulGo')+'</button></div>');
- $('ulp').classList.add('on');sfx('new');track('unlock_'+k)}
+ ulShow('<div class="ulc"><small>'+tr('ulT')+'</small><i>'+u.ic+'</i><b>'+ulName(k)+'</b><p>'+tr('uld_'+k)+'</p><div class="ulr">🎁 '+tr('ulRew')+': 🪙 +'+fmt(c)+' · 🎫 +1</div><button class="b g" data-a="go" data-k="'+k+'">'+tr('ulGo')+'</button></div>');
+ track('unlock_'+k)}
 $('ulp').onclick=e=>{const b=e.target.closest('[data-a=go]');if(!b&&e.target.id!=='ulp')return;$('ulp').classList.remove('on');
  if(b&&UGO[b.dataset.k])UGO[b.dataset.k]();if(R.ulq.length)R.ulT=setTimeout(openUl,500)};
 const xf=v=>v<100?v.toFixed(2):fmt(v);
 // Valore attuale accanto alla descrizione dei potenziamenti (così si vede quanto danno)
-const upNow=(k,l)=>k==='l'?' · ×'+(1+LAB_UP*l).toFixed(2):k==='d'?' · -'+Math.round((1-Math.pow(1-DISC_UP,l))*100)+'%':k==='o'?' · '+Math.round(offRate()*100)+'% offline':k==='f'&&S.ae?' · '+eggInt().toFixed(1)+'s':k==='n'?' · '+Math.round(offAutoInt()/6)/10+' min':'';
+const upNow=(k,l)=>k==='l'?' · ×'+(1+LAB_UP*l).toFixed(2):k==='d'?' · -'+Math.round((1-Math.pow(1-DISC_UP,l))*100)+'%':k==='o'?' · '+Math.round(offRate()*100)+'% '+tr('offl'):k==='f'&&S.ae?' · '+eggInt().toFixed(1)+'s':k==='n'?' · '+Math.round(offAutoInt()/6)/10+' '+tr('min'):'';
 
 const mmss=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function ui(){const b=Date.now()<S.boost;
@@ -77,7 +82,8 @@ function ui(){const b=Date.now()<S.boost;
  // Incubatrice automatica: si sblocca per sempre con AE_COST Essenze, poi i livelli (-0,5s ciascuno) si comprano con le monete
  if(!S.ae){setT('aeB',`<i>🐣</i><span><b>${tr('aeT')}</b><small>${tr('aeD')}</small></span><strong>🔮 ${AE_COST}</strong>`);$('aeB').disabled=S.ess<AE_COST}
  if(!S.am){setT('amB',`<i>🔄</i><span><b>${tr('amT')}</b><small>${tr('amD')}</small></span><strong>🔮 ${AM_COST}</strong>`);$('amB').disabled=S.ess<AM_COST}
- {const l=Math.ceil((S.amAd-Date.now())/1000);$('a3').style.display=S.am?'none':'';setT('a3',l>0?'🔄 '+mmss(l):tr('a3'))}
+ // Boost con un video: nella prima riga che cosa danno, nella seconda per quanto (o quanto vale); «Unione automatica» in corso mostra il tempo che resta
+ {const l=Math.ceil((S.amAd-Date.now())/1000),m5='5 '+tr('min'),vb=(i,d)=>setT('a'+i,'<b>'+tr('a'+i)+'</b><small>'+d+'</small>');vb(1,m5);vb(2,'+'+m5+' 🪙');vb(3,l>0?'⏳ '+mmss(l):m5);$('a3').style.display=S.am?'none':''}
  const ma=S.am,cdl=Math.ceil((R.mallT-Date.now())/1000);$('mall').style.display=ma?'block':'none';setT('mall',tr('mall')+(cdl>0?' '+cdl+'s':''));$('mall').disabled=cdl>0;
  UP.forEach((u,i)=>{const l=S.up[u.k],m=l>=u.max,c=u.cost(l);
  setT('u'+i,`<i>${UPI[i]}</i><span><b>${tr('u'+i)} <em>${tr('lvl')} ${l}</em></b><small>${tr('u'+i+'d')}${upNow(u.k,l)}${u.k==='a'?' · '+amInt()+'s':''}${u.k==='m'?' · ≤ '+tr('lvl')+' '+amMax():''}</small></span><strong>${m?tr('max'):'🪙 '+fmt(c)}</strong>`);$('u'+i).disabled=m||S.c<c;$('u'+i).classList.toggle('mx',m)});
@@ -92,12 +98,12 @@ function ui(){const b=Date.now()<S.boost;
  if($('set').classList.contains('on'))renderSet();if($('stat').classList.contains('on'))renderStats();
  if($('ups').classList.contains('on'))upsTabs();if($('sqp').classList.contains('on'))renderSq(); // la squadra segue le unioni fatte intanto
  setT('tMute',S.sfxOn||S.musOn?'🔊':'🔇');if($('labV').classList.contains('on'))hint();
- drawTimers();drawB();renderGoal();gate();metaUi();offerCheck();
- banner(!!document.querySelector('#ups.on,.ov.on:not(#ulp):not(#pull):not(#wb):not(#intro)'));$('app').classList.toggle('bnm',bannerMenu()&&innerHeight>innerWidth)}
+ drawTimers();drawB();renderGoal();gate();metaUi();shopUi();
+ banner(!!document.querySelector('#ups.on,.ov.on:not(#ulp):not(#pull):not(#wb):not(#intro)'));$('app').classList.toggle('bnm',bannerGap())}
 // Testo «🎁 Missioni» → icona sopra ed etichetta sotto (pulsanti in alto e barra di navigazione)
 const lbl=(id,t)=>{$(id).querySelector('span').textContent=String(t).replace(/^\S+\s/,'')};
-function applyLang(){document.documentElement.lang=R.lang;document.title=tr('gameT');$('a1').textContent=tr('a1');$('a2').textContent=tr('a2');lbl('n0',tr('n0'));lbl('n1',tr('n1'));lbl('n2',tr('n2'));
- lbl('tPor',tr('lb_por'));lbl('tShop',tr('lb_shop'));$('shopT').textContent='🛒 '+tr('shopT');$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
+function applyLang(){document.documentElement.lang=R.lang;document.title=tr('gameT');lbl('n0',tr('n0'));lbl('n1',tr('n1'));lbl('n2',tr('n2'));
+ lbl('tPor',tr('lb_por'));$('shopClose').textContent=tr('close');lbl('tPas',tr('lb_pas'));lbl('tExp',tr('lb_exp'));$('upsT').textContent=tr('ups');$('closeUps').textContent=tr('close');
  $('sqT').textContent=tr('sqT');$('sqClose').textContent=tr('close');lbl('tTr',tr('trb'));$('trT').textContent=tr('trT');$('trClose').textContent=tr('close');
  lbl('tDaily',tr('dly'));lbl('tMis',tr('lb_mis'));$('misT').textContent='📋 '+tr('misT');$('misClose').textContent=tr('close');lbl('tCol',tr('lb_col'));$('dT').textContent=tr('dT');$('cT').textContent=tr('colT');$('dClose').textContent=tr('close');$('cClose').textContent=tr('close');
  $('tmT').textContent=tr('introT');$('tmClose').textContent=tr('close');$('tExp').title=tr('expT');
@@ -136,4 +142,4 @@ $('tMute').onclick=()=>{const on=!(S.sfxOn||S.musOn);S.sfxOn=S.musOn=on?1:0;actx
 $('n0').onclick=()=>show(0);$('n1').onclick=navGo(1,()=>show(1));$('n2').onclick=navGo(2,openUps);
 $('closeUps').onclick=()=>$('ups').classList.remove('on');
 hold('ups','.b[id^=u]');hold('upsBat','[data-k]'); // tenere premuto un potenziamento compra più livelli di fila
-export {ui,applyLang,show,rqTxt,ulName};
+export {ui,applyLang,show,rqTxt,ulName,ulShow};

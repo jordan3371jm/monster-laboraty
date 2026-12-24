@@ -20,26 +20,26 @@ import {initShop} from './ui/shop.js';
 import './style.css';
 import {initCoins} from './ui/coin.js';
 import {initMonsters} from './ui/monsters.js';
-import {bootProgress,preWait,preload} from './preload.js';
+import {bootProgress,bootShow,preWait,preload} from './preload.js';
 import {ch as chState,form} from './game/meta.js';
 
-// Le immagini iniziano a caricarsi subito, in parallelo all'avvio del Bridge e al caricamento del salvataggio
-preload();initMonsters();initCoins();
+initMonsters();initCoins();
 
 // Salvataggio periodico e sincronizzazione audio
 setInterval(()=>save(),5000);
 addEventListener('visibilitychange',()=>{if(document.hidden){ordersExpire();save(true)}else drawTimers();aSync();syncPlay()});
-addEventListener('pointerdown',()=>{R.lastTap=Date.now();actx();aSync()});
+addEventListener('pointerdown',()=>{R.lastTap=R.press=Date.now();actx();aSync()});
+// R.press = da quando il dito è giù (0 = nessuno). Niente pointercancel: arriva quando si comincia a scorrere una lista, con il dito ancora giù
+for(const e of ['pointerup','touchend','touchcancel'])addEventListener(e,()=>{R.lastTap=Date.now();R.press=0});
 // Regole delle piattaforme: niente menu del tasto destro, niente zoom (pizzico, Ctrl+rotella) e i tasti non fanno scorrere la pagina
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 for(const e of ['gesturestart','gesturechange'])addEventListener(e,ev=>ev.preventDefault());
 // (la barra spaziatrice su un pulsante selezionato con Tab invece lo deve premere)
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeTop();return}
- const el=e.target;if(e.key===' '&&el.closest&&el.closest('button'))return;
+addEventListener('keydown',e=>{const el=e.target;if(e.key===' '&&el.closest&&el.closest('button'))return;
  if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key)&&!/INPUT|TEXTAREA/.test(el.tagName))e.preventDefault()});
-// PC: Esc, o un clic sullo sfondo scuro intorno alla finestra, chiude quella più in alto. Si preme il suo stesso pulsante di chiusura,
-// così valgono le stesse regole (premio del bentornato riscosso, evocazione rivelata, sblocco successivo in coda…)
+// PC: un clic sullo sfondo scuro intorno alla finestra chiude quella più in alto. Niente tasto Esc: Playgama lo vieta (1.5.2), serve al browser
+// per uscire dallo schermo intero. Si preme il suo stesso pulsante di chiusura, così valgono le stesse regole (premio del bentornato riscosso, evocazione rivelata, sblocco successivo in coda…)
 const TOPW=[['ulp','#ulp'],['pull','#pull [data-a=ok]'],['wb','#wb [data-a=wc]'],['intro','#introOk']];
 function closeTop(){for(const[id,q]of TOPW)if($(id).classList.contains('on')){const b=document.querySelector(q);if(b)b.click();return}
  const o=[...document.querySelectorAll('.ov.on,#ups.on')].pop(),b=o&&o.querySelector(':scope>button.b:last-child');if(b)b.click()}
@@ -47,7 +47,7 @@ $('app').addEventListener('click',e=>{if(e.target===e.currentTarget)closeTop()})
 // L'app (o il browser del telefono) può chiudere la pagina senza visibilitychange: salvo anche qui
 for(const e of ['pagehide','freeze','beforeunload'])addEventListener(e,()=>save(true));
 
-// Il Bridge è caricato async: lo aspetto al massimo 5s (subito se il caricamento fallisce, es. offline) e initialize() al massimo 6s.
+// Prima il Bridge, poi il gioco: lo aspetto al massimo 5s (subito se il caricamento fallisce, es. offline) e initialize() al massimo 6s.
 // Se arriva più tardi (rete lenta, app di Playgama) non lo perdo: lateBridge() lo collega appena c'è e recupera il salvataggio della piattaforma.
 const waitBridge=ms=>new Promise(res=>{if(window.bridge)return res(true);if(window.__bridgeFail||!document.querySelector('script[src*="playgama"]'))return res(false);const t0=Date.now(),iv=setInterval(()=>{if(window.bridge||window.__bridgeFail||Date.now()-t0>ms){clearInterval(iv);res(!!window.bridge)}},50)});
 let initP=null;
@@ -74,7 +74,7 @@ const whenFree=(f,ms,n=85)=>setTimeout(()=>{if(document.querySelector('.ov.on,#u
 async function boot(){
  try{if(await waitBridge(5000)){initP=Promise.resolve(window.bridge.initialize());
   await Promise.race([initP,sleep(6000).then(()=>{throw 0})]);hookBridge();R.lang=pickLang(window.bridge.platform.language)}}catch(e){}
- if(!R.inited)R.lang=pickLang(navigator.language); // lingua del dispositivo se supportata, altrimenti inglese
+ bootShow();preload(); // solo ora si vede e si carica qualcosa del gioco. Senza Bridge la lingua resta l'inglese: mai quella del browser (3.4.2)
  try{await load();R.loaded=true;R.lastT=Math.min(S.ls,Date.now());initAnalytics();
   if(LANGS.includes(S.lp))R.lang=S.lp; // lingua scelta nelle impostazioni
   redraw();setInterval(tick,250);
@@ -89,5 +89,7 @@ async function lateBridge(){const t0=Date.now();
  while(!window.bridge&&!window.__bridgeFail&&Date.now()-t0<60000)await sleep(1000);
  if(!window.bridge||R.inited)return;
  try{await (initP||window.bridge.initialize())}catch(e){return}
- hookBridge();ready()}
+ hookBridge();bootProgress(1,1);
+ if(!LANGS.includes(S.lp)){R.lang=pickLang(window.bridge.platform.language);applyLang();tutDraw()} // finora il gioco era in inglese
+ ready()}
 boot().catch(e=>{console.error(e);if(window.__fatal)window.__fatal(e)});

@@ -22,7 +22,7 @@ function ulCheck(){if(S.tut<3)return[];const out=[];
  for(const u of UL)if(!has(u.k)&&rqP(u)>=1){S.ul.push(u.k);out.push({k:u.k,ic:u.ic})}
  UPL.forEach((r,i)=>{if(r&&!has('u'+i)&&rqP(r)>=1){S.ul.push('u'+i);out.push({k:'u'+i,up:i})}});
  return out}
-const ulNext=()=>UL.find(u=>!has(u.k));
+const ulNext=skip=>UL.find(u=>!has(u.k)&&u.k!==skip); // skip = sblocco da non proporre (i Boost dove non ci sono video)
 // Salvataggi delle versioni precedenti (senza il segno 'v2'): chi aveva già fatto un'Evocazione oscura o era oltre il
 // livello 15 trovava tutto aperto e così resta; per gli altri contano i requisiti (chi li ha già raggiunti li trova aperti).
 function ulMigrate(){if(has('v2'))return;
