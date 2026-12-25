@@ -720,6 +720,10 @@ for(const [v,n] of [['x',0],[7,0],[-1,0],[null,0],[1.5,0],[2,2]]){const t=await 
  await t.arriva('scene2-oro');ok(t.attr()==='oro','…e lo sfondo cambia quando è arrivato');t.click(b(2));t.click(b(0));await t.adv(50);ok(t.attr()==='cartone','ritorno al Cartone: subito, è già in memoria');await t.arriva('scene2-neon');ok(t.attr()==='cartone','uno scenario arrivato tardi non copre l\'ultima scelta');
  const n=await mk({look:2,wd:3});ok(/scene3-neon/.test(n.sc())&&!/scene3(,|$)/.test(n.sc()),'avvio in Neon nel mondo 3: si scarica scene3-neon e non quello normale ('+n.sc()+')');
  const css=t.w.document.documentElement.outerHTML;const manca=[];for(const l of ['oro','neon'])for(const w of ['','2','3']){if(!css.includes('scene'+w+'-'+l+'.webp')||!fs.existsSync(P+'/public/scene'+w+'-'+l+'.webp'))manca.push(w+l)}ok(!manca.length,'uno scenario per ogni mondo e stile '+manca);ok(![t,n].some(x=>x.errs.length),'scenari: nessun errore JS '+[t,n].flatMap(x=>x.errs).slice(0,2))}
+// vittoria e sconfitta: l'ultimo numero del danno non resta dietro alla scritta
+for(const [st,c,n] of [[9,'w','vittoria'],[14,'l','sconfitta']]){const t=await boot({...base,st,bs:40,introSeen:1,fm:1});await t.adv(600);t.click(t.$('n1'));let v=0,colpi=0,sopra=0;const num=()=>t.qa('#arena .dm').filter(e=>!/\bsp\b/.test(e.className)).length;
+ for(let k=0;k<900&&v<3;k++){await t.adv(50);if(t.q('#arena .say.'+c)){if(colpi){v++;sopra+=num()}}else if(!t.q('#arena .say'))colpi+=num()}
+ ok(v===3&&colpi>0&&!sopra,'battaglia, '+n+': la scritta non si sovrappone ai numeri del danno ('+[v,colpi,sopra]+')')}
 // pallino sulle impostazioni finché non le si apre una volta: così si scopre che lo stile si può scegliere. Non durante i primi passi
 {const punto=t=>t.$('tSet').classList.contains('n')&&!!t.q('#tSet .dot'),apri=async s=>{const t=await boot({...base,introSeen:1,...s});await t.adv(1200);return t};
  const t=await apri({});ok(punto(t),'stile mai visto: pallino sulle impostazioni');t.click(t.$('tSet'));await t.adv(400);ok(!punto(t)&&t.S().lookN===1,'…aperte una volta, sparisce');const u=await apri(t.S());ok(!punto(u),'…e non torna più');

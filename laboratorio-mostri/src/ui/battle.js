@@ -30,7 +30,8 @@ const bs=n=>{if(!document.querySelector('.ov.on,#ups.on'))sfx(n)};
 const eName=s=>{const x=eEmo(s);return typeof x==='string'&&x[0]==='@'?cName(x.slice(1)):''};
 // Scritta grande nell'arena (vittoria, sconfitta, arriva il boss): sostituisce i messaggi che prima coprivano anche gli altri pannelli.
 // Se si sta guardando un'altra schermata la battaglia va avanti in silenzio: cambia solo il numero del livello in alto.
-function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),c==='a'?2500:1700)}
+// Alla fine dello scontro (w, l) spariscono anche i numeri dei danni: stanno nello stesso punto e rendevano illeggibile la scritta.
+function say(h,c){if(!onB())return;const o=$('arena').querySelector('.say');if(o)o.remove();if(c==='w'||c==='l')$('arena').querySelectorAll('.dm:not(.sp)').forEach(e=>e.remove());const e=document.createElement('div');e.className='say '+c;e.innerHTML=h;$('arena').appendChild(e);setTimeout(()=>e.remove(),c==='a'?2500:1700)}
 // Avviso del colpo del boss (.say.a): resta pieno al centro finché il colpo arriva o lo si schiva (lo toglie drawB, o subito chi tocca).
 // Prima volava via come i numeri dei danni: si leggeva per un decimo di secondo, mentre per schivare ce ne sono SLAM_W
 const noAv=()=>{const a=$('arena').querySelector('.say.a');if(a)a.remove()};
