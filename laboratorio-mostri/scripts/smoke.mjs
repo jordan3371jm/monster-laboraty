@@ -587,7 +587,7 @@ for(const [nome,vd,pay,col,re] of [['solo i video',true,false,3,/^(?!.*subito).*
 {const s=[...fs.readFileSync(P+'/dist/index.html','utf8').matchAll(/<script\b([^>]*)>/g)].map(m=>m[1]);
  ok(/bridge\.playgama\.com/.test(s[0])&&!/async|defer/.test(s[0]),'il Bridge è il primo script della pagina, caricato normalmente');}
 {const t=await boot({...base},{bridge:true,nav:'en-US',bx:(calls,w)=>({initialize:()=>new Promise(r=>w.setTimeout(()=>{calls.push('pronto');r()},2000)),setGameLoadingProgress:v=>{calls.push('car:'+v)}})});
- const seen=()=>{const b=t.q('#boot .bt-in');return !!b&&t.w.getComputedStyle(b).visibility!=='hidden'};
+ const seen=()=>{const b=t.q('#boot .bt-in');return !!b&&t.w.getComputedStyle(b).display!=='none'};
  ok(t.calls.length===0&&!!t.q('#boot .bt-in')&&!seen(),'avvio: finché il Bridge non è pronto non si vede nulla del gioco');
  await t.adv(1700);ok(seen()&&/LABORATORIO.*MOSTRI/.test(t.$('bootT').textContent)&&/Caricamento/.test(t.$('bootPct').textContent),'avvio: poi compare la schermata di caricamento, nella lingua della piattaforma');
  await t.adv(3000);const c=t.calls,i=c.findIndex(x=>x.startsWith('car:'));
@@ -720,6 +720,9 @@ for(const [v,n] of [['x',0],[7,0],[-1,0],[null,0],[1.5,0],[2,2]]){const t=await 
  await t.arriva('scene2-oro');ok(t.attr()==='oro','…e lo sfondo cambia quando è arrivato');t.click(b(2));t.click(b(0));await t.adv(50);ok(t.attr()==='cartone','ritorno al Cartone: subito, è già in memoria');await t.arriva('scene2-neon');ok(t.attr()==='cartone','uno scenario arrivato tardi non copre l\'ultima scelta');
  const n=await mk({look:2,wd:3});ok(/scene3-neon/.test(n.sc())&&!/scene3(,|$)/.test(n.sc()),'avvio in Neon nel mondo 3: si scarica scene3-neon e non quello normale ('+n.sc()+')');
  const css=t.w.document.documentElement.outerHTML;const manca=[];for(const l of ['oro','neon'])for(const w of ['','2','3']){if(!css.includes('scene'+w+'-'+l+'.webp')||!fs.existsSync(P+'/public/scene'+w+'-'+l+'.webp'))manca.push(w+l)}ok(!manca.length,'uno scenario per ogni mondo e stile '+manca);ok(![t,n].some(x=>x.errs.length),'scenari: nessun errore JS '+[t,n].flatMap(x=>x.errs).slice(0,2))}
+// regola Playgama (Required steps, 2): prima il Bridge. Finché non è pronto la pagina non chiede immagini né caratteri (un <img> nascosto si scarica lo stesso, e così il carattere di un testo solo invisibile)
+{const w=new JSDOM(html,{pretendToBeVisual:true}).window,d=w.document,b=d.getElementById('boot'),v=()=>w.getComputedStyle(b.querySelector('.bt-in')).display;const prima=v();b.classList.add('on');
+ ok(d.querySelectorAll('img[src],link[rel=preload],video,audio').length===0&&prima==='none'&&v()==='flex','prima del Bridge la pagina non scarica niente del gioco ('+[d.querySelectorAll('img[src]').length,prima,v()]+')')}
 // vittoria e sconfitta: l'ultimo numero del danno non resta dietro alla scritta
 for(const [st,c,n] of [[9,'w','vittoria'],[14,'l','sconfitta']]){const t=await boot({...base,st,bs:40,introSeen:1,fm:1});await t.adv(600);t.click(t.$('n1'));let v=0,colpi=0,sopra=0;const num=()=>t.qa('#arena .dm').filter(e=>!/\bsp\b/.test(e.className)).length;
  for(let k=0;k<900&&v<3;k++){await t.adv(50);if(t.q('#arena .say.'+c)){if(colpi){v++;sopra+=num()}}else if(!t.q('#arena .say'))colpi+=num()}
