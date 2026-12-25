@@ -18,4 +18,8 @@ ok(new Set(LOOKS.map(s=>iconSVG('gift',s))).size===3,'i tre stili sono davvero d
 // fogli dei mostri: WebP 8×5 con una casella quadrata per mostro
 const dim=f=>{if(!existsSync(f))return[0,0];const b=readFileSync(f),k=b.toString('latin1',12,16);return k==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:k==='VP8 '?[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]:[0,0]};
 for(const st of LOOKS){const [w,h]=dim(join(P,'public/mon/'+st+'.webp'));ok(w>=8*192&&w/8===h/5&&8*5>=MAXT,'mostri in stile '+st+': foglio '+w+'×'+h+' con posto per '+MAXT)}
+// ritratti di campioni, nemici e boss (public/m): nessuno semitrasparente. La trasparenza sta nel pezzo ALPH del WebP (compresso come un'immagine a sé):
+// con Python e Pillow lo controlla scripts/corpi.py; dove non ci sono si salta
+{const {spawnSync}=await import('node:child_process'),r=spawnSync('python3',['-I',join(P,'scripts/corpi.py'),'--controlla'],{encoding:'utf8'});
+ if(r.error||/ModuleNotFoundError/.test(r.stderr||''))console.log('– ritratti semitrasparenti: controllo saltato (servono python3, numpy e Pillow)');else ok(r.status===0,'ritratti di campioni, nemici e boss: '+r.stdout.trim())}
 process.exit(fails?1:0);
