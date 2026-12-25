@@ -10,7 +10,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#07040f}
 .til.big::before{content:'';position:absolute;inset:-34%;background:radial-gradient(circle,#ffe27acc,#ffb52e55 45%,transparent 68%)}
 .sg{position:relative;z-index:3;width:calc(var(--k)*.42);height:calc(var(--k)*.42);margin:0 calc(var(--k)*-.13);flex:none;border-radius:50%;display:grid;place-items:center;border:calc(var(--k)*.035) solid #fff;box-shadow:0 calc(var(--k)*.04) calc(var(--k)*.08) #0009}
 .sg svg{width:62%}.piu{background:linear-gradient(#b98bff,#7a34ee)}.fre{background:linear-gradient(#9cf05c,#3f9c1a);width:calc(var(--k)*.5);height:calc(var(--k)*.5)}
-/* con ?st=1 il mostro nuovo compare nei tre stili del gioco: la stessa casella tagliata in tre fette */
+/* il mostro nuovo compare nei tre stili del gioco: la stessa casella tagliata in tre fette (con ?st=0 resta intero, in Cartone) */
 .tri span{position:absolute;left:50%;top:50%;width:136%;height:136%;translate:-50% -50%}.tri span iframe{width:100%;height:100%}
 .tri .o{clip-path:polygon(0 0,43.5% 0,33.5% 100%,0 100%)}.tri .a{clip-path:polygon(43.5% 0,68% 0,58% 100%,33.5% 100%)}.tri .n{clip-path:polygon(68% 0,100% 0,100% 100%,58% 100%)}
 .tri .cut{position:absolute;inset:0;width:100%;height:100%;z-index:2}
@@ -48,7 +48,7 @@ if(q.get('xmas')){document.getElementById('c').classList.add('xm');document.quer
  const cv=document.getElementById('sn'),W=cv.width=innerWidth,H=cv.height=innerHeight,g=cv.getContext('2d');let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;
  for(let i=0;i<Math.round(W*H/9000);i++){const x=R()*W,y=R()*H,s=(R()*2.2+.8)*Math.min(W,H)/700;const gr=g.createRadialGradient(x,y,0,x,y,s*2);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,s*2,0,6.3);g.fill()}}
 const L={h:{cta:[84,87],hand:[93.4,89],merge:[2,76.5]},q:{cta:[74.5,90.5],hand:[90,92],merge:[2.5,80]},v:{cta:[50,94.2],hand:[73.5,93.1],merge:[50,74.4,'c']}}[F];
-const T=(t,st,c='',r=0)=>`<div class="til ${c}"><iframe src="casella.html?t=${t}&s=${st}&r=${r}"></iframe></div>`,ST=q.get('st'),A=+(q.get('m')||10),B=A+1,R=t=>{const k=(t-1)%13;return k<4?0:k<8?1:k<11?2:3},RA=R(A),RB=R(B); // m = livello dei due mostri che si uniscono
+const T=(t,st,c='',r=0)=>`<div class="til ${c}"><iframe src="casella.html?t=${t}&s=${st}&r=${r}"></iframe></div>`,ST=q.get('st')!=='0',A=+(q.get('m')||10),B=A+1,R=t=>{const k=(t-1)%13;return k<4?0:k<8?1:k<11?2:3},RA=R(A),RB=R(B); // m = livello dei due mostri che si uniscono
 document.getElementById('x').innerHTML=`<div class="abs merge" style="left:${L.merge[0]}vw;top:${L.merge[1]}vh;${L.merge[2]?'translate:-50% 0;':''}">
  ${T(A,'cartone','',RA)}<div class="sg piu"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>${T(A,'cartone','',RA)}
  <div class="sg fre"><svg viewBox="0 0 20 20"><path d="M2 10h13M10 4l6 6-6 6" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
