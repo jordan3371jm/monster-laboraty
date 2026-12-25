@@ -21,7 +21,9 @@ let look='';const used=new Set(['lock','spark']),tag=document.createElement('sty
 const iconURI=(n,st)=>'url("data:image/svg+xml,'+encodeURIComponent(iconSVG(n,st||look))+'")',rule=n=>'.i-'+n+'{background-image:'+iconURI(n)+'}';
 function use(n){if(used.has(n))return;used.add(n);if(look)tag.sheet.insertRule(rule(n),tag.sheet.cssRules.length)}
 function iconLook(st){look=st;tag.textContent=':root{--ic-lock:'+iconURI('lock')+';--ic-spark:'+iconURI('spark')+'}\n'+[...used].map(rule).join('\n')}
+// Icona già pronta come HTML, per le scintille: niente passaggio dall'osservatore (se ne creano tante insieme) e niente carattere nascosto
+const icoHTML=e=>{const n=EMO[e];use(n);return'<x-ico class="ic i-'+n+'" aria-hidden="true"></x-ico>'};
 function initIcons(){document.head.appendChild(tag);fixEl(document.body);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixText(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?fixText(n):fixEl(n))}})
   .observe(document.body,{subtree:true,childList:true,characterData:true})}
-export {initIcons,iconLook,iconURI};
+export {initIcons,iconLook,iconURI,icoHTML};

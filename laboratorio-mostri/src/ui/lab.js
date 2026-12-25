@@ -55,11 +55,13 @@ const endDrag=e=>{if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=
   else{R.sel=d.i;tap(j);if(R.sel>=0){R.sel=-1;draw()}}}else draw()};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 // Effetto dell'unione nella cella i: parte alla fine di draw(), quando nella cella c'è già il mostro nuovo
-let FX=[];const pop=(i,n,big)=>FX.push([i,n,big]);
+let FX=[];const pop=(i,f)=>FX.push([i,f]);
+// Forza dell'effetto per le unioni a mano, 1-3: cresce con la rarità del mostro nuovo (la sua posizione nel mondo), un gradino in più se è dorato
+const forza=(t,gold)=>Math.min(3,1+Math.min(2,rar(t))+(gold?1:0));
 function drop(i){const el=grid.children[i];el.classList.remove('drop');void el.offsetWidth;el.classList.add('drop');burst(grid,['💧','✨'],3,{x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight*.8})}
 // Ogni AD_MERGES unioni (a mano, «Unisci tutto» o automatiche) parte un interstitial (la piattaforma ne tiene almeno 60s tra uno e l'altro)
 function adCount(n){if(S.tut<3)return;S.mga+=n;if(S.mga>=AD_MERGES){S.mga=0;R.adPend=1}} // la mostra loop.js alla prima pausa
-function merged(i,n){adCount(n);disc(S.g[i]);pop(i,8+Math.min(6,S.g[i]>>1),S.g[i]>=8);label(grid.children[i],'LV '+S.g[i],'l');prog('merge',n);S.ach.mg+=n;track('first_merge');tutNext(3)}
+function merged(i,n){adCount(n);disc(S.g[i]);pop(i,forza(S.g[i],S.gv[i]));prog('merge',n);S.ach.mg+=n;track('first_merge');tutNext(3)}
 // Solo per le unioni fatte a mano: combo (unioni entro CMB_T ms l'una dall'altra danno monete crescenti, fino a x10)
 // e «fusione perfetta» (probabilità LUCK di saltare un livello; non durante il tutorial). Premiano chi gioca attivamente.
 // Varianti dorate: GOLD_P per ogni uovo, GOLD_M per un'unione a mano (oltre a due dorati che si uniscono)
@@ -74,11 +76,11 @@ function tap(i){const g=S.g;
  if(R.sel<0){if(g[i]){R.sel=i;sfx('tap')}}
  else if(R.sel===i)R.sel=-1;
  else if(!g[i]){g[i]=g[R.sel];g[R.sel]=0;S.gv[i]=S.gv[R.sel];S.gv[R.sel]=0;R.sel=-1;sfx('move')}
- else if(g[i]===g[R.sel]&&g[i]<MAXT){mergeFly(grid.children[R.sel],grid.children[i],g[i]+1);S.gv[i]=S.gv[i]&&S.gv[R.sel]?1:0;S.gv[R.sel]=0;g[i]++;g[R.sel]=0;R.sel=-1;const lo=g[i];handBonus(i);sfx('merge',g[i]);merged(i,1);if(onMerge(lo,g[i])&&has('exp'))toast('📜 '+trv('ordRdy'),1);save()}
+ else if(g[i]===g[R.sel]&&g[i]<MAXT){mergeFly(grid.children[R.sel],grid.children[i],g[i]+1,forza(g[i]+1,S.gv[i]&&S.gv[R.sel]));S.gv[i]=S.gv[i]&&S.gv[R.sel]?1:0;S.gv[R.sel]=0;g[i]++;g[R.sel]=0;R.sel=-1;const lo=g[i];handBonus(i);sfx('merge',g[i]);merged(i,1);if(onMerge(lo,g[i])&&has('exp'))toast('📜 '+trv('ordRdy'),1);save()}
  else{R.sel=i;sfx('tap')}
  draw()}
 // Unisci tutto / Unione automatica: solo fino al livello amMax(); n = quante unioni al massimo (l'automatica ne fa una per volta)
-function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;if(k>=m.length-3)pop(x.i,6)});if(od&&has('exp'))toast('📜 '+trv('ordRdy'),1);
+function mergeAll(lim,max){const m=mergePairs(S.g,S.gv,max||amMax(),lim,lim?held():[]),n=m.length;adCount(n);let od=false;m.forEach((x,k)=>{disc(x.t);if(onMerge(x.t))od=true;if(k>=m.length-3)pop(x.i,0)});if(od&&has('exp'))toast('📜 '+trv('ordRdy'),1);
  if(n){if(!lim||!S.g[R.sel])R.sel=-1;track('first_merge');prog('merge',n);S.ach.mg+=n;sfx('mall',n);tutNext(3);save();draw()}
  return n}
 // mt = mostro uguale a quello selezionato o trascinato: si illumina, così si vede subito con chi unirlo
@@ -86,7 +88,7 @@ function draw(){const g=S.g,hl=S.tut===1?pairIdx():[],sl=slots(),src=drag&&drag.
  for(let i=0;i<N;i++){const el=grid.children[i],t=g[i],h=hl.includes(i),mt=!!t&&t===st&&i!==src&&t<MAXT,k=t+'|'+(i===R.sel)+'|'+h+'|'+(i<sl)+'|'+(t&&S.gv[i]?1:0)+mt;
   if(el._v!==(i<sl)){el._v=i<sl;el.style.display=i<sl?'':'none'}
  if(el._k!==k){el._k=k;fxEnd(el);el.classList.remove('drop');el.innerHTML=t?'<i>'+E[t-1]+'</i>':'';el.dataset.t=t||'';el.dataset.r=t?rar(t):'';el.style.setProperty('--h',hueOf(t));el.classList.toggle('f',!!t);el.classList.toggle('sel',i===R.sel);el.classList.toggle('hl',h);el.classList.toggle('mt',mt);el.classList.toggle('gold',!!(t&&S.gv[i]))}}
- if(FX.length){const q=FX;FX=[];for(const[i,n,big]of q)if(g[i])mergeFx(grid.children[i],g[i],n,big)}}
+ if(FX.length){const q=FX;FX=[];for(const[i,f]of q)if(g[i])mergeFx(grid.children[i],g[i],f)}}
 $('spawn').onclick=()=>{const c=spCost(),i=freeCell();if(i<0){holdStop();sfx('err');return toast(trv('full'))}if(S.c<c)return;S.c-=c;S.sp++;S.ach.sp++;S.g[i]=spT();S.gv[i]=0;for(let t=1;t<=spT();t++)S.disc[t-1]=1;prog('spawn',1);sfx('spawn');tutNext(1);track('first_spawn');goldRoll(i,GOLD_P);save();draw();drop(i);ui()};
 // Incubatrice automatica: un uovo gratis ogni eggInt() secondi in una cella libera (non conta per prezzo, missioni e statistiche delle uova)
 function autoEgg(dt){const iv=eggInt();if(!iv){R.eggT=0;return}if((R.eggT+=dt)<iv)return;const i=freeCell();if(i<0){R.eggT=iv;return}

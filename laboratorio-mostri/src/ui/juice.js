@@ -4,6 +4,7 @@ import {R,S} from '../core/state.js';
 import {E,LOOKS} from '../data/config.js';
 import {elOf,squad} from '../game/combat.js';
 import {hueOf,xmas} from '../core/util.js';
+import {icoHTML} from './icons.js';
 
 // ---- Effetti grafici: sfondo animato, unione dei mostri, proiettili in battaglia, monete che volano al contatore ----
 // Solo estetica: nessuna logica di gioco passa di qui. Con «riduci animazioni» quasi tutto viene saltato.
@@ -51,21 +52,41 @@ if(cx&&typeof requestAnimationFrame==='function'){size();if(!calm())requestAnima
 function ctr(el){const a=app.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width,h:r.height}}
 function tmp(cls,html,x,y,ms){const e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;e.style.left=x+'px';e.style.top=y+'px';app.appendChild(e);setTimeout(()=>e.remove(),ms);return e}
 
-// Unione, prima metà: i due mostri di partenza (livello t-1) si tuffano uno nell'altro
-function mergeFly(from,to,t){if(calm())return;const a=ctr(from),b=ctr(to),f=getComputedStyle(from).fontSize;
- [a,b].forEach((p,k)=>{const g=tmp('fly','<i>'+E[t-2]+'</i>',p.x,p.y,220),s=g.style;s.fontSize=f;s.setProperty('--dx',(b.x-p.x)+'px');s.setProperty('--dy',(b.y-p.y)+'px');s.setProperty('--r',(k?-16:16)+'deg')})}
-// Seconda metà: lampo, scoppio, onda e n scintille (quelle dello stile scelto), e dal lampo salta fuori il mostro nuovo, più grande della sua casella.
+// ---- Unione. Quattro gradini di forza (f): 0 = automatica e «Unisci tutto», 1-3 = a mano, secondo la rarità del mostro nuovo (vedi lab.js) ----
+// Prima metà (dura FD[f]): i due mostri di partenza (livello t-1) si tuffano uno nell'altro; dal gradino 2 girano uno intorno all'altro come in un vortice
+const FD=[.06,.1,.17,.25],NP=[5,8,12,16],FXT=[760,860,1080,1280];
+function mergeFly(from,to,t,f){if(calm())return;const a=ctr(from),b=ctr(to),fs=getComputedStyle(from).fontSize,x=b.x-a.x,y=b.y-a.y,l=Math.hypot(x,y)||1,w=a.w*.55;
+ [a,b].forEach((p,k)=>{const g=tmp('fly'+(f>1?' vo':''),'<i>'+E[t-2]+'</i>',p.x,p.y,FD[f]*1000+130),s=g.style,q=k?-1:1;s.fontSize=fs;
+  for(const [n,v] of Object.entries({'--d':FD[f]+'s','--dx':(k?0:x)+'px','--dy':(k?0:y)+'px','--ox':(k?-x/l*w:0)-y/l*w*q+'px','--oy':(k?-y/l*w:0)+x/l*w*q+'px','--r':q*(f>1?210:16)+'deg'}))s.setProperty(n,v)})}
+// Seconda metà: lampo, scoppio, onda e scintille (quelle dello stile scelto), e dal lampo salta fuori il mostro nuovo, più grande della sua casella.
+// Dal gradino 2 anche risucchio, colonna di luce e caselle vicine spinte via; al 3 raggi e bagliore larghi quanto un telefono, e lo schermo trema.
 // Il mostro vero intanto aspetta nascosto (.mrg) e ricompare quando la copia è al suo posto. Una nuova unione, o qualunque cambio nella casella, toglie subito l'effetto.
-const SPK={cartone:['⭐','✨','💫'],oro:['✨','⭐','💎'],neon:['⚡','✨','💠']},FXT=820;
-function mergeFx(el,t,n,big){fxEnd(el);if(calm())return;const c=ctr(el),w=Math.min(c.w,c.h),sy=SPK[LOOKS[S.look]],f=tmp('mfx','',c.x,c.y,FXT),R=Math.random;let h='<u></u><u></u><em></em><strong><q class="mon m'+t+'"></q></strong><b></b>';
- for(let i=0;i<n;i++){const a=(i+R()*.7)/n*6.283,d=w*(.8+R()*.6);h+='<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--r:'+Math.round(R()*140-70)+'deg;--k:'+(.7+R()*.7).toFixed(2)+'">'+sy[i%sy.length]+'</i>'}
- f.style.setProperty('--w',w+'px');f.style.setProperty('--h',hueOf(t));f.innerHTML=h;el.classList.remove('mrg');void el.offsetWidth;el.classList.add('mrg');el._fx=f;
- if(big){app.classList.remove('quake');void app.offsetWidth;app.classList.add('quake');setTimeout(()=>app.classList.remove('quake'),420)}}
+const SPK={cartone:['⭐','✨','💫'],oro:['🪙','✨','🪙','💎'],neon:['✨','💠','⚡']},rnd=(a,b)=>a+Math.random()*(b-a),px=v=>Math.round(v)+'px';let lastFx=0;
+// fulmine: spezzata dal centro verso l'esterno (stile Neon)
+const bolt=a=>{let d='M0 0',r=0;while(r<48){r+=rnd(9,15);const b=a+rnd(-.42,.42);d+='L'+(Math.cos(b)*r).toFixed(1)+' '+(Math.sin(b)*r).toFixed(1)}return d};
+function mergeFx(el,t,f){fxEnd(el);if(calm())return;const now=Date.now();if(f>1&&now-lastFx<350)f=1;lastFx=now; // unioni a raffica: effetti piccoli, si vede meglio e pesa meno
+ const c=ctr(el),w=Math.min(c.w,c.h),L=LOOKS[S.look],sy=SPK[L],n=NP[f],o=tmp('mfx','',c.x,c.y,FXT[f]),st=(x,y,r,k,g)=>' style="--x:'+px(x)+';--y:'+px(y)+';--r:'+Math.round(r)+'deg;--k:'+k.toFixed(2)+';--g:'+px(g)+'"';
+ let h=f>1?'<span class="im"></span><span class="bm"></span>':'';h+='<u></u><u></u>'+(f>2?'<span class="ra"></span>':'')+'<em></em>'+(f>1?'<em class="e2"></em>':'');
+ if(L==='cartone')for(let i=0;i<f*2+(f>0?2:0);i++){const a=rnd(0,6.283),d=w*rnd(.55,.95);h+='<span class="pf"'+st(Math.cos(a)*d,Math.sin(a)*d*.8,0,rnd(.6,1.15),0)+'></span>'}
+ if(L==='neon'&&f)h+='<svg class="zz" viewBox="-50 -50 100 100">'+Array.from({length:f+2},(_,i)=>{const d=bolt((i+rnd(0,.6))/(f+2)*6.283);return'<path d="'+d+'"/><path class="z2" d="'+d+'"/>'}).join('')+'</svg>';
+ h+='<strong><q class="mon m'+t+'"></q></strong><b></b>';
+ // Oro: fontana di monete che ricadono. Cartone: stelle in tutte le direzioni, con un po' di peso. Neon: scintille dritte e veloci
+ for(let i=0;i<n;i++){const a=L==='oro'?-1.571+rnd(-1.15,1.15):(i+rnd(0,.7))/n*6.283,d=w*rnd(.85,1.35)*(1+f*.14);h+='<i'+st(Math.cos(a)*d,Math.sin(a)*d*(L==='oro'?1.25:1),rnd(-90,90),rnd(.7,1.3),L==='oro'?w*rnd(1.2,1.9):L==='neon'?0:w*.4)+'>'+icoHTML(sy[i%sy.length])+'</i>'}
+ o.dataset.f=f;o.style.setProperty('--w',w+'px');o.style.setProperty('--h',hueOf(t));for(const e of [o,el])e.style.setProperty('--d',FD[f]+'s');o.innerHTML=h;el.classList.remove('mrg');void el.offsetWidth;el.classList.add('mrg');el._fx=o;
+ if(f)label(el,'LV '+t,'l',FD[f]*1000+160);
+ if(f>1)push(el,f);
+ if(f>2){app.classList.remove('quake');void app.offsetWidth;app.classList.add('quake');setTimeout(()=>app.classList.remove('quake'),FD[f]*1000+420)}}
+// Le caselle vicine con un mostro vengono spinte via dallo scoppio e tornano a posto
+function push(el,f){const a=el.getBoundingClientRect(),w=a.width,R=w*(f>2?3.2:2),l=[];
+ for(const c of el.parentNode.children){if(c===el||!c.classList.contains('f')||c.style.display==='none')continue;const b=c.getBoundingClientRect(),x=b.left-a.left,y=b.top-a.top,d=Math.hypot(x,y);if(d>1&&d<R){const k=w*.24*(1-d/R*.7)/d;l.push([c,x*k,y*k])}}
+ for(const [c] of l)c.classList.remove('psh');void el.offsetWidth;for(const [c,x,y] of l){c.style.setProperty('--px',px(x));c.style.setProperty('--py',px(y));c.style.setProperty('--d',FD[f]+'s');c.classList.add('psh')}
+ setTimeout(()=>{for(const [c] of l)c.classList.remove('psh')},FD[f]*1000+650)}
 function fxEnd(el){if(el._fx){el._fx.remove();el._fx=null}el.classList.remove('mrg')}
 
-// Scritta che sale da una cella (livello raggiunto, combo, fusione perfetta)
-function label(el,txt,cls){if(calm())return;const c=ctr(el),m=Math.min(110,app.clientWidth/2); // resta dentro lo schermo anche sulle celle di bordo
- tmp('lvup '+cls,txt,Math.max(m,Math.min(app.clientWidth-m,c.x)),c.y+c.w*(cls==='cmb'?.15:cls==='l'?-.35:-.75),1100)}
+// Scritta che sale da una cella: il livello raggiunto e la fusione perfetta sopra al mostro, la combo sotto la casella, così l'effetto dell'unione resta libero
+const LY={l:-.78,cmb:.8,lucky:-1.15};
+function label(el,txt,cls,dl=0){if(calm())return;const c=ctr(el),m=Math.min(110,app.clientWidth/2); // resta dentro lo schermo anche sulle celle di bordo
+ const e=tmp('lvup '+cls,txt,Math.max(m,Math.min(app.clientWidth-m,c.x)),c.y+c.w*LY[cls],1100+dl);if(dl)e.style.animationDelay=dl+'ms'}
 
 // Battaglia: un membro della squadra salta e lancia un globo del suo elemento verso il nemico
 const ORB=['#ff7a2a','#3fb8ff','#6cdc3a'];
