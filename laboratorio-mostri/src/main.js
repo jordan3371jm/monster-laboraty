@@ -18,12 +18,13 @@ import {launchPayload,lbScore,syncPlay} from './platform.js';
 import {initShop} from './ui/shop.js';
 
 import './style.css';
-import {initCoins} from './ui/coin.js';
+import {initIcons} from './ui/icons.js';
+import {applyLook} from './ui/look.js';
 import {initMonsters} from './ui/monsters.js';
 import {bootProgress,bootShow,preWait,preload} from './preload.js';
 import {ch as chState,form} from './game/meta.js';
 
-initMonsters();initCoins();
+initMonsters();initIcons();
 
 // Salvataggio periodico e sincronizzazione audio
 setInterval(()=>save(),5000);
@@ -67,7 +68,7 @@ function ready(){try{if(R.inited)window.bridge.platform.sendMessage('game_ready'
  settle().then(()=>{lbScore();initShop();if(/^(exp|egg)_ready$/.test(launchPayload())&&has('exp'))setTimeout(openTm,1500)})} // aperto da una notifica «spedizione/uovo pronto»: si va alle Avventure
 // Salvataggio della piattaforma non ancora letto (memoria lenta, o Bridge arrivato tardi): appena arriva, se è più avanti della partita in corso si riparte da quello
 async function settle(){if(!R.inited||R.rd)return;const v=await lateLoad();if(v){await load(v);R.lastT=Date.now();if(LANGS.includes(S.lp))R.lang=S.lp;redraw()}save(true)}
-const redraw=()=>{ulMigrate();dayCheck();startFight();applyLang();tutDraw();aSync();draw();drawTimers();ui()};
+const redraw=()=>{applyLook();ulMigrate();dayCheck();startFight();applyLang();tutDraw();aSync();draw();drawTimers();ui()};
 // Finestre dell'avvio (introduzione, bonus del giorno): una per volta. Se ce n'è già una aperta o in arrivo (bentornato, sblocchi, offerta)
 // si aspetta che venga chiusa, al massimo per un minuto: prima si aprivano una sopra l'altra.
 const whenFree=(f,ms,n=85)=>setTimeout(()=>{if(document.querySelector('.ov.on,#ups.on')||R.ulT||R.ulq.length){if(n)whenFree(f,700,n-1)}else f()},ms);
@@ -80,7 +81,7 @@ async function boot(){
   redraw();setInterval(tick,250);
   if(S.tut>=3&&!S.introSeen&&has('exp'))whenFree(()=>{if(!S.introSeen){S.introSeen=1;openIntro()}},900); // una sola volta: spiega i timer da riscuotere
  }catch(e){console.error(e);if(window.__fatal)window.__fatal(e);return} // mai pagina bianca: messaggio con pulsante di reset
- await preWait(bootProgress,S.wd,chState().ld.map(form)); // schermata di caricamento: nemici del mondo raggiunto e capisquadra (al massimo 25s)
+ await preWait(bootProgress,S.wd,chState().ld.map(form),applyLook()); // schermata di caricamento: nemici del mondo raggiunto, capisquadra e mostri nello stile scelto (al massimo 25s)
  window.__ready=1;const bt=document.getElementById('boot');if(bt){bootProgress(1,1);bt.classList.add('out');setTimeout(()=>bt.remove(),500)}
  if(S.tut>=3&&has('day')&&dailyInfo().can)whenFree(()=>{if(!R.dlgShown&&dailyInfo().can){R.dlgShown=true;openDaily()}},1200);
  if(R.inited)ready();else{syncPlay();initShop();lateBridge()}}

@@ -1,10 +1,8 @@
-import {E,MAXT} from '../data/config.js';
-import {monSVG} from '../data/monart.js';
+import {MAXT} from '../data/config.js';
 
-// ---- Disegni dei mostri del laboratorio: un foglio di stile con un'immagine (SVG in data URI) per livello ----
-// Il carattere privato di ogni mostro (E in config.js) viene sostituito da <em class="mon m{t}"> ovunque appaia (vedi ui/coin.js).
-function initMonsters(){let css='';
- for(let t=1;t<=MAXT;t++)css+='.mon.m'+t+'{background-image:url("data:image/svg+xml,'+encodeURIComponent(monSVG(t))+'")}';
+// ---- Ritratti dei mostri del laboratorio: un foglio 8×5 per stile (public/mon, disegnato con scripts/mostri), un mostro per casella ----
+// <em class="mon m{t}"> (lo crea ui/icons.js al posto del carattere di ogni mostro) mostra la casella t; il foglio è in --mon e lo sceglie ui/look.js.
+const COL=8,ROW=5;
+function initMonsters(){let css='';for(let t=1;t<=MAXT;t++){const x=(t-1)%COL,y=Math.floor((t-1)/COL);css+='.mon.m'+t+'{background-position:'+(x/(COL-1)*100).toFixed(4)+'% '+y/(ROW-1)*100+'%}'}
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
-const monOf=ch=>{const t=ch.charCodeAt(0)-0xE000;return t>=1&&t<=MAXT?t:0};
-export {initMonsters,monOf,E};
+export {initMonsters};
