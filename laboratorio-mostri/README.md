@@ -15,7 +15,7 @@ Gioco idle/merge per Playgama (Playgama Bridge v2).
 - `src/style.css` – stile (le sezioni più recenti sono in fondo: «Grafica 4.0» contiene scenario, arena, griglia e schermi piccoli)
 - `src/data/icons.js` – le 117 icone del gioco, disegnate nel codice; `src/assets/ring.svg` – cerchio runico dell'arena, incluso nel bundle
 - `public/mon/` – i 39 mostri del laboratorio, un foglio per stile, e l'anteprima degli stili; si disegnano con `scripts/mostri/`
-- `public/scene.webp`, `scene2.webp`, `scene3.webp` – scenario del laboratorio, uno per mondo (~78 KB l'uno, si scarica solo quello del mondo raggiunto); `public/f/` – caratteri Fredoka e Nunito (cirillico), 50 KB, licenza OFL inclusa. Sono dichiarati nello `<style>` di `index.html`, così i percorsi restano relativi alla pagina
+- `public/scene.webp`, `scene2.webp`, `scene3.webp` – scenario del laboratorio, uno per mondo (~78 KB l'uno, si scarica solo quello del mondo raggiunto); `public/f/` – caratteri Fredoka e Nunito (cirillico), 50 KB, licenza OFL inclusa. Sono dichiarati in `index.html` (i caratteri in uno `<style>` a parte, spento finché il Bridge non è pronto: prima del Bridge non si deve scaricare niente), così i percorsi restano relativi alla pagina
 - `public/playgama-bridge-config.json` – posizioni delle pubblicità: `prestige` e `world` (interstitial: solo alla Evocazione oscura e alla chiusura del messaggio «Nuovo mondo», mai durante la partita); `boost`, `bonus`, `daily`, `offline`, `chest`, `speed`, `pull` (evocazione del Portale), `pass` (Premium del pass) (rewarded). Finisce nella radice di `dist`
 - `dist/` – build pronta da caricare
 

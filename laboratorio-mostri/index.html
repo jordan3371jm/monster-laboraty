@@ -51,16 +51,19 @@ addEventListener('error',function(ev){var t=ev.target;if(t&&t.tagName==='SCRIPT'
 #boot{background:linear-gradient(transparent 45%,#0a0614e6 88%),url(boot-v.webp) center/cover,#0a0614;align-items:flex-end;padding-bottom:max(6vh,24px)}
 @media (min-aspect-ratio:1/1){#boot{background:linear-gradient(transparent 50%,#0a0614e6 92%),url(boot-h.webp) center/cover,#0a0614}}
 #boot::before{display:none}
-/* Prima il Bridge: finché non è pronto si vede solo lo sfondo, niente del gioco (regola di Playgama), e non si scarica niente: con display:none nemmeno il carattere del titolo. bootShow() in src/preload.js mette .on */
+/* Prima il Bridge: finché non è pronto si vede solo lo sfondo, niente del gioco e non si scarica niente (regola di Playgama). bootShow() in src/preload.js mette .on */
 #boot:not(.on){background:#0a0614}#boot:not(.on) .bt-in{display:none}
-/* File di public/ usati dallo stile del gioco (qui i percorsi restano relativi alla pagina): caratteri e scenario del laboratorio */
-@font-face{font-family:Fredoka;src:url(f/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
-@font-face{font-family:"Nunito Cyr";src:url(f/nunito-cyr.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* Scenario del laboratorio, da public/ (qui i percorsi restano relativi alla pagina) */
 :root{--scene:none;--stili:url(mon/stili.webp)}
 /* scenario per stile (data-sc, src/ui/look.js) e per mondo (data-w): si scarica solo quello che si vede */
 [data-sc=cartone]{--scene:url(scene.webp)}[data-sc=cartone] body[data-w="2"]{--scene:url(scene2.webp)}[data-sc=cartone] body[data-w="3"]{--scene:url(scene3.webp)}
 [data-sc=oro]{--scene:url(scene-oro.webp)}[data-sc=oro] body[data-w="2"]{--scene:url(scene2-oro.webp)}[data-sc=oro] body[data-w="3"]{--scene:url(scene3-oro.webp)}
 [data-sc=neon]{--scene:url(scene-neon.webp)}[data-sc=neon] body[data-w="2"]{--scene:url(scene2-neon.webp)}[data-sc=neon] body[data-w="3"]{--scene:url(scene3-neon.webp)}
+</style>
+<!-- Caratteri, da public/f. Spenti (media) finché il Bridge non è pronto: li accende bootShow() in src/preload.js, altrimenti il browser li scarica subito -->
+<style id="bootF" media="not all">
+@font-face{font-family:Fredoka;src:url(f/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Nunito Cyr";src:url(f/nunito-cyr.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 </style>
 <div id="boot"><div class="bt-in"><h1 id="bootT">MONSTER<small>LABORATORY</small></h1><div class="bt-bar"><i id="bootBar"></i></div><div id="bootPct">0%</div></div></div>
 <canvas id="bgfx" aria-hidden="true"></canvas>

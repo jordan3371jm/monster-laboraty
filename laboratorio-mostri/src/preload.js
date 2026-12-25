@@ -25,7 +25,7 @@ function preWait(onP,wd,names,look,maxMs=25000){const set=worldImgs(W[Math.min(W
   L.forEach(u=>P[u].then(()=>{done++;onP(done,L.length);if(done>=L.length){clearTimeout(t);res()}}))})}
 // Schermata di caricamento (#boot in index.html): compare solo quando il Bridge è pronto (o non c'è), nella lingua della piattaforma
 const BT={en:['MONSTER','LABORATORY','Loading monsters…'],it:['LABORATORIO','DI MOSTRI','Caricamento dei mostri…'],es:['LABORATORIO','DE MONSTRUOS','Cargando monstruos…'],fr:['LABORATOIRE','DE MONSTRES','Chargement des monstres…'],zh:['怪物','实验室','正在加载怪物……'],ru:['ЛАБОРАТОРИЯ','МОНСТРОВ','Загрузка монстров…']};
-function bootShow(){document.documentElement.lang=R.lang;const b=document.getElementById('boot'),t=BT[R.lang]||BT.en;if(!b||window.__dead)return;
+function bootShow(){document.documentElement.lang=R.lang;const b=document.getElementById('boot'),f=document.getElementById('bootF'),t=BT[R.lang]||BT.en;if(f)f.media='all';if(!b||window.__dead)return;
  b.classList.add('on');document.getElementById('bootT').innerHTML=t[0]+'<small>'+t[1]+'</small>';bootProgress(0,1)}
 // Barra e percentuale; l'avanzamento va anche al Bridge, che lo mostra nella schermata della piattaforma
 function bootProgress(d,n){const p=n?Math.round(d/n*100):100,b=document.getElementById('bootBar'),t=document.getElementById('bootPct');
