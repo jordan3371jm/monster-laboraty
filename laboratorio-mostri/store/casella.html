@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><!-- Una casella vera del gioco su fondo trasparente, per le copertine: casella.html?t=6&s=oro (t = livello del mostro, s = stile). Usa lo stile e i mostri del gioco -->
+<link rel="stylesheet" href="../src/style.css"><style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:300 700}
+html,body{background:none!important;position:static}body::before{display:none}
+#t{position:absolute;left:50%;top:50%;width:84px;height:84px;translate:-50% -50%;scale:var(--z);--cs:84px;transition:none}#t i{animation:none}
+</style></head><body><div class="c f" id="t"><i><em class="mon"></em></i></div><script>
+const q=new URLSearchParams(location.search),t=+q.get('t')||1,s=q.get('s')||'cartone',e=document.getElementById('t'),D=document.documentElement;
+D.dataset.look=s;D.style.setProperty('--mon','url('+new URL('../public/mon/'+s+'.webp',location.href)+')');
+e.dataset.t=t;e.dataset.r=q.get('r')||0;e.style.setProperty('--h',t*27);e.querySelector('em').style.backgroundPosition=(t-1)%8/7*100+'% '+Math.floor((t-1)/8)/4*100+'%';
+const z=()=>e.style.setProperty('--z',innerWidth/1.36/84);z();addEventListener('resize',z);
+</script></body></html>
